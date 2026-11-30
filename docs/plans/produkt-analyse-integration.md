@@ -1880,3 +1880,35 @@ klassischer Siebensegment-Leser ohne neues Modell. Vor dem Bau geprüft, nur an 
   der GPU-Job liest heute nur den Proxy. Ein Leser für kleine Tafeln braucht vermutlich das
   Original, aber nur für das kleine Fenster um die gefundene Tafel.
 
+
+### Rückennummern auf der CPU aus: was das Produkt verliert, vorab festgelegt (2026-11-30)
+
+Frage von Lukas: Braucht das Produkt die Rückennummern? Auf der CPU kosten sie 1.42 x von etwa
+2.45 x Videolänge (Plan «Laufzeit der Analyse auf der CPU»). Ohne sie wäre ein ganzes Spiel auf 2
+vCPU in etwa 0.8 x analysiert, also in unter 2 h (Prüfpunkt 1, PR #198).
+
+**Messung** auf denselben Dev-Daten und mit denselben Skripten wie im Stand vom 26.11.
+(`docs/plans/stand-2026-11-26.md`), Code von main. Einmal wie gespeichert, einmal mit allen
+Nummernlesungen aus den gespeicherten Beobachtungen entfernt (dasselbe wie ein Lauf ohne
+NumberReader, weil die Nummern nichts anderes in der Beobachtung ändern):
+
+- Seiten: `ml/eval/sides_dev.py` auf Horgen H1, H2 (je 5 min), mit und ohne Torhüter.
+- Ballbesitz: `ml/integration/possession/poss_eval.py score`, Tracks aus den 609-s-Beobachtungen
+  neu gerechnet.
+- Teamreinheit: `ml/eval/track_purity.py` auf Horgen H1, H2.
+- Kandidaten: `goalcandidates.from_observations` liest nur Kamera und Personen. Ich prüfe auf den
+  49 Dev-Segmenten, ob die Listen gleich bleiben.
+- Wer ist wer: `ml/eval/identity_dev.py` mit und ohne `--roster`.
+
+**Regel, vor der Messung:** «Nummern auf der CPU standardmässig aus» trägt die Messung, wenn ohne
+Nummern alle diese Bedingungen gelten:
+
+1. Seiten: auf H1 und H2 je höchstens 1 Prozentpunkt weniger richtig, mit und ohne Torhüter.
+2. Ballbesitz: Sekunden richtig und Präzision je höchstens 1 Prozentpunkt tiefer.
+3. Teamreinheit: höchstens 1 gemischter Feld-Track mehr je Clip, Anteil fremder Blicke höchstens 1
+   Prozentpunkt höher.
+4. Kandidaten: Wurf- und Tor-Listen identisch.
+
+«Wer ist wer» darf leiden, das ist erwartet. Die Messung beziffert, wie viel verloren geht (richtig
+/ falsch von 27, benannte Zeit, mit und ohne Kader). Hält eine der Bedingungen 1 bis 4 nicht, leiden
+nicht nur die Identitäten, und der Entscheid geht mit den Zahlen an die Hauptsitzung zurück.
