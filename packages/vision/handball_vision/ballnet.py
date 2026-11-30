@@ -105,9 +105,9 @@ class BallNet:
     ) -> None:
         import onnxruntime as ort
 
-        options = ort.SessionOptions()
-        if threads:
-            options.intra_op_num_threads = threads
+        from handball_vision.onnx_options import session_options
+
+        options = session_options(threads)
         providers = [
             p
             for p in ("CUDAExecutionProvider", "CPUExecutionProvider")
