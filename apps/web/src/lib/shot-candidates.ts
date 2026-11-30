@@ -63,11 +63,17 @@ export function visibleShots(list: CandidateList, rate: number, filter: ShotFilt
   );
 }
 
-export type ShotReviewBody =
+/** How an answer was given and how long its question was on the screen (the review log). */
+export type ReviewVia = "key" | "tap" | "swipe";
+export type ReviewMeta = { shown_ms?: number; via?: ReviewVia };
+
+export type ShotReviewBody = (
   | { status: "confirmed" } // pins the report's suggestion
-  | { status: "confirmed"; side: CandidateSide; outcome: ShotOutcome }
+  | { status: "confirmed"; side: CandidateSide; outcome: ShotOutcome | "unknown" } // «unknown»: a shot, its outcome open
   | { status: "rejected" }
-  | { status: null };
+  | { status: null }
+) &
+  ReviewMeta;
 
 /** The review an answer sends. With the report's side and outcome the entry is pinned (one event,
  * the report's player); anything else is the coach's own shot. Null when no team is known yet. */
@@ -86,7 +92,7 @@ export function withShotReview(list: CandidateList, id: string, body: ShotReview
     if (c.id !== id) return c;
     if (body.status !== "confirmed") return { ...c, status: body.status ?? "open", side: null, outcome: null };
     const side = "side" in body ? body.side : asSide(c.suggestion?.side);
-    const outcome = "outcome" in body ? body.outcome : asOutcome(c.suggestion?.outcome);
+    const outcome = "outcome" in body ? (body.outcome === "unknown" ? null : body.outcome) : asOutcome(c.suggestion?.outcome);
     return { ...c, status: "confirmed", side, outcome };
   });
   const open = candidates.filter(isOpen);
@@ -104,19 +110,30 @@ export function withShotReview(list: CandidateList, id: string, body: ShotReview
   };
 }
 
-/** The four answers of the quick review in Prüfen, in key order 1 to 4 ("none": not a shot). */
-export const QUICK_ANSWERS = ["goal", "save", "miss", "none"] as const;
+/** The answers of the quick review in Prüfen, in key order 1 to 5 ("none": not a shot; "shot": a
+ * shot whose outcome cannot be seen, also W). */
+export const QUICK_ANSWERS = ["goal", "save", "miss", "none", "shot"] as const;
 export type QuickAnswer = (typeof QUICK_ANSWERS)[number];
+
+const asked = (list: CandidateList, c: ShotCandidate) => c.known == null && c.rate <= list.default_rate;
 
 /**
  * The shots the quick review asks, in its order: open moments at the list's default rate that
- * are not a shot known already (overlay, report, tagged), the least sure first (lowest analysis
- * score), then by time. Taken once when it starts, so answered ones keep their place for undo.
+ * are not a shot known already (overlay, report, tagged), the most likely first (the analysis
+ * score separates shots well, AUC 0.94 in #207), then by time: the shots come early, and the coach
+ * sees when going on no longer pays. Taken once when it starts, so answered ones keep their place
+ * for undo.
  */
 export function quickQueue(list: CandidateList): ShotCandidate[] {
-  return list.candidates
-    .filter((c) => isOpen(c) && c.known == null && c.rate <= list.default_rate)
-    .sort((a, b) => a.score - b.score || a.goal_ms - b.goal_ms);
+  return list.candidates.filter((c) => isOpen(c) && asked(list, c)).sort((a, b) => b.score - a.score || a.goal_ms - b.goal_ms);
+}
+
+/** How far the quick review is: suggestions still open, and shots confirmed so far (any way). */
+export function quickTally(list: CandidateList): { open: number; shots: number } {
+  return {
+    open: list.candidates.filter((c) => isOpen(c) && asked(list, c)).length,
+    shots: list.candidates.filter((c) => c.status === "confirmed").length,
+  };
 }
 
 /**
@@ -133,7 +150,12 @@ export function quickWindow(c: { goal_ms: number }): { start_ms: number; end_ms:
 /** The review a quick answer sends: «Kein Wurf» rejects, the outcomes go through shotAnswer
  * (the report's entry pinned when it says the same); null when no team is known yet. */
 export function quickBody(c: ShotCandidate, side: CandidateSide | null, answer: QuickAnswer): ShotReviewBody | null {
-  return answer === "none" ? { status: "rejected" } : shotAnswer(c, side, answer);
+  if (answer === "none") return { status: "rejected" };
+  if (answer === "shot") {
+    const who = side ?? defaultSide(c);
+    return who ? { status: "confirmed", side: who, outcome: "unknown" } : null;
+  }
+  return shotAnswer(c, side, answer);
 }
 
 /** The team a quick question starts with: the analysis' (or report's) guess; without one the

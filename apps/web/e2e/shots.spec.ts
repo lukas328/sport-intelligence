@@ -140,7 +140,9 @@ test("court from the hall: Passt moves on; shot review: Enter takes the report e
   const quick = page.getByTestId("shot-quick");
   await expect(quick.getByTestId("shot-quick-count")).toHaveText("1 von 1");
   await expect(quick.getByRole("heading", { name: "Wie endete der Wurf?" })).toBeVisible();
-  for (const a of ["goal", "save", "miss", "none"]) await expect(quick.getByTestId(`shot-quick-${a}`)).toBeVisible();
+  // how far: what is still open (the most likely first; the coach sees when going on no longer pays)
+  await expect(quick.getByTestId("shot-quick-tally")).toContainText("Noch 1 offen");
+  for (const a of ["goal", "save", "miss", "none", "shot"]) await expect(quick.getByTestId(`shot-quick-${a}`)).toBeVisible();
   // a screen reader hears «Gehalten», not «Gehalten2»: the key is in aria-keyshortcuts
   for (const name of ["Tor", "Gehalten", "Daneben", "Kein Wurf"]) await expect(quick.getByRole("button", { name, exact: true })).toBeVisible();
   await page.keyboard.press("2");
@@ -152,9 +154,17 @@ test("court from the hall: Passt moves on; shot review: Enter takes the report e
   await page.keyboard.press(" ");
   await expect(quick.getByTestId("shot-quick-done")).toContainText("Alle Würfe geprüft");
   await expect(quick.getByRole("heading", { name: "Alle Würfe geprüft" })).toBeFocused();
-  expect(reviews.at(-1)).toEqual({ status: "confirmed", side: "own", outcome: "save" });
+  // the answer with how it was given and how long its question was on the screen (review log)
+  expect(reviews.at(-1)).toMatchObject({ status: "confirmed", side: "own", outcome: "save", via: "tap" });
+  expect(reviews.at(-1)!.shown_ms).toBeGreaterThan(0);
   await quick.getByTestId("shot-quick-undo").click();
   await expect(quick.getByTestId("shot-quick-count")).toHaveText("1 von 1");
   expect(reviews.at(-1)).toEqual({ status: null });
+  // W: a shot whose outcome cannot be seen
+  await page.keyboard.press("w");
+  await expect(quick.getByTestId("shot-quick-done")).toBeVisible();
+  expect(reviews.at(-1)).toMatchObject({ status: "confirmed", side: "own", outcome: "unknown", via: "key" });
+  await quick.getByTestId("shot-quick-undo").click();
+  await expect(quick.getByTestId("shot-quick-count")).toHaveText("1 von 1");
   await expectAccessible(page);
 });

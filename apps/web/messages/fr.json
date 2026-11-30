@@ -4700,6 +4700,14 @@
     "answer_save": "Arrêt",
     "answer_miss": "À côté",
     "answer_none": "Pas un tir",
+    "answer_shot": "Tir, issue inconnue",
+    "tally": "Encore {open} à voir · {shots, plural, one {# tir confirmé} other {# tirs confirmés}}",
+    "swipe": "Glisse : à gauche pas de tir, à droite tir",
+    "rest": "Écarter le reste ({n})",
+    "restTitle": "Marquer {n, plural, one {# proposition} other {# propositions}} comme « Pas de tir » ?",
+    "restBody": "Les propositions restantes ont un score plus bas que les précédentes. Cela ne peut pas être annulé en bloc.",
+    "restConfirm": "Marquer « Pas de tir »",
+    "doneTime": "Durée : environ {m} min",
     "count": "{n} sur {total}",
     "undo": "Annuler",
     "replay": "Revoir",
@@ -4708,7 +4716,7 @@
     "none": "Aucun tir à vérifier",
     "back": "Retour à Vérifier",
     "entry": "{n, plural, one {Vérifier # tir rapidement} other {Vérifier # tirs rapidement}}",
-    "entryHint": "Un court clip et quatre boutons par tir. Les moins sûrs d'abord.",
+    "entryHint": "Un court clip et de grands boutons par tir. Les plus probables d'abord.",
     "suggestedSide": "Suggestion : {team}, comme au dernier tir. Touche pour changer."
   }
 }
