@@ -63,11 +63,13 @@ COPY --from=models /models /models
 # produkt-analyse-integration.md, "Rückennummern und Spuren: GPU-Einstellung"): detection on every
 # 3rd frame, shirt numbers with the gate and a time budget of 1.0 (estimated 1.27 USD per game on a
 # Modal T4); the full reading (every frame, no gate, no budget) found more numbers but cost about
-# 2.9 USD. Ball net at 960 px on every frame (hrp1 with uint8 input on its worker thread, Modal job
-# 15: gold 73.0 %); the nets (HB_BALL_MODEL, HB_BALL_MODEL_SHA256) come from the artifacts bucket at
-# run time, not from this image; without them the YOLOX ball path stays.
+# 2.9 USD. Ball net at 1280 px on every frame (30.11.2026: on the validation set ball_val1 the
+# product path at 960 px lost 8 to 14 points against 1280 px, hrp1 76.9 % against 84.6 %,
+# docs/plans/ballnetz-ohne-deepsport.md; on the GPU the wider input is cheap); the nets
+# (HB_BALL_MODEL, HB_BALL_MODEL_SHA256) come from the artifacts bucket at run time, not from this
+# image; without them the YOLOX ball path stays.
 ENV PATH="/app/.venv/bin:$PATH" HB_DETECT_EVERY=3 HB_NUMBER_EVERY=3 HB_NUMBER_GATE=true \
-    HB_NUMBER_BUDGET=1.0 HB_BALL_EVERY=1 HB_BALL_WIDTH=960 HB_BALL_CACHE_DIR=/tmp/handball-models
+    HB_NUMBER_BUDGET=1.0 HB_BALL_EVERY=1 HB_BALL_WIDTH=1280 HB_BALL_CACHE_DIR=/tmp/handball-models
 USER app
 HEALTHCHECK --interval=15s --timeout=5s --retries=5 CMD ["handball-gpu-worker", "healthcheck"]
 CMD ["handball-gpu-worker"]
