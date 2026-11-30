@@ -181,3 +181,65 @@ Neu, fest vor der Messung:
 - **Rechnen:** ein T4-Kernel (`handball-shot-x3d-0`), 12 äussere x (1 + 3 innere) Trainings.
   Ausgabe: Wahrscheinlichkeit pro Testkandidat und Schwelle pro Falte; die Metriken rechnet
   `evaluate.py --preds` hier.
+
+## Ergebnis Versuch 2 (30.11.2026): NO-GO, Abschluss
+
+Kernel `handball-shot-x3d-0`: X3D-S geladen (kein Rückfall auf S3D), 12 äussere Falten,
+93 min T4. Metriken mit `evaluate.py --preds`, Bootstrap über die 12 Dev-Spiele (2000 Ziehungen).
+Ergebnisdatei: `ml/integration/results/shot_clip_x3d.json`.
+
+| Mass (84 sichere Würfe, 138 min) | Basis | X3D-S + Score | 95-%-Intervall X3D |
+|---|---|---|---|
+| Recall ±2 s | 77.4 % | 76.2 % | 62.5 bis 89.2 % |
+| Recall Fenster −3/+8 s | 96.4 % | **94.0 %** | 88.9 bis 98.8 % |
+| Präzision ±2 s | 19.9 % | **29.4 %** | 23.8 bis 35.8 % |
+| Präzision Fenster −3/+8 s | 25.0 % | 36.7 % | 30.6 bis 43.1 % |
+| Kandidaten pro Minute | 3.86 | 2.59 | |
+| Gewinn Präzision ±2 s | | +9.5 Punkte | **+6.8 bis +12.5** |
+
+Entscheid nach der vorab committeten Regel: alle drei Bedingungen verfehlt (Recall im Fenster
+unter 95 %, Präzision unter 40 %, untere Grenze des Gewinns unter +10 Punkte). **NO-GO.**
+Gegenüber Pilot 1 (MobileNetV3 +1.4, EfficientNet-B0 +6.1 Punkte) ist das der beste Bildansatz,
+aber weit weg vom Ziel.
+
+### Diagnose (nach der Messung, nicht Teil der Regel)
+
+- AUC auf den 424 beschrifteten Dev-Kandidaten: X3D-Kopf 0.936, Kandidaten-Score allein 0.938.
+  Horgen-Spiele 0.933, übrige 0.942. Der Kopf lernt im Wesentlichen den Score nach; die
+  Videomerkmale tragen nichts Messbares bei.
+- **Kontrolle: Score-Schwelle allein** (gleiche 97-%-Regel auf den positiven Trainingskandidaten
+  der anderen Heimteams, Schwelle 1.63 bis 1.73):
+
+  | Mass | Basis | Score-Schwelle | 95-%-Intervall |
+  |---|---|---|---|
+  | Recall ±2 s | 77.4 % | 77.4 % | 65.7 bis 89.3 % |
+  | Recall Fenster | 96.4 % | 92.9 % | 87.9 bis 97.6 % |
+  | Präzision ±2 s | 19.9 % | 34.1 % | 26.9 bis 41.6 % |
+  | Präzision Fenster | 25.0 % | 40.8 % | 34.2 bis 47.8 % |
+  | Gewinn Präzision ±2 s | | +14.2 Punkte | +11.0 bis +17.5 |
+
+  Die reine Score-Schwelle ist besser als jedes Bildmodell. Sie ist aber auch kein GO: Recall
+  im Fenster fällt unter 95 % und die Präzision bleibt unter 40 %. Da diese Zahl nachträglich
+  gesehen ist, gilt sie nur als Hinweis; eine Score-Schwelle in `goalcandidates.py` bräuchte eine
+  eigene, vorab committete Regel auf frischen Dev-Daten.
+
+### Was es bräuchte
+
+- **Labelmenge:** Im Moment 277 positive und 794 negative Kandidaten aus 40 Spielen, davon nur
+  84 sichere Würfe im Dev. Die Horgen-Falten trainieren auf 318 Kandidaten. Für einen Bildklassifikator,
+  der über den Score hinaus etwas lernt, schätze ich mindestens 1500 bis 2000 sauber beschriftete
+  Würfe aus 25 oder mehr Hallen. Die Spielberichte reichen dafür nicht: geblockte Würfe fehlen,
+  und die Zeit ist nur auf ±1 s genau (Wurf etwa 3.9 s vor der Berichtzeit, Quartile 3.2 bis 4.7 s).
+- **Ausschnitt:** Der Personen-Median trifft die Spielerballung, das Tor aber nicht immer. Nötig
+  wäre ein Ausschnitt, der Werfer und Tor gemeinsam enthält (Torposition aus der Hallenvorlage,
+  Werfer aus dem Ball- oder Posen-Tracking) und höher aufgelöst ist (mindestens 320 px statt 182 px),
+  damit Ballflug und Torhüter sichtbar sind.
+- **Zeit:** Die Bewegungsspitze liegt bis zu 2 s neben dem Abwurf. Ein Clip-Modell müsste den
+  Abwurf selbst finden (zeitliche Lokalisierung statt Ja/Nein auf festem Fenster).
+
+### Wie es weitergeht
+
+Kein weiterer Bildversuch für den Checkpoint am 14.12. Der Hebel für die Präzision kommt aus
+den Prüfen-Antworten der Trainer: Jede bestätigte oder verworfene Wurfmarke ist ein sauberes
+Label aus der richtigen Halle. Sobald einige hundert davon vorliegen, lohnt sich zuerst eine
+vorab committete Score-Schwelle in `goalcandidates.py` und erst danach wieder ein Bildmodell.

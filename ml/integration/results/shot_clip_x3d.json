@@ -1,0 +1,306 @@
+{
+ "feats": "preds",
+ "base": {
+  "recall_2s": 0.7738095238095238,
+  "recall_window": 0.9642857142857143,
+  "precision_2s": 0.19924812030075187,
+  "precision_window": 0.25,
+  "cand_per_min": 3.8550724637681157,
+  "sure": 84,
+  "hit2": 65,
+  "hitw": 81,
+  "n": 532,
+  "used2": 106,
+  "usedw": 133,
+  "min": 138.0
+ },
+ "new": {
+  "recall_2s": 0.7619047619047619,
+  "recall_window": 0.9404761904761905,
+  "precision_2s": 0.29411764705882354,
+  "precision_window": 0.36694677871148457,
+  "cand_per_min": 2.5869565217391304,
+  "sure": 84,
+  "hit2": 64,
+  "hitw": 79,
+  "n": 357,
+  "used2": 105,
+  "usedw": 131,
+  "min": 138.0
+ },
+ "ci_base": {
+  "recall_2s": [
+   0.6566778178075141,
+   0.8928886554621848
+  ],
+  "recall_window": [
+   0.9285714285714286,
+   1.0
+  ],
+  "precision_2s": [
+   0.1566461347620117,
+   0.2459612227459941
+  ],
+  "precision_window": [
+   0.20980226922229567,
+   0.2926423837704508
+  ],
+  "precision_2s_gain": [
+   0.0,
+   0.0
+  ]
+ },
+ "ci_new": {
+  "recall_2s": [
+   0.625,
+   0.891566265060241
+  ],
+  "recall_window": [
+   0.8888888888888888,
+   0.9876543209876543
+  ],
+  "precision_2s": [
+   0.23767488462472675,
+   0.3581307729703451
+  ],
+  "precision_window": [
+   0.30594314042897613,
+   0.43133164235890925
+  ],
+  "precision_2s_gain": [
+   0.06837399732620321,
+   0.1249526751312363
+  ]
+ },
+ "folds": {
+  "CH_Cup_RedDragonsUster_SeenTigersPfadi_ca2024": {
+   "train": 1022,
+   "thr": 7.515688048442826e-05,
+   "kind": "x3d_s",
+   "new": {
+    "recall_2s": 0.8333333333333334,
+    "recall_window": 0.9166666666666666,
+    "precision_2s": 0.2727272727272727,
+    "precision_window": 0.36363636363636365,
+    "cand_per_min": 2.933333333333333,
+    "sure": 12,
+    "hit2": 10,
+    "hitw": 11,
+    "n": 44,
+    "used2": 12,
+    "usedw": 16,
+    "min": 15.0
+   }
+  },
+  "CH_Cup_SGWaedenswilHorgen_RTVBasel_2024-10-19": {
+   "train": 318,
+   "thr": 0.0011766842799261212,
+   "kind": "x3d_s",
+   "new": {
+    "recall_2s": 1.0,
+    "recall_window": 1.0,
+    "precision_2s": 0.5454545454545454,
+    "precision_window": 0.6060606060606061,
+    "cand_per_min": 2.75,
+    "sure": 10,
+    "hit2": 10,
+    "hitw": 10,
+    "n": 33,
+    "used2": 18,
+    "usedw": 20,
+    "min": 12.0
+   }
+  },
+  "CH_Frauen_1Liga_ATVKVBasel_YellowWinterthur2_2024-11-02": {
+   "train": 1035,
+   "thr": 0.0001408907410223037,
+   "kind": "x3d_s",
+   "new": {
+    "recall_2s": 0.2857142857142857,
+    "recall_window": 0.7142857142857143,
+    "precision_2s": 0.34375,
+    "precision_window": 0.4375,
+    "cand_per_min": 2.6666666666666665,
+    "sure": 7,
+    "hit2": 2,
+    "hitw": 5,
+    "n": 32,
+    "used2": 11,
+    "usedw": 14,
+    "min": 12.0
+   }
+  },
+  "CH_Frauen_Cup_Bruehl_LKZug_2024-04-27": {
+   "train": 1044,
+   "thr": 8.451534813502803e-05,
+   "kind": "x3d_s",
+   "new": {
+    "recall_2s": 0.6666666666666666,
+    "recall_window": 1.0,
+    "precision_2s": 0.23076923076923078,
+    "precision_window": 0.3076923076923077,
+    "cand_per_min": 2.888888888888889,
+    "sure": 6,
+    "hit2": 4,
+    "hitw": 6,
+    "n": 26,
+    "used2": 6,
+    "usedw": 8,
+    "min": 9.0
+   }
+  },
+  "CH_Frauen_Cup_HSGLeimental_RotweissThun_2024-10-16": {
+   "train": 930,
+   "thr": 0.0023279590532183647,
+   "kind": "x3d_s",
+   "new": {
+    "recall_2s": 0.5555555555555556,
+    "recall_window": 1.0,
+    "precision_2s": 0.2222222222222222,
+    "precision_window": 0.4444444444444444,
+    "cand_per_min": 2.25,
+    "sure": 9,
+    "hit2": 5,
+    "hitw": 9,
+    "n": 27,
+    "used2": 6,
+    "usedw": 12,
+    "min": 12.0
+   }
+  },
+  "CH_NLB_SGWaedenswilHorgen_Emmen_2023-09-03": {
+   "train": 318,
+   "thr": 0.0011766842799261212,
+   "kind": "x3d_s",
+   "new": {
+    "recall_2s": 1.0,
+    "recall_window": 1.0,
+    "precision_2s": 0.19444444444444445,
+    "precision_window": 0.19444444444444445,
+    "cand_per_min": 3.0,
+    "sure": 4,
+    "hit2": 4,
+    "hitw": 4,
+    "n": 36,
+    "used2": 7,
+    "usedw": 7,
+    "min": 12.0
+   }
+  },
+  "CH_NLB_SGWaedenswilHorgen_FortitudoGossau_2023-09-23.f298": {
+   "train": 318,
+   "thr": 0.0011766842799261212,
+   "kind": "x3d_s",
+   "new": {
+    "recall_2s": 1.0,
+    "recall_window": 1.0,
+    "precision_2s": 0.35,
+    "precision_window": 0.35,
+    "cand_per_min": 3.3333333333333335,
+    "sure": 9,
+    "hit2": 9,
+    "hitw": 9,
+    "n": 40,
+    "used2": 14,
+    "usedw": 14,
+    "min": 12.0
+   }
+  },
+  "CH_NLB_SGWaedenswilHorgen_HCArbon_2023-12-10": {
+   "train": 318,
+   "thr": 0.0011766842799261212,
+   "kind": "x3d_s",
+   "new": {
+    "recall_2s": 0.5714285714285714,
+    "recall_window": 0.8571428571428571,
+    "precision_2s": 0.3157894736842105,
+    "precision_window": 0.42105263157894735,
+    "cand_per_min": 2.111111111111111,
+    "sure": 7,
+    "hit2": 4,
+    "hitw": 6,
+    "n": 19,
+    "used2": 6,
+    "usedw": 8,
+    "min": 9.0
+   }
+  },
+  "CH_NLB_SGWaedenswilHorgen_HSGBadenEndingen_2023-11-19": {
+   "train": 318,
+   "thr": 0.0011766842799261212,
+   "kind": "x3d_s",
+   "new": {
+    "recall_2s": 0.6,
+    "recall_window": 0.8,
+    "precision_2s": 0.25,
+    "precision_window": 0.4,
+    "cand_per_min": 1.6666666666666667,
+    "sure": 5,
+    "hit2": 3,
+    "hitw": 4,
+    "n": 20,
+    "used2": 5,
+    "usedw": 8,
+    "min": 12.0
+   }
+  },
+  "CH_NLB_SGWaedenswilHorgen_Staefa_2023-12-02": {
+   "train": 318,
+   "thr": 0.0011766842799261212,
+   "kind": "x3d_s",
+   "new": {
+    "recall_2s": 1.0,
+    "recall_window": 1.0,
+    "precision_2s": 0.2962962962962963,
+    "precision_window": 0.3333333333333333,
+    "cand_per_min": 2.25,
+    "sure": 6,
+    "hit2": 6,
+    "hitw": 6,
+    "n": 27,
+    "used2": 8,
+    "usedw": 9,
+    "min": 12.0
+   }
+  },
+  "CH_NLB_SGWaedenswilHorgen_TVBirsfelden_2023-09-09": {
+   "train": 318,
+   "thr": 0.0011766842799261212,
+   "kind": "x3d_s",
+   "new": {
+    "recall_2s": 1.0,
+    "recall_window": 1.0,
+    "precision_2s": 0.375,
+    "precision_window": 0.375,
+    "cand_per_min": 2.0,
+    "sure": 4,
+    "hit2": 4,
+    "hitw": 4,
+    "n": 24,
+    "used2": 9,
+    "usedw": 9,
+    "min": 12.0
+   }
+  },
+  "CH_NLB_SGWaedenswilHorgen_TVMoehlin_2023-10-14": {
+   "train": 318,
+   "thr": 0.0011766842799261212,
+   "kind": "x3d_s",
+   "new": {
+    "recall_2s": 0.6,
+    "recall_window": 1.0,
+    "precision_2s": 0.10344827586206896,
+    "precision_window": 0.20689655172413793,
+    "cand_per_min": 3.2222222222222223,
+    "sure": 5,
+    "hit2": 3,
+    "hitw": 5,
+    "n": 29,
+    "used2": 3,
+    "usedw": 6,
+    "min": 9.0
+   }
+  }
+ },
+ "go": false
+}
