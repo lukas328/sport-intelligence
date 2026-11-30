@@ -9,7 +9,7 @@ gained / lost between the nets. Only for comparing nets measured once each; neve
 
     python ml/gold/eval_ball_test2.py VIDEOS_DIR NAME=ARCH:WEIGHTS [NAME=ARCH:WEIGHTS ...] [--out R.json]
         [--labels ml/gold/data/ball_val1_labels.json]  # the validation set: all decisions there
-ARCH: ballhr or ballhrp (ml/ball/ballhr.py, ml/ball/ballhrp.py). Needs torch (CPU is enough).
+ARCH: ballhr, ballhrp (ml/ball/ballhr.py, ml/ball/ballhrp.py) or wasb (WASB_SRC=<WASB-SBDT>/src); NAME=ens:ARCH:W+ARCH:W averages the heatmaps. Needs torch (CPU is enough).
 """
 
 from __future__ import annotations
@@ -30,7 +30,51 @@ LABELS = ROOT / "ml/gold/data/ball_test2_labels.json"
 R_HIT, R_NEAR = 12.0, 25.0
 
 
+class Wasb(torch.nn.Module):
+    """WASB (nttcom/WASB-SBDT, HRNet, 3 frames in at 512 x 288, one heatmap per frame) on the
+    evaluator's 1280 px triplet: scaled down, ImageNet-normalised, the middle frame's heatmap
+    resampled to the stride-4 grid that top_peak expects. The code comes from WASB_SRC (the
+    repository's src/), the weights from the model zoo. WASB was trained on consecutive frames;
+    the triplet here is 2 to 3 frames apart."""
+
+    def __init__(self, weights: str) -> None:
+        super().__init__()
+        import importlib.util
+        import os
+
+        import yaml
+
+        src = os.environ["WASB_SRC"]
+        spec = importlib.util.spec_from_file_location("wasb_hrnet", Path(src) / "models/hrnet.py")
+        assert spec is not None and spec.loader is not None
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)  # only the model definition, not the package __init__
+        HRNet = mod.HRNet  # noqa: N806
+
+        cfg = yaml.safe_load((Path(src) / "configs/model/wasb.yaml").read_text())
+        self.net = HRNet(cfg)
+        # weights_only: the checkpoint is foreign; never unpickle arbitrary objects from it
+        sd = torch.load(weights, map_location="cpu", weights_only=True)
+        sd = sd.get("model_state_dict", sd.get("state_dict", sd))
+        sd = {k.removeprefix("module."): v for k, v in sd.items()}
+        self.net.load_state_dict(sd)
+        self.register_buffer("mean", torch.tensor([0.485, 0.456, 0.406]).view(1, 3, 1, 1))
+        self.register_buffer("std", torch.tensor([0.229, 0.224, 0.225]).view(1, 3, 1, 1))
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        h, w = x.shape[2], x.shape[3]
+        frames = [(x[:, 3 * i : 3 * i + 3] / 255.0 - self.mean) / self.std for i in range(3)]
+        small = torch.cat(
+            [torch.nn.functional.interpolate(f, size=(288, 512), mode="bilinear") for f in frames],
+            1,
+        )
+        hm = self.net(small)[0][:, 1:2]
+        return torch.nn.functional.interpolate(hm, size=(h // 4, w // 4), mode="bilinear")
+
+
 def load_net(arch: str, weights: str) -> torch.nn.Module:
+    if arch == "wasb":
+        return Wasb(weights).eval()
     if arch == "ballhr":
         from ballhr import BallHR
 
@@ -41,6 +85,26 @@ def load_net(arch: str, weights: str) -> torch.nn.Module:
         net = BallHRP(pretrained=False)
     net.load_state_dict(torch.load(weights, map_location="cpu", weights_only=True))
     return net.eval()
+
+
+class Ensemble(torch.nn.Module):
+    """Mean of the members' heatmap probabilities, returned as logits (top_peak applies sigmoid)."""
+
+    def __init__(self, members: list[torch.nn.Module]) -> None:
+        super().__init__()
+        self.members = torch.nn.ModuleList(members)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        p = torch.stack([torch.sigmoid(m(x)) for m in self.members]).mean(0).clamp(1e-6, 1 - 1e-6)
+        return torch.log(p / (1 - p))
+
+
+def load_spec(rest: str) -> torch.nn.Module:
+    """ARCH:WEIGHTS, or ens:ARCH:WEIGHTS+ARCH:WEIGHTS for an ensemble."""
+    if rest.startswith("ens:"):
+        return Ensemble([load_spec(m) for m in rest[4:].split("+")]).eval()
+    arch, weights = rest.split(":", 1)
+    return load_net(arch, weights)
 
 
 def triplet(video: Path, frame: int, fps: float) -> np.ndarray:
@@ -100,8 +164,7 @@ def main() -> None:
     nets = {}
     for spec in a.nets:
         name, rest = spec.split("=", 1)
-        arch, weights = rest.split(":", 1)
-        nets[name] = load_net(arch, weights)
+        nets[name] = load_spec(rest)
     preds: dict[str, list[tuple[float, float, float]]] = {k: [] for k in nets}
     for i, r in enumerate(labels):
         x = triplet(a.videos / r["file"], r["frame"], r["fps"])
