@@ -69,7 +69,13 @@
     }
   },
   "test_only_in_infra": {
-    "_doc": "Known places where infra sets a test-only model today, each with its open question. Removing the use requires removing the entry here (a stale entry fails the check); a new test-only use fails until it is listed."
+    "_doc": "Known places where infra sets a test-only model today, each with its open question. Removing the use requires removing the entry here (a stale entry fails the check); a new test-only use fails until it is listed.",
+    "infra/terraform/azure/variables.tf": [
+      "models/ball/ball_hr1_fp16-a99d126f7fc6.onnx",
+      "models/ball/ball_hrp1_fp16-37153d8dfc83.onnx",
+      "models/ball/ball_hrp1_fp16_u8-8efd55d05333.onnx"
+    ],
+    "_ball_2026-11-30": "Owner decision 30.11.2026: licences set aside for now, the best ball net counts (docs/plans/ballnetz-ohne-deepsport.md, Kurswechsel). hr1/hrp1 contain DeepSport (CC BY-NC-SA): open question OPEN_QUESTIONS 4a before a paying club."
   },
   "forbidden_packages": {
     "ultralytics": "AGPL-3.0 (ADR 003: research only, never a dependency of apps/*)",
