@@ -1,0 +1,1886 @@
+{
+ "note": "Shooter of each sure dev shot (shot_release_dev_llm.json status ok): two independent LLM passes (Claude subagents) on frames and zooms around the release, NOT the owner's labels. readable = both passes ok with the same number and the same team colour; n=40 counted as the same team (\"dark blue\" / \"black\", one dark shirt). Dev only. Frozen before the first measurement (plan «Schützen-Nummer um die Wurf-Kandidaten»).",
+ "readable": 12,
+ "shots": [
+  {
+   "n": 0,
+   "seg": "CH_Cup_RTVBasel_Kadetten_2024-04-27_s0",
+   "t_s": 2.17,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "ok",
+    "team": "orange",
+    "number": "4",
+    "note": "read on back at -1.6/-1.4, tracked to release"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "orange",
+    "number": null,
+    "note": "orange back jump shot at 9m past dark defender (ball in right hand -0.3..-0.1); single back digit too blurred (maybe 4)"
+   }
+  },
+  {
+   "n": 2,
+   "seg": "CH_Cup_RTVBasel_Kadetten_2024-04-27_s0",
+   "t_s": 23.04,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "orange",
+    "number": null,
+    "note": "left wing jump shot, not #22 beside him; number never visible"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "orange",
+    "number": null,
+    "note": "orange right winger jump shot from wing (ball in hand -0.3/-0.1); front/side view, number not visible"
+   }
+  },
+  {
+   "n": 3,
+   "seg": "CH_Cup_RTVBasel_Kadetten_2024-04-27_s0",
+   "t_s": 93.85,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "black",
+    "number": null,
+    "note": "black player rounds keeper and throws into net; only front seen, number not legible"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "dark",
+    "number": null,
+    "note": "dark player alone with goalkeeper (light-blue 1) after a save/rebound near the post; ball not clearly seen at release, number not visible"
+   }
+  },
+  {
+   "n": 5,
+   "seg": "CH_Cup_RTVBasel_Kadetten_2024-04-27_s0",
+   "t_s": 140.8,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "black",
+    "number": null,
+    "note": "black/red player behind orange #19 throwing while held; number hidden"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "red-black",
+    "number": null,
+    "note": "red/black-shirted attacker (dark team) jumps through orange 19/17 at 9m, arm overhead -0.3..0.0; number not visible"
+   }
+  },
+  {
+   "n": 9,
+   "seg": "CH_Cup_RTVBasel_Kadetten_2024-04-27_s1",
+   "t_s": 40.8,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "not_visible",
+    "team": null,
+    "number": null,
+    "note": "crowd at 9m, ball not located, cannot tell which black attacker threw"
+   },
+   "pass_b": {
+    "status": "not_visible",
+    "team": null,
+    "number": null,
+    "note": "ball overhead in a crowd of dark attackers and orange defenders at 9m (-0.3); cannot tell whose hand"
+   }
+  },
+  {
+   "n": 10,
+   "seg": "CH_Cup_RTVBasel_Kadetten_2024-04-27_s1",
+   "t_s": 77.43,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "ok",
+    "team": "orange",
+    "number": "26",
+    "note": "pivot jump shot over black #21; 26 read on back at +0.15/+0.25 while falling"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "orange",
+    "number": null,
+    "note": "orange pivot jump shot at 6m behind dark 21 (ball in hand -0.1); back number 2x seen while falling (26 or 25?), not certain"
+   }
+  },
+  {
+   "n": 11,
+   "seg": "CH_Cup_RTVBasel_Kadetten_2024-04-27_s1",
+   "t_s": 87.04,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "ok",
+    "team": "black",
+    "number": "23",
+    "note": "23 on back at -1.2/-1.0, ball in his hand -0.65, throws while held"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "dark",
+    "number": null,
+    "note": "dark-shirt player shoots from inside orange defence at 6-9m (ball overhead -0.3/-0.1); held by defenders, number not visible"
+   }
+  },
+  {
+   "n": 13,
+   "seg": "CH_Cup_RTVBasel_Kadetten_2024-04-27_s1",
+   "t_s": 133.77,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "black",
+    "number": null,
+    "note": "bearded black back catches at -1.2 and breaks through; only front visible"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "dark",
+    "number": null,
+    "note": "dark-shirt player shoots from inside orange block (orange 18, 19) at 9m, ball overhead -0.3; shooter mostly hidden, number not visible"
+   }
+  },
+  {
+   "n": 14,
+   "seg": "CH_Cup_RTVBasel_Kadetten_2024-04-27_s1",
+   "t_s": 170.06,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "ok",
+    "team": "orange",
+    "number": "18",
+    "note": "18 on back at -0.6/-0.4, jump shot through block"
+   },
+   "pass_b": {
+    "status": "not_visible",
+    "team": null,
+    "number": null,
+    "note": "jump at 6m of left goal by a player in a red/black shirt next to orange attacker with arm up; ball not seen, unclear who threw"
+   }
+  },
+  {
+   "n": 20,
+   "seg": "CH_Cup_RTVBasel_Kadetten_2024-04-27_s3",
+   "t_s": 163.06,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "orange",
+    "number": null,
+    "note": "orange back penetrates from left back with ball; back number only partly seen/blurred"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "orange",
+    "number": null,
+    "note": "orange player jump shot at 6m past dark 87 (ball in hand -0.1); back number blurred (two digits, maybe 44)"
+   }
+  },
+  {
+   "n": 22,
+   "seg": "CH_Cup_RedDragonsUster_SeenTigersPfadi_ca2024_s0",
+   "t_s": 153.38,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "black-yellow",
+    "number": null,
+    "note": "jump shot near 6m behind red #83, faces camera, number not visible"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "black-yellow",
+    "number": null,
+    "note": "black-yellow right winger jump shot at far goal (ball in hand -0.1); front view, number not visible"
+   }
+  },
+  {
+   "n": 24,
+   "seg": "CH_Cup_RedDragonsUster_SeenTigersPfadi_ca2024_s1",
+   "t_s": 172.8,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "black-yellow",
+    "number": null,
+    "note": "dark attacker breaking through red block at 6m, not #8; number blurred"
+   },
+   "pass_b": {
+    "status": "not_visible",
+    "team": null,
+    "number": null,
+    "note": "black-yellow players in a cluster with red defenders at 6m of left goal; ball not located, thrower unclear"
+   }
+  },
+  {
+   "n": 25,
+   "seg": "CH_Cup_RedDragonsUster_SeenTigersPfadi_ca2024_s2",
+   "t_s": 11.87,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "red",
+    "number": null,
+    "note": "red attacker breaks through and falls throwing; number not seen"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "red",
+    "number": null,
+    "note": "red player breaks through black-yellow defence and throws at 6m (ball leaving hand at 0.0); number blurred"
+   }
+  },
+  {
+   "n": 27,
+   "seg": "CH_Cup_RedDragonsUster_SeenTigersPfadi_ca2024_s2",
+   "t_s": 83.13,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "red",
+    "number": null,
+    "note": "red centre breaks between defenders and jumps; only front seen"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "red",
+    "number": null,
+    "note": "red pivot dives through black-yellow defenders at 6m of far goal (arm up -0.2/0.0); number not visible; ball not clearly seen"
+   }
+  },
+  {
+   "n": 28,
+   "seg": "CH_Cup_RedDragonsUster_SeenTigersPfadi_ca2024_s3",
+   "t_s": 35.35,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "red",
+    "number": null,
+    "note": "red back runs in from right with ball and jumps; front only"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "red",
+    "number": null,
+    "note": "red player runs in from right back and jump-shoots over black-yellow defender at 6m; number blurred"
+   }
+  },
+  {
+   "n": 29,
+   "seg": "CH_Cup_RedDragonsUster_SeenTigersPfadi_ca2024_s3",
+   "t_s": 81.42,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "ok",
+    "team": "red",
+    "number": "21",
+    "note": "bald red player throws at 6m; 21 on back at +0.45"
+   },
+   "pass_b": {
+    "status": "ok",
+    "team": "red",
+    "number": "2",
+    "note": "red 2 breaks through at 6m and throws low (only attacker in front of green GK, ball at GK feet at +0.05); 2 read on back at -0.1..+0.25"
+   }
+  },
+  {
+   "n": 30,
+   "seg": "CH_Cup_RedDragonsUster_SeenTigersPfadi_ca2024_s3",
+   "t_s": 122.41,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "black-yellow",
+    "number": null,
+    "note": "jump shot over red #6/#2 at 6m, front only"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "black-yellow",
+    "number": null,
+    "note": "black-yellow player jump shot at 6m between red 2 and red 6 (ball overhead -0.3/-0.1); front view, number not visible"
+   }
+  },
+  {
+   "n": 32,
+   "seg": "CH_Cup_RedDragonsUster_SeenTigersPfadi_ca2024_s4",
+   "t_s": 9.19,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "ok",
+    "team": "red",
+    "number": "6",
+    "note": "runs in with ball and jumps; 6 on back at -0.1 to +0.1"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "red",
+    "number": null,
+    "note": "red back jump shot through black-yellow defence at 9m of left goal; single-digit back number blurred (6 or 8?)"
+   }
+  },
+  {
+   "n": 33,
+   "seg": "CH_Cup_RedDragonsUster_SeenTigersPfadi_ca2024_s4",
+   "t_s": 20.93,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "black-yellow",
+    "number": null,
+    "note": "penetrates past red defenders and jumps at 6m; number blurred/hidden"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "black-yellow",
+    "number": null,
+    "note": "black-yellow player cuts in and jumps between red defenders at 6m (ball overhead -0.1); number not visible"
+   }
+  },
+  {
+   "n": 34,
+   "seg": "CH_Cup_RedDragonsUster_SeenTigersPfadi_ca2024_s4",
+   "t_s": 23.13,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "black-yellow",
+    "number": null,
+    "note": "pivot turns and jumps between red #9 and #1; striped back number not legible"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "black-yellow",
+    "number": null,
+    "note": "black-yellow pivot shoots between red defenders at 6m (ball overhead -0.1); striped shirt, number not legible"
+   }
+  },
+  {
+   "n": 36,
+   "seg": "CH_Cup_RedDragonsUster_SeenTigersPfadi_ca2024_s4",
+   "t_s": 113.35,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "not_visible",
+    "team": null,
+    "number": null,
+    "note": "two black attackers near red #10, ball not located; cannot tell who threw"
+   },
+   "pass_b": {
+    "status": "not_visible",
+    "team": null,
+    "number": null,
+    "note": "black-yellow players in contact with red defence at 6m; ball not seen in a hand, thrower unclear"
+   }
+  },
+  {
+   "n": 37,
+   "seg": "CH_Cup_RedDragonsUster_SeenTigersPfadi_ca2024_s4",
+   "t_s": 168.19,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "black-yellow",
+    "number": null,
+    "note": "breaks past red #10 and dives in; front only, number not legible"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "black-yellow",
+    "number": null,
+    "note": "black-yellow player dives in from left over 6m line at far goal; number not visible"
+   }
+  },
+  {
+   "n": 38,
+   "seg": "CH_Cup_SGWaedenswilHorgen_RTVBasel_2024-10-19_s1",
+   "t_s": 11.71,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "black",
+    "number": null,
+    "note": "dark back jumps between white #23 and #13 at 6m; front only, blurred"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "black",
+    "number": null,
+    "note": "black player jumps between white 23 and teammate at 6m of left goal; front view, number not visible"
+   }
+  },
+  {
+   "n": 39,
+   "seg": "CH_Cup_SGWaedenswilHorgen_RTVBasel_2024-10-19_s1",
+   "t_s": 23.24,
+   "readable": true,
+   "team": "white",
+   "number": 9,
+   "pass_a": {
+    "status": "ok",
+    "team": "white",
+    "number": "9",
+    "note": "white/red attacker jumps over dark defender; 9 on back at -0.6/-0.5 and on front at 0.0"
+   },
+   "pass_b": {
+    "status": "ok",
+    "team": "white",
+    "number": "9",
+    "note": "white 9 jumps past black defender at 6m of left goal, ball overhead -0.1; 9 read on back at -0.6, -0.1, 0.0"
+   }
+  },
+  {
+   "n": 40,
+   "seg": "CH_Cup_SGWaedenswilHorgen_RTVBasel_2024-10-19_s1",
+   "t_s": 35.03,
+   "readable": true,
+   "team": "dark blue",
+   "number": 8,
+   "pass_a": {
+    "status": "ok",
+    "team": "dark blue",
+    "number": "8",
+    "note": "pivot turns with ball over head at -0.15; 8 on back at -1.0 and 0.0"
+   },
+   "pass_b": {
+    "status": "ok",
+    "team": "black",
+    "number": "8",
+    "note": "black 8 carries ball from -1.0, jump shot at 6m past white 19 (ball overhead -0.15); 8 read on back at -1.0, -0.6, 0.0"
+   }
+  },
+  {
+   "n": 43,
+   "seg": "CH_Cup_SGWaedenswilHorgen_RTVBasel_2024-10-19_s2",
+   "t_s": 9.25,
+   "readable": true,
+   "team": "white",
+   "number": 13,
+   "pass_a": {
+    "status": "ok",
+    "team": "white",
+    "number": "13",
+    "note": "13 on back at -0.6, jumps past dark #11 and throws"
+   },
+   "pass_b": {
+    "status": "ok",
+    "team": "white",
+    "number": "13",
+    "note": "white 13 jump shot at 6m of left goal, ball overhead at -0.1; 13 read on back at -0.6 and +0.2"
+   }
+  },
+  {
+   "n": 46,
+   "seg": "CH_Cup_SGWaedenswilHorgen_RTVBasel_2024-10-19_s2",
+   "t_s": 54.83,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "dark blue",
+    "number": null,
+    "note": "lone fast break, side/front view, number too small/blurred"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "black",
+    "number": null,
+    "note": "black fast-break player alone vs green goalkeeper at right goal; side view, number not visible"
+   }
+  },
+  {
+   "n": 47,
+   "seg": "CH_Cup_SGWaedenswilHorgen_RTVBasel_2024-10-19_s2",
+   "t_s": 89.91,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "ok",
+    "team": "white",
+    "number": "23",
+    "note": "23 on back at -1.0 (overview) and -0.9/-0.55 zoom, jump shot"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "white",
+    "number": null,
+    "note": "white player jumps through black defence at 6m of left goal (ball overhead -0.1); front/side view, number not visible"
+   }
+  },
+  {
+   "n": 49,
+   "seg": "CH_Cup_SGWaedenswilHorgen_RTVBasel_2024-10-19_s2",
+   "t_s": 117.27,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "dark blue",
+    "number": null,
+    "note": "dark player jumps in from right near goal at -0.2; front/side only, blurred"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "black",
+    "number": null,
+    "note": "black player runs in and shoots close to green goalkeeper at right goal; side view, number not visible"
+   }
+  },
+  {
+   "n": 50,
+   "seg": "CH_Cup_SGWaedenswilHorgen_RTVBasel_2024-10-19_s3",
+   "t_s": 5.82,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "white",
+    "number": null,
+    "note": "right wing jump shot; single small digit on front, maybe 7, not certain"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "white",
+    "number": null,
+    "note": "white right winger jump shot on right goal; single thin back digit (7 or 1?) too blurred"
+   }
+  },
+  {
+   "n": 53,
+   "seg": "CH_Cup_SGWaedenswilHorgen_RTVBasel_2024-10-19_s3",
+   "t_s": 63.17,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "dark blue",
+    "number": null,
+    "note": "left wing jump shot past white #2/#14; front only, no number legible"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "black",
+    "number": null,
+    "note": "black left winger jump shot on left goal (ball in hand -0.1/0.0); front view, number not visible"
+   }
+  },
+  {
+   "n": 59,
+   "seg": "CH_Cup_SGWaedenswilHorgen_RTVBasel_2024-10-19_s4",
+   "t_s": 114.73,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "dark blue",
+    "number": null,
+    "note": "dark player runs in at 6m left of goal and shoots at keeper; front only, blurred"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "black",
+    "number": null,
+    "note": "black player shoots from left post area in front of green goalkeeper; number not visible"
+   }
+  },
+  {
+   "n": 60,
+   "seg": "CH_Frauen_1Liga_ATVKVBasel_YellowWinterthur2_2024-11-02_s0",
+   "t_s": 30.2,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "ok",
+    "team": "black",
+    "number": "5",
+    "note": "5 on back at -1.0/-0.85 while marked by yellow, tracked receiving ball and jumping to shoot"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "black",
+    "number": null,
+    "note": "black player catches and jumps through yellow defence at 6m of right goal; number not visible"
+   }
+  },
+  {
+   "n": 61,
+   "seg": "CH_Frauen_1Liga_ATVKVBasel_YellowWinterthur2_2024-11-02_s0",
+   "t_s": 59.64,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "yellow",
+    "number": null,
+    "note": "yellow pivot dives between black #5 and another; front only"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "yellow",
+    "number": null,
+    "note": "yellow pivot breaks through black defence and dives at 6m of left goal; front view only, number not visible"
+   }
+  },
+  {
+   "n": 64,
+   "seg": "CH_Frauen_1Liga_ATVKVBasel_YellowWinterthur2_2024-11-02_s0",
+   "t_s": 105.7,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "ok",
+    "team": "black",
+    "number": "5",
+    "note": "5 on back at -1.05/-1.0, tracked driving through middle with ball to shot"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "black",
+    "number": null,
+    "note": "black pivot at 6m receives and shoots over yellow defenders; single-digit back number (6 or 4?) blurred"
+   }
+  },
+  {
+   "n": 68,
+   "seg": "CH_Frauen_1Liga_ATVKVBasel_YellowWinterthur2_2024-11-02_s1",
+   "t_s": 46.5,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "black",
+    "number": null,
+    "note": "back jump shot at 9m, two-digit back number starting 1, second digit 8 or 0 uncertain (likely 18)"
+   },
+   "pass_b": {
+    "status": "ok",
+    "team": "black",
+    "number": "18",
+    "note": "black back-court jump shot at 9m (ball overhead at -0.1/0.0); 18 read on back at -0.6, +0.2, +0.3, +0.4"
+   }
+  },
+  {
+   "n": 70,
+   "seg": "CH_Frauen_1Liga_ATVKVBasel_YellowWinterthur2_2024-11-02_s1",
+   "t_s": 88.69,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "black",
+    "number": null,
+    "note": "pivot shoots between yellow #14 and another; two-digit back number blurred"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "black",
+    "number": null,
+    "note": "black pivot/back shoots from among yellow defenders at 6m; back number partly visible (looks like 55/66), not certain"
+   }
+  },
+  {
+   "n": 73,
+   "seg": "CH_Frauen_1Liga_ATVKVBasel_YellowWinterthur2_2024-11-02_s3",
+   "t_s": 57.71,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "yellow",
+    "number": null,
+    "note": "yellow back jump shot past black #18; front only, no number seen"
+   },
+   "pass_b": {
+    "status": "not_visible",
+    "team": null,
+    "number": null,
+    "note": "far end, no clear throwing action found; ball not located in a hand"
+   }
+  },
+  {
+   "n": 77,
+   "seg": "CH_Frauen_1Liga_ATVKVBasel_YellowWinterthur2_2024-11-02_s4",
+   "t_s": 153.05,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "ok",
+    "team": "yellow",
+    "number": "99",
+    "note": "99 on back at -0.5/-0.4 carrying ball, jumps past black defender to shoot"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "yellow",
+    "number": null,
+    "note": "yellow player cuts in past black 6 and dives at goal; back shows two digits starting 9 (99/98?) not certain"
+   }
+  },
+  {
+   "n": 80,
+   "seg": "CH_Frauen_Cup_Bruehl_LKZug_2024-04-27_s0",
+   "t_s": 137.58,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "green",
+    "number": null,
+    "note": "green right wing cuts in and jumps; back shown but motion blurred, no digits"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "green",
+    "number": null,
+    "note": "green player shoots from right post area (ball in hand -0.1/0.0) vs white goalkeeper; number not visible"
+   }
+  },
+  {
+   "n": 82,
+   "seg": "CH_Frauen_Cup_Bruehl_LKZug_2024-04-27_s0",
+   "t_s": 161.68,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "green",
+    "number": null,
+    "note": "green right wing jumps past lilac #22; back digit blurred (possibly 7, not sure)"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "green",
+    "number": null,
+    "note": "green right winger jump shot (ball in hand at -0.3), lilac 22 defending; green back number not legible (maybe 2x)"
+   }
+  },
+  {
+   "n": 83,
+   "seg": "CH_Frauen_Cup_Bruehl_LKZug_2024-04-27_s1",
+   "t_s": 1.65,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "ok",
+    "team": "lilac",
+    "number": "77",
+    "note": "77 on back at -0.6 and -0.3, jumps with ball in right hand past green defender"
+   },
+   "pass_b": {
+    "status": "ok",
+    "team": "lilac",
+    "number": "11",
+    "note": "lilac jump shot at 6m of left goal with ball in hand at -0.2; 11 read on back at -0.4/-0.3/-0.2"
+   }
+  },
+  {
+   "n": 84,
+   "seg": "CH_Frauen_Cup_Bruehl_LKZug_2024-04-27_s1",
+   "t_s": 121.53,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "green",
+    "number": null,
+    "note": "green pivot spins past lilac #77 and shoots; back number low contrast, illegible"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "green",
+    "number": null,
+    "note": "green player breaks in and dives at 6m of right goal; back number faint (maybe 11), not certain"
+   }
+  },
+  {
+   "n": 85,
+   "seg": "CH_Frauen_Cup_Bruehl_LKZug_2024-04-27_s1",
+   "t_s": 175.41,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "not_visible",
+    "team": null,
+    "number": null,
+    "note": "cluster of green defenders and lilac attackers, ball not located at release; cannot tell who threw"
+   },
+   "pass_b": {
+    "status": "not_visible",
+    "team": null,
+    "number": null,
+    "note": "crowd at 9m (lilac 10 and green defenders), ball not located; cannot confirm who released"
+   }
+  },
+  {
+   "n": 89,
+   "seg": "CH_Frauen_Cup_Bruehl_LKZug_2024-04-27_s3",
+   "t_s": 155.19,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "lilac",
+    "number": null,
+    "note": "lilac back breaks through and jumps from 7m; front number blurred"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "lilac",
+    "number": null,
+    "note": "lilac back-court jump shot at 9m after breaking past green defenders; front/side only, number not legible"
+   }
+  },
+  {
+   "n": 90,
+   "seg": "CH_Frauen_Cup_HSGLeimental_RotweissThun_2024-10-16_s0",
+   "t_s": 16.47,
+   "readable": true,
+   "team": "white",
+   "number": 9,
+   "pass_a": {
+    "status": "ok",
+    "team": "white",
+    "number": "9",
+    "note": "9 on back at -1.0/-0.6/-0.45, same player jumps and throws at 6m"
+   },
+   "pass_b": {
+    "status": "ok",
+    "team": "white",
+    "number": "9",
+    "note": "white 9 receives near right post (9 read on back at -0.6/-0.45), jumps and shoots at -0.3..0.0; 9 again at +0.3"
+   }
+  },
+  {
+   "n": 91,
+   "seg": "CH_Frauen_Cup_HSGLeimental_RotweissThun_2024-10-16_s0",
+   "t_s": 54.16,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "red",
+    "number": null,
+    "note": "red player ahead of #17 jumps at 6m, front only, number not visible"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "red",
+    "number": null,
+    "note": "red pivot jump shot at 6m of left goal (ball in hand -0.1); back number blurred (red 17 in foreground is a different player)"
+   }
+  },
+  {
+   "n": 93,
+   "seg": "CH_Frauen_Cup_HSGLeimental_RotweissThun_2024-10-16_s1",
+   "t_s": 23.75,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "red",
+    "number": null,
+    "note": "red wing jumps behind white #8; front number partly hidden/blurred"
+   },
+   "pass_b": {
+    "status": "not_visible",
+    "team": null,
+    "number": null,
+    "note": "far end, red player lunging near white 8 at 9m but ball not seen leaving her hand; cannot confirm thrower"
+   }
+  },
+  {
+   "n": 94,
+   "seg": "CH_Frauen_Cup_HSGLeimental_RotweissThun_2024-10-16_s1",
+   "t_s": 72.29,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "white",
+    "number": null,
+    "note": "white left back jumps over red block; front only, blurred"
+   },
+   "pass_b": {
+    "status": "not_visible",
+    "team": null,
+    "number": null,
+    "note": "crowd of red/white at 6m of right goal, ball not located in a hand; cannot tell who threw"
+   }
+  },
+  {
+   "n": 95,
+   "seg": "CH_Frauen_Cup_HSGLeimental_RotweissThun_2024-10-16_s1",
+   "t_s": 144.42,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "not_visible",
+    "team": null,
+    "number": null,
+    "note": "players running toward right, no throw visible in frame; shooter likely off-screen"
+   },
+   "pass_b": {
+    "status": "not_visible",
+    "team": null,
+    "number": null,
+    "note": "camera panning to left goal, ball not seen in any hand near t; possibly white player at 6m but unclear"
+   }
+  },
+  {
+   "n": 98,
+   "seg": "CH_Frauen_Cup_HSGLeimental_RotweissThun_2024-10-16_s3",
+   "t_s": 74.07,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "ok",
+    "team": "red",
+    "number": "17",
+    "note": "17 on back at -1.0/-0.9, tracked dribbling past white to goal and shooting"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "red",
+    "number": null,
+    "note": "red player cuts in and jump-shoots past white defender at 6m right goal; number hidden/blurred"
+   }
+  },
+  {
+   "n": 99,
+   "seg": "CH_Frauen_Cup_HSGLeimental_RotweissThun_2024-10-16_s3",
+   "t_s": 107.3,
+   "readable": true,
+   "team": "red",
+   "number": 17,
+   "pass_a": {
+    "status": "ok",
+    "team": "red",
+    "number": "17",
+    "note": "17 on back at -1.2 and -0.5, receives ball, jumps and throws past white #5"
+   },
+   "pass_b": {
+    "status": "ok",
+    "team": "red",
+    "number": "17",
+    "note": "red 17 carries ball on fast break (-0.9/-0.6) and shoots; 17 read on back at -0.6 and +0.2/+0.4"
+   }
+  },
+  {
+   "n": 100,
+   "seg": "CH_Frauen_Cup_HSGLeimental_RotweissThun_2024-10-16_s4",
+   "t_s": 23.78,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "red",
+    "number": null,
+    "note": "red fast break jump shot ahead of #14; front/side only, number not seen"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "red",
+    "number": null,
+    "note": "red fast-break player jump shot in front of right goal; front view only, number not visible (red 14 trailing is a different player)"
+   }
+  },
+  {
+   "n": 102,
+   "seg": "CH_Frauen_Cup_HSGLeimental_RotweissThun_2024-10-16_s4",
+   "t_s": 119.6,
+   "readable": true,
+   "team": "red",
+   "number": 10,
+   "pass_a": {
+    "status": "ok",
+    "team": "red",
+    "number": "10",
+    "note": "jumper with ball overhead at -0.2; 10 on back at -0.05 to +0.1"
+   },
+   "pass_b": {
+    "status": "ok",
+    "team": "red",
+    "number": "10",
+    "note": "red player jump shot at 6m centre over white block; 10 read on back at -0.05/0.0/+0.1"
+   }
+  },
+  {
+   "n": 104,
+   "seg": "CH_NLB_SGWaedenswilHorgen_Emmen_2023-09-03_s0",
+   "t_s": 58.24,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "not_visible",
+    "team": null,
+    "number": null,
+    "note": "wide view, goal off-frame, ball not located at release; cannot tell who threw"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "white",
+    "number": null,
+    "note": "white player breaking past black defender toward left goal, ball in hand near t; front view, number not visible"
+   }
+  },
+  {
+   "n": 106,
+   "seg": "CH_NLB_SGWaedenswilHorgen_Emmen_2023-09-03_s0",
+   "t_s": 106.16,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "not_visible",
+    "team": null,
+    "number": null,
+    "note": "distant wide view, two jumping players near goal, cannot tell who released"
+   },
+   "pass_b": {
+    "status": "not_visible",
+    "team": null,
+    "number": null,
+    "note": "camera panning, ball not located in a hand at t; cannot tell who threw"
+   }
+  },
+  {
+   "n": 108,
+   "seg": "CH_NLB_SGWaedenswilHorgen_Emmen_2023-09-03_s1",
+   "t_s": 22.1,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "black",
+    "number": null,
+    "note": "dark attacker jumps through white defence at 6m; number not legible (distant)"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "black",
+    "number": null,
+    "note": "black player jumping through white defence at 6m of left goal; number not legible"
+   }
+  },
+  {
+   "n": 109,
+   "seg": "CH_NLB_SGWaedenswilHorgen_Emmen_2023-09-03_s1",
+   "t_s": 101.82,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "white",
+    "number": null,
+    "note": "white/red attacker runs in from left and shoots; front two-digit number (2x) blurred"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "white",
+    "number": null,
+    "note": "white back-court jump shot over black block (black 8/9 in front); shooter partly hidden, number not legible"
+   }
+  },
+  {
+   "n": 114,
+   "seg": "CH_NLB_SGWaedenswilHorgen_FortitudoGossau_2023-09-23.f298_s0",
+   "t_s": 79.78,
+   "readable": true,
+   "team": "white",
+   "number": 4,
+   "pass_a": {
+    "status": "ok",
+    "team": "white",
+    "number": "4",
+    "note": "white/red #4 holding ball and throwing, 4 on back at -1.0/-0.5/-0.2"
+   },
+   "pass_b": {
+    "status": "ok",
+    "team": "white",
+    "number": "4",
+    "note": "white 4 long-range throw, ball in hand at -0.5, released at 0.0; 4 read on back at -1.0/-0.5/-0.2"
+   }
+  },
+  {
+   "n": 115,
+   "seg": "CH_NLB_SGWaedenswilHorgen_FortitudoGossau_2023-09-23.f298_s0",
+   "t_s": 132.11,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "light blue",
+    "number": null,
+    "note": "light blue player jumps in at 6m left of goal, front only, distant; not #49"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "light blue",
+    "number": null,
+    "note": "light-blue left winger jump shot at far goal; small and blurred, number not visible"
+   }
+  },
+  {
+   "n": 116,
+   "seg": "CH_NLB_SGWaedenswilHorgen_FortitudoGossau_2023-09-23.f298_s1",
+   "t_s": 51.35,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "light blue",
+    "number": null,
+    "note": "right wing jump shot; back number 7x seen after release, second digit 1 or 7 uncertain"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "light blue",
+    "number": null,
+    "note": "light-blue right winger jump shot on far right goal; back reads 71 or 77 (second digit ambiguous)"
+   }
+  },
+  {
+   "n": 118,
+   "seg": "CH_NLB_SGWaedenswilHorgen_FortitudoGossau_2023-09-23.f298_s1",
+   "t_s": 70.04,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "light blue",
+    "number": null,
+    "note": "light blue player dives in at 6m over white defenders; distant, number not legible"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "light blue",
+    "number": null,
+    "note": "light-blue player jumping through at 6m on right goal; number not visible; light-blue 60 nearby but not clearly the thrower"
+   }
+  },
+  {
+   "n": 119,
+   "seg": "CH_NLB_SGWaedenswilHorgen_FortitudoGossau_2023-09-23.f298_s1",
+   "t_s": 116.28,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "white",
+    "number": null,
+    "note": "white/red left wing cuts in and shoots at keeper; motion-blurred, number not seen"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "white",
+    "number": null,
+    "note": "white winger jump/dive shot at near post of far goal; blurred, number not visible"
+   }
+  },
+  {
+   "n": 121,
+   "seg": "CH_NLB_SGWaedenswilHorgen_FortitudoGossau_2023-09-23.f298_s1",
+   "t_s": 167.39,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "light blue",
+    "number": null,
+    "note": "light blue player jumps through white defender at 6m right of goal; front only, number not legible"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "white",
+    "number": null,
+    "note": "white player jumps through light-blue defence at 6m centre-right of far goal; crowded, no number legible"
+   }
+  },
+  {
+   "n": 122,
+   "seg": "CH_NLB_SGWaedenswilHorgen_FortitudoGossau_2023-09-23.f298_s3",
+   "t_s": 2.25,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "light blue",
+    "number": null,
+    "note": "light blue left wing jumps in at keeper; distant, number not legible"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "light blue",
+    "number": null,
+    "note": "light-blue winger jump shot at left post of far goal, number not visible (blur, white 4/8 in front)"
+   }
+  },
+  {
+   "n": 123,
+   "seg": "CH_NLB_SGWaedenswilHorgen_FortitudoGossau_2023-09-23.f298_s3",
+   "t_s": 57.35,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "white",
+    "number": null,
+    "note": "bald white/red player shoots from 9m, front only (sponsor, no number visible)"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "white",
+    "number": null,
+    "note": "white back-court long shot from left (throw seen -0.5 to 0.0), front view only, no number legible"
+   }
+  },
+  {
+   "n": 128,
+   "seg": "CH_NLB_SGWaedenswilHorgen_FortitudoGossau_2023-09-23.f298_s4",
+   "t_s": 171.37,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "light blue",
+    "number": null,
+    "note": "light blue player dives past white #9 at 6m; back number blurred"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "light blue",
+    "number": null,
+    "note": "light-blue player diving shot at 6m on far goal; back number blurred"
+   }
+  },
+  {
+   "n": 129,
+   "seg": "CH_NLB_SGWaedenswilHorgen_HCArbon_2023-12-10_s1",
+   "t_s": 52.29,
+   "readable": true,
+   "team": "black",
+   "number": 28,
+   "pass_a": {
+    "status": "ok",
+    "team": "black",
+    "number": "28",
+    "note": "pivot breaks through and jumps at keeper; 28 on back at 0.0/+0.2"
+   },
+   "pass_b": {
+    "status": "ok",
+    "team": "black",
+    "number": "28",
+    "note": "black pivot catches at 6m and dives at goal; 28 read on back at +0.2, same player followed from -0.4"
+   }
+  },
+  {
+   "n": 130,
+   "seg": "CH_NLB_SGWaedenswilHorgen_HCArbon_2023-12-10_s1",
+   "t_s": 124.97,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "white",
+    "number": null,
+    "note": "white/red back jump shot over black block; front number looks like 24 but not certain"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "white",
+    "number": null,
+    "note": "white jump shot from left back vs black blocker; back number ends in 4, first digit unclear (14/24/44)"
+   }
+  },
+  {
+   "n": 131,
+   "seg": "CH_NLB_SGWaedenswilHorgen_HCArbon_2023-12-10_s3",
+   "t_s": 55.0,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "white",
+    "number": null,
+    "note": "white/red pivot breaks free and falls shooting; number blurred"
+   },
+   "pass_b": {
+    "status": "ok",
+    "team": "white",
+    "number": "9",
+    "note": "white pivot turning shot at 6m, falls after; 9 read on back at +0.3/+0.4"
+   }
+  },
+  {
+   "n": 133,
+   "seg": "CH_NLB_SGWaedenswilHorgen_HCArbon_2023-12-10_s3",
+   "t_s": 125.14,
+   "readable": true,
+   "team": "white",
+   "number": 11,
+   "pass_a": {
+    "status": "ok",
+    "team": "white",
+    "number": "11",
+    "note": "11 on back at -1.0/-0.6 and +0.2, jumps with ball at -0.3 and throws"
+   },
+   "pass_b": {
+    "status": "ok",
+    "team": "white",
+    "number": "11",
+    "note": "white 11 jump shot with ball in hand at -0.3/0.0; 11 read on back at -1.0, 0.0, +0.3"
+   }
+  },
+  {
+   "n": 136,
+   "seg": "CH_NLB_SGWaedenswilHorgen_HCArbon_2023-12-10_s4",
+   "t_s": 21.69,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "black",
+    "number": null,
+    "note": "black player (not #28) jumps over white defender near 6m and throws; back number blurred"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "black",
+    "number": null,
+    "note": "black jump shot from left of centre at 7m; back number blurred"
+   }
+  },
+  {
+   "n": 137,
+   "seg": "CH_NLB_SGWaedenswilHorgen_HCArbon_2023-12-10_s4",
+   "t_s": 133.94,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "ok",
+    "team": "white",
+    "number": "22",
+    "note": "white left back with ball overhead at -0.2 behind black #25; 22 on front at -1.0/-0.4"
+   },
+   "pass_b": {
+    "status": "ok",
+    "team": "black",
+    "number": "23",
+    "note": "black 23 jump shot at left post, 23 read on back at -0.2/0.0/+0.2"
+   }
+  },
+  {
+   "n": 138,
+   "seg": "CH_NLB_SGWaedenswilHorgen_HCArbon_2023-12-10_s4",
+   "t_s": 143.74,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "black",
+    "number": null,
+    "note": "black right wing jump shot past white #22; back number 2x (maybe 28) blurred"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "black",
+    "number": null,
+    "note": "black right winger jump shot; number on chest/back too blurred"
+   }
+  },
+  {
+   "n": 139,
+   "seg": "CH_NLB_SGWaedenswilHorgen_HSGBadenEndingen_2023-11-19_s0",
+   "t_s": 94.18,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "ok",
+    "team": "blue",
+    "number": "10",
+    "note": "10 on back at -0.75/-0.6, tracked catching ball and jumping in at 6m"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "blue",
+    "number": null,
+    "note": "blue back-court jump shot; back number looks like 10 but second digit could be 8/9, not certain"
+   }
+  },
+  {
+   "n": 142,
+   "seg": "CH_NLB_SGWaedenswilHorgen_HSGBadenEndingen_2023-11-19_s0",
+   "t_s": 158.44,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "white",
+    "number": null,
+    "note": "white/red attacker jumps among blue blockers at 9m; front only, number not visible"
+   },
+   "pass_b": {
+    "status": "not_visible",
+    "team": null,
+    "number": null,
+    "note": "no clear throwing action found around t; ball seen low/bouncing in the blue-white tangle near 9m"
+   }
+  },
+  {
+   "n": 143,
+   "seg": "CH_NLB_SGWaedenswilHorgen_HSGBadenEndingen_2023-11-19_s1",
+   "t_s": 20.33,
+   "readable": true,
+   "team": "white",
+   "number": 11,
+   "pass_a": {
+    "status": "ok",
+    "team": "white",
+    "number": "11",
+    "note": "11 on back at -0.3/-0.2 with ball raised over blue block, falls through after release"
+   },
+   "pass_b": {
+    "status": "ok",
+    "team": "white",
+    "number": "11",
+    "note": "white 11 with ball in raised hand at -0.3/-0.2, 11 read on back; blue blocker in front"
+   }
+  },
+  {
+   "n": 146,
+   "seg": "CH_NLB_SGWaedenswilHorgen_HSGBadenEndingen_2023-11-19_s3",
+   "t_s": 127.67,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "white",
+    "number": null,
+    "note": "white/red fast break, jumps past blue #7 and shoots; back number blurred"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "white",
+    "number": null,
+    "note": "white fast-break shot on right goal; far from camera, back number blurred"
+   }
+  },
+  {
+   "n": 148,
+   "seg": "CH_NLB_SGWaedenswilHorgen_HSGBadenEndingen_2023-11-19_s4",
+   "t_s": 17.73,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "blue",
+    "number": null,
+    "note": "blue player drives between white #23 and another and jumps at 6m; number not seen"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "blue",
+    "number": null,
+    "note": "blue jump shot from 7-8m on left goal; front number two digits starting 1 (10 or 18?), not certain"
+   }
+  },
+  {
+   "n": 151,
+   "seg": "CH_NLB_SGWaedenswilHorgen_Staefa_2023-12-02_s1",
+   "t_s": 9.34,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "green",
+    "number": null,
+    "note": "green attacker breaks through and jumps at keeper; side/front only, number not seen"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "green",
+    "number": null,
+    "note": "green pivot jump shot at 6m centre; front/side only, back seen from above at landing without legible number"
+   }
+  },
+  {
+   "n": 152,
+   "seg": "CH_NLB_SGWaedenswilHorgen_Staefa_2023-12-02_s1",
+   "t_s": 96.04,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "green",
+    "number": null,
+    "note": "bearded green pivot with ball overhead at -0.3 at 6m; front only, no number legible"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "green",
+    "number": null,
+    "note": "green back-court jump shot through the white block, ball overhead at -0.5/-0.2; front view only, number not visible"
+   }
+  },
+  {
+   "n": 153,
+   "seg": "CH_NLB_SGWaedenswilHorgen_Staefa_2023-12-02_s3",
+   "t_s": 119.4,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "green",
+    "number": null,
+    "note": "green attacker dives past white #4 at 6m; back blurred, no digits"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "green",
+    "number": null,
+    "note": "green player diving shot in front of white 4; back number on yellow panel not legible"
+   }
+  },
+  {
+   "n": 155,
+   "seg": "CH_NLB_SGWaedenswilHorgen_Staefa_2023-12-02_s4",
+   "t_s": 4.3,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "white",
+    "number": null,
+    "note": "white/red right wing runs in and jumps at keeper; side view, number not seen"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "white",
+    "number": null,
+    "note": "white right winger running in from the right corner and jumping; seen from front/side only, number not legible"
+   }
+  },
+  {
+   "n": 157,
+   "seg": "CH_NLB_SGWaedenswilHorgen_Staefa_2023-12-02_s4",
+   "t_s": 118.44,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "white",
+    "number": null,
+    "note": "white/red attacker breaks between green #4 and another and falls throwing; number not seen"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "white",
+    "number": null,
+    "note": "white player breaking through two green defenders, falling shot; only front/side seen, number not legible (white 23 nearby is a different player)"
+   }
+  },
+  {
+   "n": 158,
+   "seg": "CH_NLB_SGWaedenswilHorgen_Staefa_2023-12-02_s4",
+   "t_s": 158.94,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "green",
+    "number": null,
+    "note": "green player receives at 9m and jumps in at keeper; back number 1x (19 or 10) not certain"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "green",
+    "number": null,
+    "note": "green pivot/back jump shot on left goal; back number low contrast (yellow panel), not legible"
+   }
+  },
+  {
+   "n": 160,
+   "seg": "CH_NLB_SGWaedenswilHorgen_TVBirsfelden_2023-09-09_s0",
+   "t_s": 14.99,
+   "readable": true,
+   "team": "red",
+   "number": 3,
+   "pass_a": {
+    "status": "ok",
+    "team": "red",
+    "number": "3",
+    "note": "red #3 with ball overhead at -0.6, throwing motion through 0.0; 3 on back at -0.1/0.0"
+   },
+   "pass_b": {
+    "status": "ok",
+    "team": "red",
+    "number": "3",
+    "note": "red 3 pivot area, ball leaves his right hand at about -0.05; 3 read on back at 0.0/+0.2"
+   }
+  },
+  {
+   "n": 162,
+   "seg": "CH_NLB_SGWaedenswilHorgen_TVBirsfelden_2023-09-09_s0",
+   "t_s": 98.27,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "red",
+    "number": null,
+    "note": "red right wing catches at -1.2 and jumps at keeper; single back digit blurred (4?), not certain"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "red",
+    "number": null,
+    "note": "red right winger jump shot near right post; number not visible in any zoom"
+   }
+  },
+  {
+   "n": 166,
+   "seg": "CH_NLB_SGWaedenswilHorgen_TVBirsfelden_2023-09-09_s3",
+   "t_s": 3.31,
+   "readable": true,
+   "team": "white",
+   "number": 5,
+   "pass_a": {
+    "status": "ok",
+    "team": "white",
+    "number": "5",
+    "note": "white #5 with ball at -0.8/-0.6 (5 on back), jumps and throws at -0.2; 5 also at +0.2"
+   },
+   "pass_b": {
+    "status": "ok",
+    "team": "white",
+    "number": "5",
+    "note": "white 5 read on back at -1.0/-0.6, followed into jump shot, 5 again at +0.3"
+   }
+  },
+  {
+   "n": 168,
+   "seg": "CH_NLB_SGWaedenswilHorgen_TVBirsfelden_2023-09-09_s4",
+   "t_s": 159.54,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "red",
+    "number": null,
+    "note": "red left wing jumps in past white #5/#23 and throws; front only, number not visible"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "red",
+    "number": null,
+    "note": "red left winger jump shot; only side view, number never visible (red 23 nearby is a different player)"
+   }
+  },
+  {
+   "n": 169,
+   "seg": "CH_NLB_SGWaedenswilHorgen_TVMoehlin_2023-10-14_s1",
+   "t_s": 41.97,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "white",
+    "number": null,
+    "note": "bald white/red back shoots from 9m; number 22 or 27 (front looks 22, back second digit ambiguous)"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "white",
+    "number": null,
+    "note": "white back-court shooter at right; back shows 2 plus partly hidden second digit (probably 22, not certain)"
+   }
+  },
+  {
+   "n": 170,
+   "seg": "CH_NLB_SGWaedenswilHorgen_TVMoehlin_2023-10-14_s1",
+   "t_s": 169.93,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "black",
+    "number": null,
+    "note": "black fast-break player jumps and shoots at keeper; motion blur, number not legible"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "black",
+    "number": null,
+    "note": "black fast-break jump shot on right goal; motion blur, number never legible"
+   }
+  },
+  {
+   "n": 172,
+   "seg": "CH_NLB_SGWaedenswilHorgen_TVMoehlin_2023-10-14_s3",
+   "t_s": 94.92,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "not_visible",
+    "team": null,
+    "number": null,
+    "note": "black players running toward far side, no throwing action or ball found at release"
+   },
+   "pass_b": {
+    "status": "not_visible",
+    "team": null,
+    "number": null,
+    "note": "transition play, ball in the air near far wall; cannot tell who released it"
+   }
+  },
+  {
+   "n": 173,
+   "seg": "CH_NLB_SGWaedenswilHorgen_TVMoehlin_2023-10-14_s4",
+   "t_s": 101.2,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "ok",
+    "team": "black",
+    "number": "83",
+    "note": "long-haired black player jumps with ball at -0.6 past white #55, lands; 83 on back at +0.1 to +0.3"
+   },
+   "pass_b": {
+    "status": "not_visible",
+    "team": null,
+    "number": null,
+    "note": "scramble at the goal area, ball not seen in a hand around t; white 29 near the ball on the floor but no clear throw"
+   }
+  },
+  {
+   "n": 174,
+   "seg": "CH_NLB_SGWaedenswilHorgen_TVMoehlin_2023-10-14_s4",
+   "t_s": 138.06,
+   "readable": false,
+   "team": null,
+   "number": null,
+   "pass_a": {
+    "status": "unreadable",
+    "team": "white",
+    "number": null,
+    "note": "white/red attacker jumps over black block (#17) at 9m; distant, number not seen"
+   },
+   "pass_b": {
+    "status": "unreadable",
+    "team": "white",
+    "number": null,
+    "note": "white jumper in crowd at left 9m; faces camera, number blurred; a white 55 appears there at +0.4 but overlap with second white attacker makes identity uncertain"
+   }
+  }
+ ]
+}

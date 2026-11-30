@@ -2101,3 +2101,18 @@ Anlauf berichtet, mit beiden Zahlen.
   «mit Ball» (gespeicherte Ballkandidaten) und «ohne Ball» (Ballkandidaten gelöscht).
   **Für die Regel zählt «ohne Ball»**, weil das Produkt auf der CPU so läuft; «mit Ball» gilt
   für die GPU und für kurze Videos und wird mitberichtet.
+
+**Labels eingefroren (2026-11-30, vor der ersten Messung):** `ml/gold/data/shooter_dev_llm.json`,
+sha256 `5e709e3a9cf96b5e5095475ae2f0b982a649783345cd1b02abd41d5e45aee8f6`.
+- Zwei Durchgänge (Subagenten, unabhängig, gegenläufige Reihenfolge) auf 5 Bildern je Wurf
+  (−1.6 bis 0 s um den Abwurf) und frei wählbaren 3-fach-Zooms.
+- Durchgang A: 27 sicher gelesen, 60 nicht lesbar, 7 Schütze nicht im Bild.
+  Durchgang B: 17 / 64 / 13.
+- **Lesbar (beide einig): nur 12 von 94 sicheren Würfen.** Drei Würfe mit verschiedenen
+  Lesungen (n 29, 83, 137). n 40 zählt als dasselbe Team («dark blue» / «black», ein dunkles
+  Trikot).
+- Folge für die Regel: Bei 12 lesbaren Würfen ist 1 falscher Wurf schon 8 % und verletzt die
+  Schwelle von 5 %; «richtig ≥ 50 %» heisst mindestens 6 von 12. Die Messung ist entsprechend
+  unsicher. Der Befund selbst: Auf diesem Videomaterial ist die Schützen-Nummer zum Abwurf meist
+  nicht lesbar (Bewegungsunschärfe, kleine Spieler am fernen Ende, Schütze von vorn oder der
+  Seite).
