@@ -1880,3 +1880,50 @@ klassischer Siebensegment-Leser ohne neues Modell. Vor dem Bau geprüft, nur an 
   der GPU-Job liest heute nur den Proxy. Ein Leser für kleine Tafeln braucht vermutlich das
   Original, aber nur für das kleine Fenster um die gefundene Tafel.
 
+
+### Schützen-Nummer um die Wurf-Kandidaten: vorab festgelegt (2026-11-30)
+
+Lukas: Rückennummern braucht das Produkt vor allem für den Schützen und den Torhüter. Auf der CPU
+sind sie seit «Rückennummern auf der CPU aus» standardmässig aus, weil alle Spieler zu lesen 1.4 x
+Videolänge kostet. Der Schütze wird «für später» gebraucht und ist nicht Teil der vier Kriterien
+des Prüfpunkts vom 14.12.
+
+**Verfahren:**
+- Beobachtung ohne Nummern; danach Kalibrierung, Tracking und Kandidaten wie heute.
+- Um jeden Wurf-Kandidaten (Rate bis 4) ein Fenster von −4 bis +1 s um die geschätzte Abwurfzeit
+  (Peak minus 5 s). Ein zweiter Decode nur dieser Fenster, jedes 6. Bild; die Boxen kommen aus der
+  Beobachtung.
+- Gelesen wird nur bei den 2 Feldspielern des angreifenden Teams, die dem Ball am nächsten sind
+  (Ballpfad des Ballnetzes, seit #199 auch auf der CPU). Ohne Ball im Bild die Spieler nächst der
+  Bewegungsspitze. Dazu die Torhüter, bis jeder sicher gelesen ist.
+- Die Lesungen gehen an die Tracks, danach die Nummernabstimmung wie heute.
+- Schütze eines Kandidaten: der Track, der zur geschätzten Abwurfzeit dem Ball am nächsten ist
+  (Rückfall: der Bewegungsspitze), mit seiner abgestimmten Nummer.
+
+**Wahrheit:** die Schützen-Nummer jedes sicheren Dev-Wurfs (Status ok in
+`ml/gold/data/shot_release_dev_llm.json`, 94 Würfe in 49 Segmenten). Zwei unabhängige
+LLM-Durchgänge auf Ausschnitten um die Abwurfzeit. Antwort je Wurf: Team (Trikotfarbe) und Nummer,
+«nicht lesbar» oder «Schütze nicht im Bild». **Lesbar** heisst: beide Durchgänge nennen dieselbe
+Nummer und dasselbe Team. Die Labels werden vor der ersten Messung eingefroren (Datei und sha256 im
+Repo). Nur Dev, nie der Endtest.
+
+**Kennzahlen:**
+- **richtig:** Anteil der lesbaren Würfe, bei denen das Produkt einen Kandidaten in ±2 s hat und
+  dessen Schütze mit Team und Nummer stimmt.
+- **falsch:** Anteil der lesbaren Würfe, bei denen das Produkt eine andere Nummer oder ein anderes
+  Team nennt.
+- Der Rest gilt als unbenannt, auch ein Wurf ohne Kandidaten.
+- Torhüter nur berichtet: pro Segment richtig, falsch oder unbenannt.
+
+**Regel (Schwellen der Hauptsitzung, 30.11.):** «Schützen-Nummern standardmässig an, auch auf der
+CPU» trägt die Messung, wenn alle Bedingungen gelten:
+1. richtig ≥ 50 % der lesbaren Würfe;
+2. falsch ≤ 5 % der lesbaren Würfe;
+3. Laufzeit der Nummern ≤ 0.2 x Videolänge (Profil Horgen H1, 609 s, 2 Kerne, Lauf allein);
+4. Seiten, Ballbesitz, Teamreinheit und Kandidaten wie in «Rückennummern auf der CPU aus»
+   gegenüber dem Lauf ohne Nummern: Seiten und Ballbesitz je höchstens 1 Prozentpunkt schlechter,
+   höchstens 1 gemischter Feld-Track mehr je Clip, Kandidaten identisch.
+
+Hält eine Bedingung nicht, bleibt es bei «aus» und der Option «alle Spieler». Eine Änderung der
+Einstellungen (Fenster, Bildabstand, Anzahl Spieler) nach der ersten Messung wird als zweiter
+Anlauf berichtet, mit beiden Zahlen.
