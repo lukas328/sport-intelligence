@@ -424,6 +424,8 @@ class YoloxDetector:
             h, w = frame.shape[:2]
             shape = _input_shape(h, w, self.size) if FIT_ASPECT else (self.size, self.size)
             session, grid, stride = self._for_shape(*shape)
+            if session is self.session:  # square (or no onnx to redeclare the input)
+                shape = (self.size, self.size)
             x, r = self._prepare(frame, shape)
             raw = session.run(None, {self.input_name: x})[0][0]
             xy = (raw[:, :2] + grid) * stride
