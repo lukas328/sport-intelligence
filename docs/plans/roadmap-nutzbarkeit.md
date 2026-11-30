@@ -61,3 +61,16 @@ CPU-Übergangslösung (etwa 3 Tage) und kommt nur, wenn bis 7.12. kein GPU-Konti
 - Teure Modelle nur in Angriffs- und Abschlussphasen statt über das ganze Video.
 - Wurfbild pro Spieler und Torhüter-Quote aus bestätigten Würfen.
 - Antworten der Trainer aus «Prüfen» als laufende Labels für den Klassifikator.
+
+## Stand 30.11. abends
+
+| # | Kriterium | Stand | Was noch fehlt |
+|---|---|---|---|
+| 1 | Spiel innert 2 h | **erreicht auf der CPU:** 1.03 x Videolänge, 99 min in etwa 1.7 h (#204, #205; Rückennummern standardmässig aus, Option pro Spiel) | Gilt ohne Ballnetz, siehe unten |
+| 2 | Würfe ≥ 85 % gefunden, ≥ 50 % der Vorschläge echt | Gefunden etwa 85 %, Präzision etwa 25 %. Zwei Bildmodelle ohne Gewinn (#201, #207): Das Video trägt über den Kandidaten-Score hinaus nichts bei | Schnelles Prüfen ist auf Staging (#208, #210). Vorschlag an Lukas: Kriterium 2 als Minuten pro Spiel bis alle Würfe bestätigt messen (offen) |
+| 3 | Tore ≥ 90 % | unverändert, mit TV-Einblendung 10/10 | Praxistest |
+| 4 | Ballbesitz ≥ 85 % | 77 % aus Positionen. Ballnetz hrp1 auf Staging (#199, +20 Punkte Ball), Ball und Ballhalter etwa 1:1 (#203) | **Die CPU lässt das Ballnetz bei Videos über 12 min aus** (`_cpu_gate`, `ball_max_minutes`). Ganze Spiele brauchen die Azure-GPU oder ein deutlich billigeres Ballnetz auf der CPU (Messung fp32/uint8 läuft) |
+
+Geschlossen, ohne Gewinn: Wiedererkennung (FastReID) und Rollen-Klassifikator (#206, #209), Bild-Klassifikator für Wurf-Vorschläge (#201, #207), Wurf-Rate 2 (#197).
+
+Läuft: Ballnetz-Destillation und hrp3 (Kaggle), Rückennummern nur um die Würfe für den Schützen, ballnet auf der CPU in fp32 oder uint8.
