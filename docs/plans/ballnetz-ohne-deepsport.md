@@ -60,6 +60,35 @@ wird nur auf dem erweiterten Ball-Test (Schritt 0), nie auf dem Wurf-Endtest.
   Signal sind heute stark untergewichtet.
 - **Regel:** weiter, wenn mindestens gleich gut wie hr-nods auf dem erweiterten Test.
 
+**Regel für Schritt 1, festgelegt am 30.11. vor jeder Messung von hr-mix:**
+- Messung nur auf dem Validierungs-Set `ml/gold/data/ball_val1_labels.json` (78 Bälle, 54 ohne
+  Ball, sha256 03203dcd…) mit `ml/gold/eval_ball_test2.py --labels`. Kein Ball-Test 1 oder 2.
+- Basis hr-nods: top-1 in 12 px 70,5 %, Fehlalarme bei 0,5 3,7 %.
+- hr-mix ersetzt hr-nods als Ausgangspunkt, wenn alle drei Bedingungen gelten:
+  - top-1 in 12 px mindestens 5 Punkte höher (≥ 75,5 %);
+  - mehr Bälle, die nur hr-mix findet, als Bälle, die nur hr-nods findet;
+  - Fehlalarme bei 0,5 höchstens 5 Punkte höher.
+  Sonst bleibt hr-nods.
+- Bei 78 Bällen wiegt ein Ball 1,3 Punkte. Die Regel ist darum nur eine Richtungsentscheidung für
+  die nächsten Schritte, keine Freigabe fürs Produkt.
+
+**Ergebnis Schritt 1 (30.11.): hr-mix ist nicht besser, hr-nods bleibt.**
+
+| Netz | top-1 in 12 px | CI | gefunden bei 0,5 | Fehlalarme bei 0,5 / 0,3 |
+|---|---|---|---|---|
+| hr-nods | 70,5 % | 57,7–80,8 | 62,8 % | 3,7 % / 11,1 % |
+| hr-mix | 67,9 % | 52,0–80,0 | 60,3 % | 3,7 % / 11,1 % |
+
+Paarweise findet nur hr-mix 2 Bälle, nur hr-nods 4. Die menschlich bestätigten Labels stärker zu
+gewichten, bringt also nichts Messbares. Zur Einordnung: hr1 (mit DeepSport) liegt auf derselben
+Validierung ebenfalls bei 70,5 %. Ergebnis: `ml/integration/results/ballnet_step1_val.json`.
+
+**Regel für die TeamTrack-Ablation, festgelegt vor der Messung:** Kernel `handball-ml-hr-nods-nott`
+ist die hr-nods-Mischung ohne TeamTrack (deren Anteil geht an die eigenen Kacheln: our 60/30).
+TeamTrack kann wegfallen, wenn die Ablation auf `ball_val1` höchstens 5 Punkte unter hr-nods liegt
+(≥ 65,5 % top-1) und die Fehlalarme bei 0,5 höchstens 5 Punkte höher sind. Das ist ein Test auf
+Nicht-Unterlegenheit, auflösbar bei 78 Bällen nur grob.
+
 ### 2. Mehr lizenzfreie Labels aus der Bibliothek (grösster Hebel)
 
 - **Was:** 4000 bis 6000 neue LLM-Ballpunkte aus etwa 80 Spielen, die noch in keinem Training
@@ -179,3 +208,73 @@ observe-Warteschlange (5 CPU-Plätze) bleibt unberührt; Training nutzt das GPU-
 2. Schritt 2 mit Pilot auf 2 Spielen, dann Freigabe des grossen Labelings?
 3. Ensemble im Produkt: ist doppelte Ball-Inferenz auf CPU tragbar, oder nur auf Wurffenstern?
 4. Modal-Lauf für Stride 2 (etwa 13 USD) erst nach Schritt 0?
+
+## Kurswechsel 30.11.: ohne Lizenzgrenzen
+
+Lukas (über die Hauptsitzung): Lizenzen sind bis auf Weiteres nicht relevant, es zählt nur, ob die
+Erkennung für ein nutzbares Produkt reicht. Damit sind DeepSport, SportsMOT, WASB-Gewichte, DINOv3
+und Destillation aus hr1/hrp1 erlaubt. Neue Gewichte kommen im Register als test-only.
+
+- Die TeamTrack-Ablation (`handball-ml-hr-nods-nott`) war rein lizenzgetrieben und ist hinfällig.
+  Die Kaggle-CLI hat keinen Stopp-Befehl, und Löschen ist Lukas vorbehalten. Der Lauf endet darum
+  von selbst nach dem 9,5-h-Budget und wird nicht ausgewertet.
+
+**Regel für den Vergleich ohne Training, festgelegt vor der Messung:**
+- Messung auf `ml/gold/data/ball_val1_labels.json` (78 Bälle, 54 ohne Ball) mit
+  `ml/gold/eval_ball_test2.py --labels`. Kein Ball-Test 1 oder 2.
+- Kandidaten: hr1, hrp1, das Ensemble hr1 + hrp1, dazu fertige Fremdgewichte (WASB), falls ohne
+  Training lauffähig.
+- Basis hr-nods: top-1 in 12 px 70,5 %, Fehlalarme bei 0,5 3,7 %.
+- Ein Kandidat wird Produkt-Kandidat, wenn top-1 in 12 px mindestens 5 Punkte über hr-nods liegt
+  (≥ 75,5 %) und die Fehlalarme bei 0,5 höchstens 5 Punkte höher sind. Unter mehreren gewinnt das
+  höchste top-1.
+- Ein Einzelnetz geht dem Ensemble vor, wenn es höchstens 2 Bälle (2,6 Punkte) darunter liegt.
+  Grund: Das Ensemble verdoppelt die CPU-Zeit (Entscheid der Hauptsitzung vom 26.11.).
+- Erfüllt keiner die Regel, bleibt hr-nods, und es folgt Schritt 2 mit einem Training auf allen
+  Daten inklusive DeepSport.
+
+**Ergebnis (30.11.) auf `ball_val1`, Regel vorab committet (63046eef):**
+
+| Netz | top-1 in 12 px | CI | gefunden bei 0,5 | Fehlalarme bei 0,5 / 0,3 |
+|---|---|---|---|---|
+| hr-nods | 70,5 % | 57,7–80,8 | 62,8 % | 3,7 % / 11,1 % |
+| hr1 | 70,5 % | 54,4–81,8 | 65,4 % | 5,6 % / 16,7 % |
+| hrp1 | **84,6 %** | 72,6–93,6 | 76,9 % | 9,3 % / 18,5 % |
+| hr1 + hrp1 | **84,6 %** | 72,9–93,4 | 73,1 % | 5,6 % / 11,1 % |
+
+- Paarweise gegen hr-nods: hrp1 findet 13 Bälle, die hr-nods verfehlt, und verfehlt 2, die hr-nods
+  findet. Das Ensemble kommt auf 12 zu 1. hr1 gegen hr-nods steht 7 zu 7.
+- **Nach der Regel ist das Ensemble der Produkt-Kandidat:** +14,1 Punkte, Fehlalarme +1,9.
+- hrp1 allein hat dasselbe top-1, liegt bei den Fehlalarmen aber 5,6 Punkte über hr-nods, also
+  über der Grenze von 5 Punkten. Das ist ein Frame mehr (5 von 54 statt höchstens 4).
+- Ins Produkt (Staging, `infra/terraform/azure/variables.tf`, im Register als test-only gelistet):
+  - GPU-Job: das Ensemble hr1 fp16 + hrp1 uint8.
+  - CPU-App: hrp1 allein. Das Ensemble verdoppelt die CPU-Zeit und war auf der CPU abgelehnt; das
+    top-1 von hrp1 ist gleich hoch.
+- Vorbehalt: Gemessen wurde mit den PyTorch-Gewichten auf 1280 px. Im Produkt laufen die
+  ONNX-Dateien (fp16 bzw. uint8) auf 960 px. Ein Abgleich auf dem Produktpfad steht aus.
+- **WASB nicht gemessen:** Gewichte (Basketball) und Code liegen bereit. Ausführen von
+  heruntergeladenem Fremdcode wurde in dieser Sitzung aber nicht freigegeben, auch nicht mit
+  `weights_only=True`. Es braucht dafür Lukas' ausdrückliches OK.
+- Einordnung: Der grosse Unterschied liegt zwischen hrp1 (ImageNet-Start, timm hrnet_w18) und den
+  von Grund auf trainierten BallHR-Netzen, nicht bei DeepSport. hr1 und hr-nods sind gleich gut.
+  Für ein neues Training ist darum hrp mit allen Daten der naheliegende Kandidat.
+
+**Abgleich auf dem Produktpfad (30.11.)**, `ml/gold/eval_ballnet_product.py`: `BallNet` mit den
+ONNX-Dateien, Lücke und Peak-Wahl wie im Produkt, auf `ball_val1`.
+
+| Konfiguration | 960 px (heute Staging) | 1280 px |
+|---|---|---|
+| hr-nods uint8 (bisher GPU) | 56,4 % | 70,5 % |
+| hr-nods fp16 (bisher CPU) | 56,4 % | |
+| hrp1 fp16 (neu CPU) | 76,9 % | 84,6 % |
+| hrp1 uint8 | | 84,6 % |
+| hr1 fp16 + hrp1 uint8 (neu GPU) | 75,6 % (Fehlalarme 1,9 %) | 83,3 % (Fehlalarme 5,6 %) |
+
+- Der Gewinn kommt im Produkt an: +20 Punkte bei 960 px (17 Bälle gewonnen, 1 verloren).
+- Bei 1280 px sind die ONNX-Dateien identisch mit PyTorch. Der Abstand kommt also allein von der
+  Eingabebreite: 960 px kostet auf Einzelbildern 8 bis 14 Punkte.
+- Laut `settings.py` war das auf Gold v1 mit Tracking nur 1,8 Punkte (63,5 gegen 65,3 %). Der
+  Tracker fängt also einen Teil davon auf.
+- Staging setzt 960 px in der CPU-App (`main.tf`) und im GPU-Image (`Dockerfile.cuda`). Auf der
+  GPU wäre 1280 px billig; das zu ändern ist Sache der Hauptsitzung.

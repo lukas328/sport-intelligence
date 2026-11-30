@@ -1693,6 +1693,23 @@ nichts; kein zweiter Versuch.
   Sonst bleibt Rate 4. Das Ergebnis wird in jedem Fall hier dokumentiert; bei «übernehmen» folgt
   die Umstellung als eigener kleiner PR.
 
+**Ergebnis (2026-11-30, Freigabe von Lukas, einmal gemessen):** 41 von 42 Segmenten (wie beim
+Release-Endtest fehlen bei `AT_Challenge_Lauterach_HandballTirol_2021_s1` die Beobachtungen), 129 Würfe.
+`ml/gold/data/shot_endtest_rate2.json`.
+
+| Mass | Rate 4 | Rate 2 |
+|---|---|---|
+| −3/+8 s: Wurf-Recall | 84.5 % (74.8 bis 92.6) | 69.0 % (60.0 bis 77.8) |
+| −3/+8 s: Tor-Recall | 74.7 % | 74.7 % |
+| Präzision Wurf-Kandidaten (±2 s) | 16.4 % (12.9 bis 20.2) | 29.4 % (23.4 bis 35.6) |
+| Präzision (−3/+8 s) | 24.8 % | 40.8 % |
+| Wurf-Kandidaten pro Minute | 3.57 | 1.77 |
+
+**Entscheid: Rate 4 bleibt.** Bedingung 1 verletzt: Der Wurf-Recall sinkt um 15.5 Punkte (erlaubt 2).
+Die Präzision verdoppelt sich wie auf Dev, aber auf dem Endtest kostet sie viel mehr gefundene
+Würfe als auf Dev. Kein zweiter Versuch auf dem Endtest; ein Gewinn an Präzision braucht neue
+Information pro Kandidat statt einer strengeren Schwelle.
+
 ### «Kein Besitz» aus Anwurf-Formation und leerem Feld: vorab festgelegt (Audit, 2026-11-26)
 
 Auftrag: Das Produkt vergibt in Sekunden ohne Ballbesitz meist ein Team (76.4 % auf den
