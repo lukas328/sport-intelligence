@@ -278,3 +278,33 @@ ONNX-Dateien, Lücke und Peak-Wahl wie im Produkt, auf `ball_val1`.
   Tracker fängt also einen Teil davon auf.
 - Staging setzt 960 px in der CPU-App (`main.tf`) und im GPU-Image (`Dockerfile.cuda`). Auf der
   GPU wäre 1280 px billig; das zu ändern ist Sache der Hauptsitzung.
+
+## Destillation: neu minen mit hr1 + hrp1, dann hrp3 (30.11.)
+
+hrp1 ist bereits «hrp mit allen Daten inklusive DeepSport»: Der Kernel nutzt DeepSport, TeamTrack,
+OWLv2, Roboflow, Peaks, die LLM-Clip-Labels und die gemineden Tiles. Dasselbe Rezept nochmals zu
+trainieren bringt nichts Neues (hrp2, die Fortsetzung, war auf Gold schlechter). Neu erlaubt ist die
+Destillation. Die gemineden Tiles aller Trainings seit Runde 6 stammen vom Netz aus Runde 3 (etwa 65
+bis 70 % echte Bälle, 6 Hallen, darunter die Messhallen Uznach, Leimental, Eisenach und Wetzlar).
+
+- **Mining** (`ml/ball/kaggle/mine_hrp_push.py`, Kernel `handball-ml-mine-hrp`):
+  - `mine_gpu.py`, aber mit dem Ensemble hr1 + hrp1 über die Segment-Bibliothek (`handball-segs-*`);
+  - eine Sequenz pro Spiel und Runde, höchstens 4500 Bilder pro Sequenz, Budget 8,5 h;
+  - ausgeschlossen: die Spiele von Ball-Test 2 samt Heimhallen, die Spiele von Test 1, jedes Spiel
+    mit einer Halle von Test 1 im Namen (deckt die 17 `ball_val1`-Spiele ab), die `ball_val1`-Spiele
+    namentlich, die Spiele des Wurf-Endtests, `not_handball.json`.
+- **Training** (`ml/ball/kaggle/train_hrp3_push.py`, Kernel `handball-ml-hrp3`): der hrp1-Kernel,
+  die alten gemineden Tiles durch die neuen ersetzt. Die OWLv2-Prüfung bleibt, mit 1,0 statt 0,5 h.
+  Sonst alles wie hrp1.
+
+**Regel, festgelegt vor der Messung:**
+- Messung auf `ball_val1` (78 Bälle, 54 Bilder ohne Ball), kein Ball-Test 1 oder 2.
+- Einzelnetz (`eval_ball_test2.py --labels`, 1280 px): hrp3 ersetzt hrp1, wenn top-1 in 12 px
+  mindestens 3 Bälle über hrp1 liegt (mindestens 69 von 78; hrp1: 66) und die Fehlalarme bei 0,5
+  höchstens 1 Bild höher sind (höchstens 6 von 54; hrp1: 5).
+- Zusätzlich auf dem Produktpfad (`eval_ballnet_product.py`, 960 px) nicht schlechter als hrp1
+  (76,9 %).
+- Ensemble für den GPU-Job: hr1 + hrp3 ersetzt hr1 + hrp1 nach derselben Regel (hr1 + hrp1: 66 Bälle,
+  3 Fehlalarm-Bilder).
+- Ehrlich: 3 Bälle sind innerhalb des Intervalls von `ball_val1`. Ein Bestehen ist ein Hinweis;
+  danach folgt die Messung mit Tracking auf Gold v1 (Entwicklungsset) als Zweitblick.
