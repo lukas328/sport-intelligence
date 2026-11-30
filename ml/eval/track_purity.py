@@ -50,6 +50,8 @@ for fo in obs.frames:
         fo.embeds = {}
     if "roles" not in levers:
         fo.roles = {}
+    if "no_numbers" in levers:  # LEVERS=...,no_numbers: without shirt numbers (CPU default)
+        fo.numbers = {}
 calib, _ = learned.auto_calibrate(obs, mot.background())
 pj = d / "play.json"
 play = json.loads(pj.read_text()) if pj.exists() else None

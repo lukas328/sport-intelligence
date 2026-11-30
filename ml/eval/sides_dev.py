@@ -65,6 +65,9 @@ def main() -> None:
     ap.add_argument("--no-formation", action="store_true")
     ap.add_argument("--reid", action="store_true", help="keep the ReID vectors (reid-rollen-dev)")
     ap.add_argument("--roles", action="store_true", help="keep the role probabilities")
+    ap.add_argument(
+        "--no-numbers", action="store_true", help="drop the shirt-number readings (CPU default)"
+    )
     a = ap.parse_args()
     events.FORMATION_VOTES = not a.no_formation
     labels = json.loads(LABELS.read_text(encoding="utf-8"))["clips"]
@@ -76,6 +79,8 @@ def main() -> None:
                 fo.embeds = {}
             if not a.roles:
                 fo.roles = {}
+            if a.no_numbers:
+                fo.numbers = {}
         hall = mot.background()
         calib, _ = learned.auto_calibrate(obs, hall)
         play_file = obs_dir / "play.json"

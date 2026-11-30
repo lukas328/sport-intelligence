@@ -1,7 +1,7 @@
 """Who is who on the frozen dev labels (ml/gold/data/identity_dev_v1.json).
 
     python ml/eval/identity_dev.py CLIPS_DIR H1_OBS H2_OBS [--roster] [--min-readings N]
-        [--share S] [--no-merge] [--reid] [--roles] [--match-box]
+        [--share S] [--no-merge] [--reid] [--roles] [--match-box] [--no-numbers]
 
 CLIPS_DIR holds sghorgen-h1-5min.mp4 and sghorgen-h2-5min.mp4; H1_OBS / H2_OBS hold the
 observations.npz of the clips (people, torsos and shirt-number readings; the camera motion is
@@ -60,6 +60,9 @@ def main() -> None:
     ap.add_argument("--reid", action="store_true", help="keep the ReID vectors of the observations")
     ap.add_argument("--roles", action="store_true", help="keep the role probabilities")
     ap.add_argument("--match-box", action="store_true", help="match labels by box, not index")
+    ap.add_argument(
+        "--no-numbers", action="store_true", help="drop the shirt-number readings (CPU default)"
+    )
     a = ap.parse_args()
     data = json.loads(LABELS.read_text(encoding="utf-8"))
     squads = {k: set(v) for k, v in data["dev_squads"].items()}
@@ -98,6 +101,8 @@ def main() -> None:
                 fo.embeds = {}
             if not a.roles:
                 fo.roles = {}
+            if a.no_numbers:
+                fo.numbers = {}
         calib, _ = learned.auto_calibrate(obs, mot.background())
         rosters = {"home": squads["y"], "away": squads["r"]} if a.roster else None
         res = learned.track(obs, calib, {}, mot.background(), rosters=rosters)
@@ -162,6 +167,7 @@ def main() -> None:
                         "reid",
                         "roles",
                         "match_box",
+                        "no_numbers",
                     )
                 },
                 "field_samples": tot["field"],

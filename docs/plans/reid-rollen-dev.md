@@ -36,3 +36,14 @@ Was hilft, kommt auf Staging, mit Register-Eintrag `test-only` und Eintrag in `t
 der Lizenz-Test bleibt unverändert. Kostet es auf der CPU so viel, dass ein 60-min-Spiel über 5 h
 Analyse käme (heute 2,46 x Videolänge gemessen, #140), läuft es nur im GPU-Job; die Kosten werden
 in jedem Fall beziffert.
+
+### Nachtrag vor den Ergebnissen (30.11., Entscheide des Chefs)
+- ReID kostet auf der CPU 3,4 bis 4,9 Sekunden pro Videosekunde (gemessen im ersten Lauf, 2 Kerne):
+  auf der CPU ausgeschlossen. Hilft es nach der Regel oben, läuft es nur mit GPU.
+- Rollen kosten 0,06 bis 0,09 s pro Videosekunde: hilft es nach der Regel, kommt es überall.
+- Zusätzlich Rollen **ohne Rückennummern** (künftiger CPU-Standard), Schalter `--no-numbers` in
+  `identity_dev.py` und `sides_dev.py`, `LEVERS=no_numbers` in `track_purity.py`. Regel dort:
+  `ref_as_player` mindestens 3 weniger, `gk_right` nicht tiefer, Seiten und Ereignisse wie oben.
+- Die Beobachtungen stammen aus Läufen direkt auf den Clips. Weil die Detektionen eines neuen Laufs
+  nicht in derselben Reihenfolge stehen wie im Label-Lauf, sucht `identity_dev.py --match-box` die
+  Person über die Box (Überlappung mindestens 0,5); alle Varianten nutzen dieselben Beobachtungen.
