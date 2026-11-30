@@ -311,14 +311,35 @@ class OnnxDetector:
         return out
 
 
-def _yolox_grid(size: int) -> tuple[NDArray[np.float32], NDArray[np.float32]]:
+def _yolox_grid(
+    size: int, width: int | None = None
+) -> tuple[NDArray[np.float32], NDArray[np.float32]]:
+    """Grid cell offsets and strides of the YOLOX heads for an input of `size` rows and `width`
+    columns (square when `width` is None), in the order of the model output."""
     grids, strides = [], []
     for stride in (8, 16, 32):
-        n = size // stride
-        yv, xv = np.meshgrid(np.arange(n), np.arange(n), indexing="ij")
+        rows, cols = size // stride, (width or size) // stride
+        yv, xv = np.meshgrid(np.arange(rows), np.arange(cols), indexing="ij")
         grids.append(np.stack([xv, yv], -1).reshape(-1, 2))
-        strides.append(np.full((n * n, 1), stride))
+        strides.append(np.full((rows * cols, 1), stride))
     return np.concatenate(grids).astype(np.float32), np.concatenate(strides).astype(np.float32)
+
+
+# YOLOX is fully convolutional (its reshapes use -1), so the same weights run on a wide input. A
+# 16:9 proxy letterboxed into 640 x 640 is 44 % grey padding; at 640 x 384 the detector took 71
+# instead of 115 ms per frame on 2 cores, with 3513 of 3535 people matched (IoU >= 0.5, median
+# 0.998) on 300 frames of the dev clip Horgen H1 (docs/plans/produkt-analyse-integration.md,
+# «Laufzeit der Analyse auf der CPU»).
+FIT_ASPECT = True
+
+
+def _input_shape(h: int, w: int, size: int) -> tuple[int, int]:
+    """Rows and columns of the model input for an h x w frame: the long side scaled to `size`,
+    the short side rounded up to a multiple of 32 (the largest stride); square for portrait."""
+    if w < h:
+        return size, size
+    rows = min(size, max(32, int(np.ceil(size * h / w / 32)) * 32))
+    return rows, size
 
 
 class YoloxDetector:
@@ -350,17 +371,49 @@ class YoloxDetector:
             for p in ("CUDAExecutionProvider", "CPUExecutionProvider")
             if p in ort.get_available_providers()
         ]
+        self._ort, self._options, self._providers = ort, options, providers
+        self._path = Path(model_path)
         self.session = ort.InferenceSession(str(model_path), options, providers=providers)
         self.input_name = self.session.get_inputs()[0].name
         self.size = input_size
         self.thresholds = {0: person_threshold, 32: ball_threshold}
         self.grid, self.stride = _yolox_grid(input_size)
         self.model = Path(model_path).stem
+        # wide inputs (FIT_ASPECT): one session and grid per input shape, made on first use
+        self._shapes: dict[tuple[int, int], tuple[Any, NDArray[np.float32], NDArray[np.float32]]]
+        self._shapes = {(input_size, input_size): (self.session, self.grid, self.stride)}
 
-    def _prepare(self, frame: U8) -> tuple[NDArray[np.float32], float]:
+    def _for_shape(
+        self, rows: int, cols: int
+    ) -> tuple[Any, NDArray[np.float32], NDArray[np.float32]]:
+        """Session, grid and strides for an input of rows x cols; the square model when the
+        export cannot be redeclared (no `onnx` package)."""
+        key = (rows, cols)
+        if key not in self._shapes:
+            try:
+                import onnx
+
+                model = onnx.load(str(self._path))
+                dims = model.graph.input[0].type.tensor_type.shape.dim
+                dims[2].dim_value, dims[3].dim_value = rows, cols
+                del model.graph.value_info[:]  # shapes of the square export
+                model.graph.output[0].type.tensor_type.shape.dim[1].dim_param = "anchors"
+                session = self._ort.InferenceSession(
+                    model.SerializeToString(), self._options, providers=self._providers
+                )
+                self._shapes[key] = (session, *_yolox_grid(rows, cols))
+            except ImportError:
+                square = self._shapes[(self.size, self.size)]
+                self._shapes[key] = square
+        return self._shapes[key]
+
+    def _prepare(
+        self, frame: U8, shape: tuple[int, int] | None = None
+    ) -> tuple[NDArray[np.float32], float]:
         h, w = frame.shape[:2]
-        r = min(self.size / h, self.size / w)
-        canvas = np.full((self.size, self.size, 3), 114, np.uint8)
+        rows, cols = shape or (self.size, self.size)
+        r = min(rows / h, cols / w)
+        canvas = np.full((rows, cols, 3), 114, np.uint8)
         nh, nw = round(h * r), round(w * r)
         canvas[:nh, :nw] = cv2.resize(frame, (nw, nh), interpolation=cv2.INTER_LINEAR)
         return canvas.transpose(2, 0, 1)[None].astype(np.float32), r
@@ -368,10 +421,13 @@ class YoloxDetector:
     def detect(self, frames: list[U8]) -> list[list[Detection]]:
         out: list[list[Detection]] = []
         for frame in frames:
-            x, r = self._prepare(frame)
-            raw = self.session.run(None, {self.input_name: x})[0][0]
-            xy = (raw[:, :2] + self.grid) * self.stride
-            wh = np.exp(np.clip(raw[:, 2:4], -10, 10)) * self.stride
+            h, w = frame.shape[:2]
+            shape = _input_shape(h, w, self.size) if FIT_ASPECT else (self.size, self.size)
+            session, grid, stride = self._for_shape(*shape)
+            x, r = self._prepare(frame, shape)
+            raw = session.run(None, {self.input_name: x})[0][0]
+            xy = (raw[:, :2] + grid) * stride
+            wh = np.exp(np.clip(raw[:, 2:4], -10, 10)) * stride
             boxes = np.concatenate([xy - wh / 2, xy + wh / 2], axis=1) / r
             dets: list[Detection] = []
             for cls, threshold in self.thresholds.items():
