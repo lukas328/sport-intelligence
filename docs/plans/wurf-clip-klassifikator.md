@@ -143,3 +143,41 @@ Mögliche nächste Schritte (je mit neuer Regel vor der Messung):
    Negativen nahe an Ereignissen.
 
 Die Laufzeit im Produkt ist nicht gemessen, weil kein Einbau folgt.
+
+## Versuch 2: X3D-S feinabgestimmt, Ausschnitt, Bewegungsmerkmale (Regel vor der Messung)
+
+Entscheid der Hauptsitzung vom 30.11.: ein letzter Versuch auf diesem Weg. Ist auch er NO-GO,
+wird abgeschlossen; dann steht hier, was es bräuchte (Labelmenge, Ausschnitt).
+
+Gleich wie Pilot 1:
+- dieselben 1415 Kandidaten, dieselben Labels und dieselbe Hallenregel (Variante B);
+- dieselbe Validierung: LOGO über die 12 erlaubten Dev-Spiele, ohne Heimteam des Testspiels;
+- dieselbe Wahrheit (Dev-LLM-Marken) und dieselben Metriken mit Bootstrap über Spiele;
+- **dieselbe Entscheidregel:**
+  1. Recall im Fenster −3/+8 s mindestens 95 %;
+  2. Präzision ±2 s mindestens 40 %;
+  3. untere 95-%-Grenze des Präzisionsgewinns grösser als +10 Punkte.
+- Präzision im Fenster −3/+8 s wird berichtet.
+
+Neu, fest vor der Messung:
+- **Eingabe:** 13 Bilder mit 2 pro Sekunde von −4 bis +2 s um die geschätzte Wurfzeit. Quelle
+  sind die JPEG-Clips der Kernel-Ausgabe `handball-shot-clips-0`.
+- **Ausschnitt:** Quadrat über die volle Bildhöhe (bei 16:9 etwa 56 % der Breite), zentriert auf
+  den Median der Personen-Mitten von −1.5 bis +0.5 s um die geschätzte Wurfzeit
+  (`shot_clip/crops.py`). Im Angriff liegt die Spielerballung um den Torraum. Ohne Personen:
+  Bildmitte. Skaliert auf 182 x 182 px.
+- **Modell:** X3D-S, vortrainiert auf Kinetics-400 (pytorchvideo). Falls es auf Kaggle nicht
+  ladbar ist: torchvision S3D (Kinetics-400). Feinabgestimmt werden die letzten zwei Stufen und
+  der Kopf.
+- **Kopf:** linear auf [gepoolte Videomerkmale, Kandidaten-Score (standardisiert), Rate 2 ja/nein]
+  (Wurf-Kandidaten haben Rate 2 oder 4).
+- **Training, fest:**
+  - AdamW, Lernrate 1e-4 für den Rumpf und 1e-3 für den Kopf, 8 Epochen, Batch 16;
+  - BCE mit Klassengewicht (positiv : negativ);
+  - Augmentierung: horizontal spiegeln, Ausschnitt um bis zu ±10 % der Breite verschieben;
+  - Seed 0, keine Abstimmung von Hyperparametern.
+- **Schwelle:** wie Pilot 1 (97 % der positiven Trainingskandidaten bleiben), aber mit 3 statt 5
+  inneren Falten, gruppiert nach Spiel (Rechenzeit).
+- **Rechnen:** ein T4-Kernel (`handball-shot-x3d-0`), 12 äussere x (1 + 3 innere) Trainings.
+  Ausgabe: Wahrscheinlichkeit pro Testkandidat und Schwelle pro Falte; die Metriken rechnet
+  `evaluate.py --preds` hier.
