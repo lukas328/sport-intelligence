@@ -268,7 +268,9 @@ class OnnxDetector:
             for p in ("CUDAExecutionProvider", "CPUExecutionProvider")
             if p in ort.get_available_providers()
         ]
-        self.session = ort.InferenceSession(str(model_path), providers=providers)
+        from handball_vision.onnx_options import session_options
+
+        self.session = ort.InferenceSession(str(model_path), session_options(), providers=providers)
         self.input_name = self.session.get_inputs()[0].name
         self.size = input_size
         self.labels = labels or {0: "person", 1: "goalkeeper", 2: "referee", 3: "ball"}
@@ -363,9 +365,9 @@ class YoloxDetector:
     ) -> None:
         import onnxruntime as ort
 
-        options = ort.SessionOptions()
-        if threads:
-            options.intra_op_num_threads = threads
+        from handball_vision.onnx_options import session_options
+
+        options = session_options(threads)
         providers = [
             p
             for p in ("CUDAExecutionProvider", "CPUExecutionProvider")

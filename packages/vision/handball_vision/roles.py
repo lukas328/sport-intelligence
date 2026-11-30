@@ -42,9 +42,9 @@ class RoleClassifier:
     def __init__(self, model: Path, threads: int | None = None) -> None:
         import onnxruntime as ort
 
-        opts = ort.SessionOptions()
-        if threads:
-            opts.intra_op_num_threads = threads
+        from handball_vision.onnx_options import session_options
+
+        opts = session_options(threads)
         providers = [
             p
             for p in ("CUDAExecutionProvider", "CPUExecutionProvider")
