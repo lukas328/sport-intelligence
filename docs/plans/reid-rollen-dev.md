@@ -47,3 +47,63 @@ in jedem Fall beziffert.
 - Die Beobachtungen stammen aus Läufen direkt auf den Clips. Weil die Detektionen eines neuen Laufs
   nicht in derselben Reihenfolge stehen wie im Label-Lauf, sucht `identity_dev.py --match-box` die
   Person über die Box (Überlappung mindestens 0,5); alle Varianten nutzen dieselben Beobachtungen.
+
+## Ergebnisse (30.11.2026)
+
+**Beobachtungen:** je ein Produkt-Lauf direkt auf den Clips (ohne erneute Umwandlung), ReID und
+Rollen an, 2 Kerne. Beide Clips kalibrieren; alle 186 Labels treffen ihre Detektion (Index und Box
+gleich, 94/94 und 92/92). Ein erster Lauf über die Produkt-Umwandlung traf die Label-Indizes nur
+zum Teil und H1 kalibrierte nicht; er ist verworfen.
+
+**Rollen-Modell:** neu trainiert nach `ml/roles` (Roboflow, 1 500 Schritte). Auf den zurückgehaltenen
+Hallen Recall Spieler / Torhüter / Schiedsrichter 91 / 77 / 72 %, Precision 94 / 72 / 62 % (das
+README nannte 97 / 67 / 69 % Recall). Der Produkt-`RoleClassifier` liest den Export
+(`roles.onnx`, sha256 f06c6ee98ad3…) und trifft 90 % von 600 zurückgehaltenen Ausschnitten.
+
+**Laufzeit** (Stufenzeiten, 300 s Video, 2 Kerne):
+
+| Stufe | H1 | H2 | pro Videosekunde |
+|---|---|---|---|
+| ReID (`appearance_net`) | 1 028 s | 1 475 s | 3,4 bis 4,9 s |
+| Rollen | 20 s | 25 s | 0,07 bis 0,08 s |
+
+**Wer ist wer** (`identity_dev.py`, 27 sichtbare Nummern, 31 Proben R, 17 Proben G):
+
+| Variante | benannt | richtig | falsch | unbenannt | R auf Spieler-Spur | G richtig |
+|---|---|---|---|---|---|---|
+| basis | 18,8 % | 8 | 1 | 18 | 5 | 11 |
+| + ReID | 26,1 % | 8 | 2 | 17 | 5 | 11 |
+| + Rollen | 18,8 % | 8 | 1 | 18 | **11** | 11 |
+| + beides | 26,1 % | 8 | 2 | 17 | 11 | 11 |
+| basis, Kader | 21,7 % | 10 | 0 | 17 | 5 | 11 |
+| + ReID, Kader | 28,3 % | 10 | 2 | 15 | 5 | 11 |
+| + Rollen, Kader | 21,7 % | 10 | 0 | 17 | 11 | 11 |
+| + beides, Kader | 28,3 % | 10 | 2 | 15 | 11 | 11 |
+| ohne Nummern | 0 % | 0 | 0 | 27 | 5 | 11 |
+| ohne Nummern + Rollen | 0 % | 0 | 0 | 27 | **11** | 11 |
+
+**Seiten** (`sides_dev.py`): in allen Varianten 100 % richtige Seite auf beiden Clips, mit und ohne
+Torhüter-Labels. Ereignisse H1 9 / 9, H2 12 / 13; mit Rollen H2 11 / 12 (−1, innerhalb ±10 %).
+
+**Teamreinheit** (`track_purity.py`): gemischte Spuren H1 0, H2 0 in allen Varianten mit Nummern;
+ohne Nummern H1 1 (mit und ohne Rollen). Keine Änderung durch ReID oder Rollen.
+
+### Entscheid nach der Regel
+- **ReID: nicht hilfreich.** Richtig bleibt gleich (8 / 10), falsch steigt um 1 bis 2. Die benannte
+  Zeit steigt um 7 Punkte, aber mit mehr Fehlern. Es kommt auch nicht in den GPU-Job.
+- **Rollen: nicht hilfreich, schlechter.** Schiedsrichter, Staff und Bank auf Spieler-Spuren steigen
+  von 5 auf 11 von 31, mit und ohne Nummern; Torhüter unverändert.
+  - Ursache (nachgeprüft): 7 der 31 R-Proben ändern sich, alle von «referee» weg; 6 werden «away»,
+    1 «home_gk». Die Regel «nach der Farbe Schiedsrichter, für das Netz klar keiner: zurück zu einem
+    Team» (`roles.apply_roles`, `not_referee_p` 0,15) holt Bankpersonen und Staff in Zivil auf das
+    Team zurück. Das Netz kennt nur Spieler, Torhüter und Schiedsrichter, keine Bank.
+- **Darum kommt keines der beiden Modelle auf Staging**; Register und Infra bleiben unverändert.
+
+### Vorschlag (neuer Hebel, braucht eine eigene Regel vor der Messung)
+Rollen nur für die ersten beiden Regeln nutzen (Schiedsrichter und Torhüter finden, die die Farbe
+nicht fand) und die dritte Regel (Farb-Schiedsrichter zurück zu einem Team) weglassen oder auf
+Spuren beschränken, die im Feld stehen. Auf diesen Labels würde das die 6 falschen Rückholungen
+vermeiden; ob dann noch ein Gewinn bleibt, ist offen (heute findet die Farbe schon 26 von 31).
+
+Die Zahlen sind nicht direkt mit «22 von 72» aus dem Audit vergleichbar: Dort zählten auch die
+Nicht-Feldspieler-Labels eines anderen Laufs; hier gelten die 31 R-Proben der eingefrorenen Labels.
