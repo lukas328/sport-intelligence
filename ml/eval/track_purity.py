@@ -1,6 +1,6 @@
 """Team purity of the player tracks on stored observations (dev clips only, never the end test).
 
-    VIDEO=clip.mp4 python ml/eval/track_purity.py OBS_DIR VARIANT
+    VIDEO=clip.mp4 [LEVERS=reid,roles] python ml/eval/track_purity.py OBS_DIR VARIANT
 
 OBS_DIR holds observations.npz, motion.npz (and play.json); VARIANT is "old" (no learned team
 colours), "new" (product default) or a JSON of kit colours ({"home": "#c8102e", ...}). With VIDEO
@@ -42,6 +42,14 @@ if os.environ.get("VIDEO"):
         step = len(mot.samples) / 30
         mot.samples = [mot.samples[int(k * step)] for k in range(30)]
 obs = learned.load_observations(d / "observations.npz", mot)
+# LEVERS=reid,roles keeps those parts of the observations (docs/plans/reid-rollen-dev.md); by
+# default both are dropped, as in the product today
+levers = set(filter(None, os.environ.get("LEVERS", "").split(",")))
+for fo in obs.frames:
+    if "reid" not in levers:
+        fo.embeds = {}
+    if "roles" not in levers:
+        fo.roles = {}
 calib, _ = learned.auto_calibrate(obs, mot.background())
 pj = d / "play.json"
 play = json.loads(pj.read_text()) if pj.exists() else None

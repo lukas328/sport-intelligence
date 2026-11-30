@@ -63,6 +63,8 @@ def main() -> None:
     ap.add_argument("h1", type=Path)
     ap.add_argument("h2", type=Path)
     ap.add_argument("--no-formation", action="store_true")
+    ap.add_argument("--reid", action="store_true", help="keep the ReID vectors (reid-rollen-dev)")
+    ap.add_argument("--roles", action="store_true", help="keep the role probabilities")
     a = ap.parse_args()
     events.FORMATION_VOTES = not a.no_formation
     labels = json.loads(LABELS.read_text(encoding="utf-8"))["clips"]
@@ -70,7 +72,10 @@ def main() -> None:
         mot = _motion(a.clips / FILES[clip])
         obs = learned.load_observations(obs_dir / "observations.npz", mot)
         for fo in obs.frames:
-            fo.embeds = {}
+            if not a.reid:
+                fo.embeds = {}
+            if not a.roles:
+                fo.roles = {}
         hall = mot.background()
         calib, _ = learned.auto_calibrate(obs, hall)
         play_file = obs_dir / "play.json"

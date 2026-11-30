@@ -1,7 +1,7 @@
 """Who is who on the frozen dev labels (ml/gold/data/identity_dev_v1.json).
 
     python ml/eval/identity_dev.py CLIPS_DIR H1_OBS H2_OBS [--roster] [--min-readings N]
-        [--share S] [--no-merge]
+        [--share S] [--no-merge] [--reid] [--roles]
 
 CLIPS_DIR holds sghorgen-h1-5min.mp4 and sghorgen-h2-5min.mp4; H1_OBS / H2_OBS hold the
 observations.npz of the clips (people, torsos and shirt-number readings; the camera motion is
@@ -10,7 +10,11 @@ re-identification (off in the product since #146) and prints, over the labelled 
 the share of all field samples whose track carries a number, and of the samples with a visible
 number the right / wrong / unnamed share. A number is right when it matches the label and, for
 numbers both teams wear, the track's team. `--roster` passes the dev squads (`dev_squads`; the
-yellow team is "home", the lighter of the learned team colours). Dev only: never the end test.
+yellow team is "home", the lighter of the learned team colours). `--reid` / `--roles` keep the
+re-identification vectors / role probabilities of the observations (dropped by default, as in the
+product today); then also `ref_as_player` (label R: referee, staff or bench, on a player track) and
+`gk_right` (label G on a goalkeeper track) of the R and G samples (docs/plans/reid-rollen-dev.md).
+Dev only: never the end test.
 """
 
 from __future__ import annotations
@@ -51,6 +55,8 @@ def main() -> None:
     ap.add_argument("--min-readings", type=int, default=3)
     ap.add_argument("--share", type=float, default=0.7)
     ap.add_argument("--no-merge", action="store_true")
+    ap.add_argument("--reid", action="store_true", help="keep the ReID vectors of the observations")
+    ap.add_argument("--roles", action="store_true", help="keep the role probabilities")
     a = ap.parse_args()
     data = json.loads(LABELS.read_text(encoding="utf-8"))
     squads = {k: set(v) for k, v in data["dev_squads"].items()}
@@ -85,16 +91,28 @@ def main() -> None:
         mot = _motion(a.clips / FILES[clip])
         obs = learned.load_observations(obs_dir / "observations.npz", mot)
         for fo in obs.frames:
-            fo.embeds = {}
+            if not a.reid:
+                fo.embeds = {}
+            if not a.roles:
+                fo.roles = {}
         calib, _ = learned.auto_calibrate(obs, mot.background())
         rosters = {"home": squads["y"], "away": squads["r"]} if a.roster else None
         res = learned.track(obs, calib, {}, mot.background(), rosters=rosters)
         owner = {(p.frame, p.det_index): p.track_id for p in res.points if p.det_index is not None}
         for item in data["items"]:
-            if item["clip"] != clip or item["label"] in ("R", "G"):
+            if item["clip"] != clip:
                 continue
             t = owner.get((item["frame"], item["k"]))
             team = res.teams.get(t, {}) if t is not None else {}
+            if item["label"] in ("R", "G"):
+                label = str(team.get("label", ""))
+                if item["label"] == "R":
+                    tot["ref"] += 1
+                    tot["ref_as_player"] += label in ("home", "away")
+                else:
+                    tot["gk"] += 1
+                    tot["gk_right"] += label.endswith("_gk")
+                continue
             num = team.get("number")
             side = {"home": "y", "away": "r"}.get(str(team.get("label", "")).removesuffix("_gk"))
             tot["field"] += 1
@@ -113,7 +131,10 @@ def main() -> None:
     print(
         json.dumps(
             {
-                "args": {k: getattr(a, k) for k in ("roster", "min_readings", "share", "no_merge")},
+                "args": {
+                    k: getattr(a, k)
+                    for k in ("roster", "min_readings", "share", "no_merge", "reid", "roles")
+                },
                 "field_samples": tot["field"],
                 "named_share": round(tot["named"] / max(1, tot["field"]), 3),
                 "visible": tot["visible"],
@@ -122,6 +143,10 @@ def main() -> None:
                 "unnamed": tot["unnamed"],
                 "right_share": round(tot["right"] / v, 3),
                 "wrong_share": round(tot["wrong"] / v, 3),
+                "ref_samples": tot["ref"],
+                "ref_as_player": tot["ref_as_player"],
+                "gk_samples": tot["gk"],
+                "gk_right": tot["gk_right"],
             }
         )
     )
