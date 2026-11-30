@@ -4700,6 +4700,14 @@
     "answer_save": "Saved",
     "answer_miss": "Missed",
     "answer_none": "No shot",
+    "answer_shot": "Shot, outcome unclear",
+    "tally": "{open} still open · {shots, plural, one {# shot} other {# shots}} confirmed",
+    "swipe": "Swipe: left no shot, right shot",
+    "rest": "Discard the rest ({n})",
+    "restTitle": "Mark {n, plural, one {# suggestion} other {# suggestions}} as “No shot”?",
+    "restBody": "The remaining suggestions score lower than the ones so far. This cannot be undone as a whole.",
+    "restConfirm": "Mark as “No shot”",
+    "doneTime": "Took about {m} min",
     "count": "{n} of {total}",
     "undo": "Undo",
     "replay": "Again",
@@ -4708,7 +4716,7 @@
     "none": "No shots to check",
     "back": "Back to Check",
     "entry": "{n, plural, one {Check # shot quickly} other {Check # shots quickly}}",
-    "entryHint": "One short clip and four buttons per shot. The least sure first.",
+    "entryHint": "One short clip and big buttons per shot. The most likely first.",
     "suggestedSide": "Suggested: {team}, as on the last shot. Tap to change."
   }
 }

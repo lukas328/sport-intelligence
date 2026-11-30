@@ -4700,6 +4700,14 @@
     "answer_save": "Gehalten",
     "answer_miss": "Daneben",
     "answer_none": "Kein Wurf",
+    "answer_shot": "Wurf, Ausgang offen",
+    "tally": "Noch {open} offen · {shots, plural, one {# Wurf} other {# Würfe}} bestätigt",
+    "swipe": "Wischen: nach links kein Wurf, nach rechts Wurf",
+    "rest": "Rest verwerfen ({n})",
+    "restTitle": "{n, plural, one {# Vorschlag} other {# Vorschläge}} als «Kein Wurf» markieren?",
+    "restBody": "Die übrigen Vorschläge haben einen tieferen Score als die bisherigen. Das lässt sich nicht als Ganzes rückgängig machen.",
+    "restConfirm": "Als «Kein Wurf» markieren",
+    "doneTime": "Gedauert: etwa {m} Min.",
     "count": "{n} von {total}",
     "undo": "Rückgängig",
     "replay": "Nochmals",
@@ -4708,7 +4716,7 @@
     "none": "Keine Würfe zu prüfen",
     "back": "Zurück zu Prüfen",
     "entry": "{n, plural, one {# Wurf schnell prüfen} other {# Würfe schnell prüfen}}",
-    "entryHint": "Pro Wurf ein kurzer Clip und vier Knöpfe. Die unsichersten zuerst.",
+    "entryHint": "Pro Wurf ein kurzer Clip und grosse Knöpfe. Die wahrscheinlichsten zuerst.",
     "suggestedSide": "Vorschlag: {team} wie beim letzten Wurf. Ein Tipp ändert es."
   }
 }
