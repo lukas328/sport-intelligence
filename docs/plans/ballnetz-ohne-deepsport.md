@@ -259,3 +259,22 @@ und Destillation aus hr1/hrp1 erlaubt. Neue Gewichte kommen im Register als test
 - Einordnung: Der grosse Unterschied liegt zwischen hrp1 (ImageNet-Start, timm hrnet_w18) und den
   von Grund auf trainierten BallHR-Netzen, nicht bei DeepSport. hr1 und hr-nods sind gleich gut.
   Für ein neues Training ist darum hrp mit allen Daten der naheliegende Kandidat.
+
+**Abgleich auf dem Produktpfad (30.11.)**, `ml/gold/eval_ballnet_product.py`: `BallNet` mit den
+ONNX-Dateien, Lücke und Peak-Wahl wie im Produkt, auf `ball_val1`.
+
+| Konfiguration | 960 px (heute Staging) | 1280 px |
+|---|---|---|
+| hr-nods uint8 (bisher GPU) | 56,4 % | 70,5 % |
+| hr-nods fp16 (bisher CPU) | 56,4 % | |
+| hrp1 fp16 (neu CPU) | 76,9 % | 84,6 % |
+| hrp1 uint8 | | 84,6 % |
+| hr1 fp16 + hrp1 uint8 (neu GPU) | 75,6 % (Fehlalarme 1,9 %) | 83,3 % (Fehlalarme 5,6 %) |
+
+- Der Gewinn kommt im Produkt an: +20 Punkte bei 960 px (17 Bälle gewonnen, 1 verloren).
+- Bei 1280 px sind die ONNX-Dateien identisch mit PyTorch. Der Abstand kommt also allein von der
+  Eingabebreite: 960 px kostet auf Einzelbildern 8 bis 14 Punkte.
+- Laut `settings.py` war das auf Gold v1 mit Tracking nur 1,8 Punkte (63,5 gegen 65,3 %). Der
+  Tracker fängt also einen Teil davon auf.
+- Staging setzt 960 px in der CPU-App (`main.tf`) und im GPU-Image (`Dockerfile.cuda`). Auf der
+  GPU wäre 1280 px billig; das zu ändern ist Sache der Hauptsitzung.
