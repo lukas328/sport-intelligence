@@ -4,7 +4,7 @@ shot chain, `ballpossession.holder`) is lost to the ball net, and how good the h
 a perfect ball.
 
 Per clip the product's observation pass (`observe.observe`: YOLOX-S people every 3rd frame, ball
-net on every frame) and the product's ball path (`ballpossession.ball_path_v2`). Then, on every
+net on every --ball-every frame, 3 as the CPU app) and the product's ball path (`ballpossession.ball_path_v2`). Then, on every
 detection frame that has a gold point:
 - path: the net path within 12 px of the gold point (all / held / free);
 - holder with the gold ball: `holder(gold, boxes)` (the upper bound of the holder step);
@@ -25,6 +25,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import time
 from pathlib import Path
 
 import numpy as np
@@ -46,18 +47,23 @@ def main() -> None:
     ap.add_argument("--detector", type=Path, required=True)
     ap.add_argument("--ball", required=True)
     ap.add_argument("--width", type=int, default=960)
+    ap.add_argument("--ball-every", type=int, default=3, help="as the CPU app (HB_BALL_EVERY=3)")
     ap.add_argument("--out", type=Path)
     a = ap.parse_args()
     gold = json.loads(GOLD.read_text())["clips"]
     det = YoloxDetector(a.detector, threads=4)
     net = BallNet([Path(p) for p in a.ball.split(",")], width=a.width, threads=4)
-    rows = []  # (clip, frame, state, path_hit, h_gold, h_net)
+    rows = []  # (clip, frame, state, path_hit, h_gold, h_net, has_point)
+    secs = video_s = 0.0
     for cid in sorted(gold):
         g = gold[cid]
         video = a.clips / f"{cid}.mp4"
         if not video.exists():
             continue
-        obs = ob.observe(video, det, detect_every=3, ball_net=net, ball_every=1)
+        t0 = time.perf_counter()
+        obs = ob.observe(video, det, detect_every=3, ball_net=net, ball_every=a.ball_every)
+        secs += time.perf_counter() - t0
+        video_s += g["frames"] / g["fps"]
         first, path, _conf = ball_path_v2(obs, obs.ball_cands) if obs.ball_cands else (0, [], [])
         net_at = {first + k: q for k, q in enumerate(path) if q is not None}
         people = {fo.index: fo.people for fo in obs.frames}
@@ -77,7 +83,13 @@ def main() -> None:
     def share(xs: list[bool]) -> float | None:
         return round(float(np.mean(xs)), 3) if xs else None
 
-    res: dict[str, object] = {"width": a.width, "ball": a.ball, "points": len(rows)}
+    res: dict[str, object] = {
+        "width": a.width,
+        "ball": a.ball,
+        "ball_every": a.ball_every,
+        "points": len(rows),
+        "observe_s_per_video_min": round(60 * secs / max(video_s, 1e-9), 1),
+    }
     for st in ("all", "held", "free"):
         sel = [r for r in rows if st == "all" or r[2] == st]
         res[st] = {
