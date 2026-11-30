@@ -87,3 +87,59 @@ Der Endtest wird in diesem Pilot nicht gelesen.
   gleichzeitig. Die CPU-Slots der Warteschlange bleiben unberührt.
 - **Kopf:** Das Training läuft hier auf CPU.
 - **Produkt:** Laufzeit auf 2 vCPU wird im Pilot gemessen.
+
+## Ergebnis Pilot 1 (30.11.2026): NO-GO
+
+Kernel `handball-shot-clips-0` (T4, 25 min: 19 min Clips schneiden, 4.5 min Merkmale), 1415
+Kandidaten aus 124 Segmenten von 37 erlaubten Spielen. Davon beschriftet: 277 positiv, 794 negativ.
+Auswertung: `ml/integration/shot_clip/evaluate.py`; Zahlen in
+`ml/integration/results/shot_clip_pilot_{mnv3,effb0}.json`.
+
+Gemessen auf den 12 erlaubten Dev-Spielen (84 sichere Würfe, 138 min), LOGO ohne Heimteam des
+Testspiels. Die Klammern sind 95-%-Intervalle (Bootstrap über Spiele).
+
+| Messung | ohne 2. Stufe | MobileNetV3 | EfficientNet-B0 |
+|---|---|---|---|
+| Recall ±2 s | 77.4 % (65.7 bis 89.3) | 76.2 % (63.4 bis 89.2) | 63.1 % (48.4 bis 76.8) |
+| **Recall im Fenster −3/+8 s** (Regel: ≥ 95 %) | 96.4 % (92.9 bis 100) | 95.2 % (91.5 bis 98.8) | 81.0 % (64.9 bis 92.5) |
+| **Präzision ±2 s** (Regel: ≥ 40 %) | 19.9 % (15.7 bis 24.6) | 21.3 % (16.2 bis 26.5) | 26.0 % (19.9 bis 33.5) |
+| Präzision im Fenster −3/+8 s (Prüfpunkt: ≥ 50 %) | 25.0 % (21.0 bis 29.3) | 26.8 % (21.8 bis 32.0) | 32.8 % (27.1 bis 39.5) |
+| **Präzisionsgewinn ±2 s** (Regel: Untergrenze > +10 Punkte) | | +1.4 (+0.2 bis +3.0) | +6.1 (+1.7 bis +10.7) |
+| Kandidaten pro Minute | 3.86 | 3.57 | 2.43 |
+
+Beide verfehlen die Regel klar.
+- **MobileNetV3:** hält den Recall, wirft aber fast nichts weg.
+- **EfficientNet-B0:** wirft mehr weg und verliert dabei 15 Punkte Recall im Fenster.
+
+Die Schwelle liegt in fast allen Falten nahe 0. Grund: 97 % der positiven Trainingskandidaten
+behalten heisst, auch die schwächsten Scores durchzulassen.
+
+**Diagnose (nach der Messung, nicht Teil der Regel)** (`auc_diag.py`, LOGO-AUC auf den 424
+beschrifteten Dev-Kandidaten):
+
+| Merkmale | AUC, Heimteam draussen | AUC, gleiches Heimteam erlaubt |
+|---|---|---|
+| MobileNetV3, global | 0.79 | 0.85 |
+| EfficientNet-B0, global | 0.76 | 0.87 |
+| MobileNetV3, 3 x 5 Raster | 0.78 | 0.87 |
+| zum Vergleich: Score des Kandidaten selbst | 0.94 | |
+
+Lesart:
+- **Die Bilder tragen Signal**, aber eingefrorene ImageNet-Merkmale mit linearem Kopf reichen bei
+  einer neuen Halle nicht für «97 % behalten und die Hälfte wegwerfen».
+- **Die Halle zählt:** Mit Spielen desselben Heimteams im Training steigt die AUC um 6 bis 11 Punkte.
+- **Wenig Training pro Falte:** Für die 8 Horgen-Falten bleiben nur 318 Trainingskandidaten, weil
+  alle Horgen-Spiele draussen sind.
+- **Die beschrifteten Negativen sind leicht:** Sie liegen mehr als 6 s von jedem Ereignis weg. Die
+  schweren Fehlalarme 2 bis 6 s neben einem Ereignis sind unbeschriftet, darum sagt der hohe
+  Kandidaten-Score-AUC wenig über die Präzision.
+
+Mögliche nächste Schritte (je mit neuer Regel vor der Messung):
+1. **X3D-S** (oder ein anderes Videomodell) feinabgestimmt, statt eingefrorener Bildmerkmale.
+2. **Bewegungsfokus:** Ausschnitt um Tor und Spielerballung statt Vollbild 512 px. Ein Wurf ist
+   ein kleiner Teil des Bildes.
+3. **Mehr Labels aus den 56 erlaubten Warteschlangen-Spielen ohne Bericht:** LLM-Durchgänge über
+   die Kandidaten-Clips, die als JPEG in der Kernel-Ausgabe liegen. Damit auch die schweren
+   Negativen nahe an Ereignissen.
+
+Die Laufzeit im Produkt ist nicht gemessen, weil kein Einbau folgt.

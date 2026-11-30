@@ -1,0 +1,474 @@
+{
+ "feats": "effb0",
+ "base": {
+  "recall_2s": 0.7738095238095238,
+  "recall_window": 0.9642857142857143,
+  "precision_2s": 0.19924812030075187,
+  "precision_window": 0.25,
+  "cand_per_min": 3.8550724637681157,
+  "sure": 84,
+  "hit2": 65,
+  "hitw": 81,
+  "n": 532,
+  "used2": 106,
+  "usedw": 133,
+  "min": 138.0
+ },
+ "new": {
+  "recall_2s": 0.6309523809523809,
+  "recall_window": 0.8095238095238095,
+  "precision_2s": 0.25970149253731345,
+  "precision_window": 0.3283582089552239,
+  "cand_per_min": 2.427536231884058,
+  "sure": 84,
+  "hit2": 53,
+  "hitw": 68,
+  "n": 335,
+  "used2": 87,
+  "usedw": 110,
+  "min": 138.0
+ },
+ "ci_base": {
+  "recall_2s": [
+   0.6566778178075141,
+   0.8928886554621848
+  ],
+  "recall_window": [
+   0.9285714285714286,
+   1.0
+  ],
+  "precision_2s": [
+   0.1566461347620117,
+   0.2459612227459941
+  ],
+  "precision_window": [
+   0.20980226922229567,
+   0.2926423837704508
+  ],
+  "precision_2s_gain": [
+   0.0,
+   0.0
+  ]
+ },
+ "ci_new": {
+  "recall_2s": [
+   0.48419317524580685,
+   0.7684605263157892
+  ],
+  "recall_window": [
+   0.6486256142506143,
+   0.9247311827956989
+  ],
+  "precision_2s": [
+   0.198560795929217,
+   0.3352983461755309
+  ],
+  "precision_window": [
+   0.2713864306784661,
+   0.39496375869935596
+  ],
+  "precision_2s_gain": [
+   0.017053353958435432,
+   0.10730371866661088
+  ]
+ },
+ "folds": {
+  "CH_Cup_RedDragonsUster_SeenTigersPfadi_ca2024": {
+   "train": 1022,
+   "train_pos": 265,
+   "thr": 0.0006370861874893334,
+   "base": {
+    "recall_2s": 0.8333333333333334,
+    "recall_window": 0.9166666666666666,
+    "precision_2s": 0.2,
+    "precision_window": 0.26666666666666666,
+    "cand_per_min": 4.0,
+    "sure": 12,
+    "hit2": 10,
+    "hitw": 11,
+    "n": 60,
+    "used2": 12,
+    "usedw": 16,
+    "min": 15.0
+   },
+   "new": {
+    "recall_2s": 0.8333333333333334,
+    "recall_window": 0.9166666666666666,
+    "precision_2s": 0.3157894736842105,
+    "precision_window": 0.39473684210526316,
+    "cand_per_min": 2.533333333333333,
+    "sure": 12,
+    "hit2": 10,
+    "hitw": 11,
+    "n": 38,
+    "used2": 12,
+    "usedw": 15,
+    "min": 15.0
+   }
+  },
+  "CH_Cup_SGWaedenswilHorgen_RTVBasel_2024-10-19": {
+   "train": 318,
+   "train_pos": 79,
+   "thr": 0.0013764570656349029,
+   "base": {
+    "recall_2s": 1.0,
+    "recall_window": 1.0,
+    "precision_2s": 0.375,
+    "precision_window": 0.4166666666666667,
+    "cand_per_min": 4.0,
+    "sure": 10,
+    "hit2": 10,
+    "hitw": 10,
+    "n": 48,
+    "used2": 18,
+    "usedw": 20,
+    "min": 12.0
+   },
+   "new": {
+    "recall_2s": 0.9,
+    "recall_window": 0.9,
+    "precision_2s": 0.5333333333333333,
+    "precision_window": 0.6,
+    "cand_per_min": 2.5,
+    "sure": 10,
+    "hit2": 9,
+    "hitw": 9,
+    "n": 30,
+    "used2": 16,
+    "usedw": 18,
+    "min": 12.0
+   }
+  },
+  "CH_Frauen_1Liga_ATVKVBasel_YellowWinterthur2_2024-11-02": {
+   "train": 1035,
+   "train_pos": 265,
+   "thr": 0.0006345406710170238,
+   "base": {
+    "recall_2s": 0.42857142857142855,
+    "recall_window": 1.0,
+    "precision_2s": 0.25,
+    "precision_window": 0.3333333333333333,
+    "cand_per_min": 4.0,
+    "sure": 7,
+    "hit2": 3,
+    "hitw": 7,
+    "n": 48,
+    "used2": 12,
+    "usedw": 16,
+    "min": 12.0
+   },
+   "new": {
+    "recall_2s": 0.42857142857142855,
+    "recall_window": 1.0,
+    "precision_2s": 0.2608695652173913,
+    "precision_window": 0.34782608695652173,
+    "cand_per_min": 3.8333333333333335,
+    "sure": 7,
+    "hit2": 3,
+    "hitw": 7,
+    "n": 46,
+    "used2": 12,
+    "usedw": 16,
+    "min": 12.0
+   }
+  },
+  "CH_Frauen_Cup_Bruehl_LKZug_2024-04-27": {
+   "train": 1044,
+   "train_pos": 271,
+   "thr": 0.0010328314849175541,
+   "base": {
+    "recall_2s": 0.6666666666666666,
+    "recall_window": 1.0,
+    "precision_2s": 0.16666666666666666,
+    "precision_window": 0.2222222222222222,
+    "cand_per_min": 4.0,
+    "sure": 6,
+    "hit2": 4,
+    "hitw": 6,
+    "n": 36,
+    "used2": 6,
+    "usedw": 8,
+    "min": 9.0
+   },
+   "new": {
+    "recall_2s": 0.6666666666666666,
+    "recall_window": 1.0,
+    "precision_2s": 0.1935483870967742,
+    "precision_window": 0.25806451612903225,
+    "cand_per_min": 3.4444444444444446,
+    "sure": 6,
+    "hit2": 4,
+    "hitw": 6,
+    "n": 31,
+    "used2": 6,
+    "usedw": 8,
+    "min": 9.0
+   }
+  },
+  "CH_Frauen_Cup_HSGLeimental_RotweissThun_2024-10-16": {
+   "train": 930,
+   "train_pos": 243,
+   "thr": 0.0004009501746622852,
+   "base": {
+    "recall_2s": 0.5555555555555556,
+    "recall_window": 1.0,
+    "precision_2s": 0.125,
+    "precision_window": 0.25,
+    "cand_per_min": 4.0,
+    "sure": 9,
+    "hit2": 5,
+    "hitw": 9,
+    "n": 48,
+    "used2": 6,
+    "usedw": 12,
+    "min": 12.0
+   },
+   "new": {
+    "recall_2s": 0.5555555555555556,
+    "recall_window": 1.0,
+    "precision_2s": 0.1276595744680851,
+    "precision_window": 0.2553191489361702,
+    "cand_per_min": 3.9166666666666665,
+    "sure": 9,
+    "hit2": 5,
+    "hitw": 9,
+    "n": 47,
+    "used2": 6,
+    "usedw": 12,
+    "min": 12.0
+   }
+  },
+  "CH_NLB_SGWaedenswilHorgen_Emmen_2023-09-03": {
+   "train": 318,
+   "train_pos": 79,
+   "thr": 0.0013764570656349029,
+   "base": {
+    "recall_2s": 1.0,
+    "recall_window": 1.0,
+    "precision_2s": 0.15555555555555556,
+    "precision_window": 0.15555555555555556,
+    "cand_per_min": 3.75,
+    "sure": 4,
+    "hit2": 4,
+    "hitw": 4,
+    "n": 45,
+    "used2": 7,
+    "usedw": 7,
+    "min": 12.0
+   },
+   "new": {
+    "recall_2s": 0.75,
+    "recall_window": 0.75,
+    "precision_2s": 0.2608695652173913,
+    "precision_window": 0.2608695652173913,
+    "cand_per_min": 1.9166666666666667,
+    "sure": 4,
+    "hit2": 3,
+    "hitw": 3,
+    "n": 23,
+    "used2": 6,
+    "usedw": 6,
+    "min": 12.0
+   }
+  },
+  "CH_NLB_SGWaedenswilHorgen_FortitudoGossau_2023-09-23.f298": {
+   "train": 318,
+   "train_pos": 79,
+   "thr": 0.0013764570656349029,
+   "base": {
+    "recall_2s": 1.0,
+    "recall_window": 1.0,
+    "precision_2s": 0.2916666666666667,
+    "precision_window": 0.2916666666666667,
+    "cand_per_min": 4.0,
+    "sure": 9,
+    "hit2": 9,
+    "hitw": 9,
+    "n": 48,
+    "used2": 14,
+    "usedw": 14,
+    "min": 12.0
+   },
+   "new": {
+    "recall_2s": 0.2222222222222222,
+    "recall_window": 0.2222222222222222,
+    "precision_2s": 0.1875,
+    "precision_window": 0.1875,
+    "cand_per_min": 1.3333333333333333,
+    "sure": 9,
+    "hit2": 2,
+    "hitw": 2,
+    "n": 16,
+    "used2": 3,
+    "usedw": 3,
+    "min": 12.0
+   }
+  },
+  "CH_NLB_SGWaedenswilHorgen_HCArbon_2023-12-10": {
+   "train": 318,
+   "train_pos": 79,
+   "thr": 0.0013764570656349029,
+   "base": {
+    "recall_2s": 0.5714285714285714,
+    "recall_window": 0.8571428571428571,
+    "precision_2s": 0.18181818181818182,
+    "precision_window": 0.24242424242424243,
+    "cand_per_min": 3.6666666666666665,
+    "sure": 7,
+    "hit2": 4,
+    "hitw": 6,
+    "n": 33,
+    "used2": 6,
+    "usedw": 8,
+    "min": 9.0
+   },
+   "new": {
+    "recall_2s": 0.42857142857142855,
+    "recall_window": 0.7142857142857143,
+    "precision_2s": 0.3076923076923077,
+    "precision_window": 0.46153846153846156,
+    "cand_per_min": 1.4444444444444444,
+    "sure": 7,
+    "hit2": 3,
+    "hitw": 5,
+    "n": 13,
+    "used2": 4,
+    "usedw": 6,
+    "min": 9.0
+   }
+  },
+  "CH_NLB_SGWaedenswilHorgen_HSGBadenEndingen_2023-11-19": {
+   "train": 318,
+   "train_pos": 79,
+   "thr": 0.0013764570656349029,
+   "base": {
+    "recall_2s": 0.6,
+    "recall_window": 0.8,
+    "precision_2s": 0.1111111111111111,
+    "precision_window": 0.17777777777777778,
+    "cand_per_min": 3.75,
+    "sure": 5,
+    "hit2": 3,
+    "hitw": 4,
+    "n": 45,
+    "used2": 5,
+    "usedw": 8,
+    "min": 12.0
+   },
+   "new": {
+    "recall_2s": 0.6,
+    "recall_window": 0.8,
+    "precision_2s": 0.16129032258064516,
+    "precision_window": 0.22580645161290322,
+    "cand_per_min": 2.5833333333333335,
+    "sure": 5,
+    "hit2": 3,
+    "hitw": 4,
+    "n": 31,
+    "used2": 5,
+    "usedw": 7,
+    "min": 12.0
+   }
+  },
+  "CH_NLB_SGWaedenswilHorgen_Staefa_2023-12-02": {
+   "train": 318,
+   "train_pos": 79,
+   "thr": 0.0013764570656349029,
+   "base": {
+    "recall_2s": 1.0,
+    "recall_window": 1.0,
+    "precision_2s": 0.18604651162790697,
+    "precision_window": 0.20930232558139536,
+    "cand_per_min": 3.5833333333333335,
+    "sure": 6,
+    "hit2": 6,
+    "hitw": 6,
+    "n": 43,
+    "used2": 8,
+    "usedw": 9,
+    "min": 12.0
+   },
+   "new": {
+    "recall_2s": 1.0,
+    "recall_window": 1.0,
+    "precision_2s": 0.3181818181818182,
+    "precision_window": 0.3181818181818182,
+    "cand_per_min": 1.8333333333333333,
+    "sure": 6,
+    "hit2": 6,
+    "hitw": 6,
+    "n": 22,
+    "used2": 7,
+    "usedw": 7,
+    "min": 12.0
+   }
+  },
+  "CH_NLB_SGWaedenswilHorgen_TVBirsfelden_2023-09-09": {
+   "train": 318,
+   "train_pos": 79,
+   "thr": 0.0013764570656349029,
+   "base": {
+    "recall_2s": 1.0,
+    "recall_window": 1.0,
+    "precision_2s": 0.21428571428571427,
+    "precision_window": 0.21428571428571427,
+    "cand_per_min": 3.5,
+    "sure": 4,
+    "hit2": 4,
+    "hitw": 4,
+    "n": 42,
+    "used2": 9,
+    "usedw": 9,
+    "min": 12.0
+   },
+   "new": {
+    "recall_2s": 0.75,
+    "recall_window": 0.75,
+    "precision_2s": 0.42105263157894735,
+    "precision_window": 0.42105263157894735,
+    "cand_per_min": 1.5833333333333333,
+    "sure": 4,
+    "hit2": 3,
+    "hitw": 3,
+    "n": 19,
+    "used2": 8,
+    "usedw": 8,
+    "min": 12.0
+   }
+  },
+  "CH_NLB_SGWaedenswilHorgen_TVMoehlin_2023-10-14": {
+   "train": 318,
+   "train_pos": 79,
+   "thr": 0.0013764570656349029,
+   "base": {
+    "recall_2s": 0.6,
+    "recall_window": 1.0,
+    "precision_2s": 0.08333333333333333,
+    "precision_window": 0.16666666666666666,
+    "cand_per_min": 4.0,
+    "sure": 5,
+    "hit2": 3,
+    "hitw": 5,
+    "n": 36,
+    "used2": 3,
+    "usedw": 6,
+    "min": 9.0
+   },
+   "new": {
+    "recall_2s": 0.4,
+    "recall_window": 0.6,
+    "precision_2s": 0.10526315789473684,
+    "precision_window": 0.21052631578947367,
+    "cand_per_min": 2.111111111111111,
+    "sure": 5,
+    "hit2": 2,
+    "hitw": 3,
+    "n": 19,
+    "used2": 2,
+    "usedw": 4,
+    "min": 9.0
+   }
+  }
+ },
+ "go": false
+}
