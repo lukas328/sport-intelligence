@@ -4,8 +4,8 @@ Fast reviewing in Prüfen (30.11.2026): the candidate holds only its last answer
 each one with how long the question was on the screen and how it was given (key, tap, swipe,
 «Rest verwerfen»): the labels for training and the seconds per suggestion.
 
-Revision ID: 0054
-Revises: 0053
+Revision ID: 0055
+Revises: 0054
 Create Date: 2026-11-30 12:00:00.000000+00:00
 """
 
@@ -14,8 +14,8 @@ from collections.abc import Sequence
 import sqlalchemy as sa
 from alembic import op
 
-revision: str = "0054"
-down_revision: str | None = "0053"
+revision: str = "0055"
+down_revision: str | None = "0054"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
