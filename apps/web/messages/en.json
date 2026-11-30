@@ -2027,7 +2027,9 @@
     "isTraining": "Training video (no opponent)",
     "minutes": "Minutes per period (custom format)",
     "periods": "Periods",
-    "saveFormat": "Save format"
+    "saveFormat": "Save format",
+    "playerNumbers": "Recognise players automatically (takes about twice as long)",
+    "playerNumbersHint": "Recognises players by their shirt numbers; the analysis then takes about twice as long. Without it you assign players by hand when you need them, goal scorers come from the match report. Applies to the next analysis."
   },
   "search": {
     "title": "Find scenes",

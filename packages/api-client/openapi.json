@@ -9185,6 +9185,12 @@
             ],
             "title": "Periods"
           },
+          "player_numbers": {
+            "default": false,
+            "description": "read the shirt numbers (who is who) when the analysis runs on a CPU: about twice the analysis time; a GPU analysis always reads them (PublicConfig.player_numbers_option)",
+            "title": "Player Numbers",
+            "type": "boolean"
+          },
           "scouting_other": {
             "anyOf": [
               {
@@ -9595,6 +9601,12 @@
           "periods": {
             "title": "Periods",
             "type": "integer"
+          },
+          "player_numbers": {
+            "default": false,
+            "description": "shirt numbers asked for on a CPU analysis (see MatchCreate)",
+            "title": "Player Numbers",
+            "type": "boolean"
           },
           "progress": {
             "anyOf": [
@@ -10194,6 +10206,18 @@
               }
             ],
             "title": "Periods"
+          },
+          "player_numbers": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "see MatchCreate; for the next analysis, null: unchanged",
+            "title": "Player Numbers"
           },
           "score_opponent": {
             "anyOf": [
@@ -14356,6 +14380,10 @@
             "title": "Max Video Bytes",
             "type": "integer"
           },
+          "player_numbers_option": {
+            "title": "Player Numbers Option",
+            "type": "boolean"
+          },
           "site_url": {
             "title": "Site Url",
             "type": "string"
@@ -14369,7 +14397,8 @@
           "site_url",
           "support_email",
           "mail_enabled",
-          "max_video_bytes"
+          "max_video_bytes",
+          "player_numbers_option"
         ],
         "title": "PublicConfig",
         "type": "object"

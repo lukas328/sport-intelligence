@@ -2027,7 +2027,9 @@
     "isTraining": "Vidéo d'entraînement (sans adversaire)",
     "minutes": "Minutes par période (format personnalisé)",
     "periods": "Périodes",
-    "saveFormat": "Enregistrer le format"
+    "saveFormat": "Enregistrer le format",
+    "playerNumbers": "Reconnaître les joueurs automatiquement (environ deux fois plus long)",
+    "playerNumbersHint": "Reconnaît les joueurs par leur numéro de maillot ; l'analyse dure alors environ deux fois plus longtemps. Sans cette option, tu attribues les joueurs à la main au besoin, les buteurs viennent de la feuille de match. Vaut pour la prochaine analyse."
   },
   "search": {
     "title": "Rechercher des scènes",

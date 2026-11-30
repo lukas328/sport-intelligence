@@ -793,6 +793,109 @@ def test_an_earlier_court_of_the_hall_comes_before_the_automatic_one(
     assert seen["refs"] == refs
 
 
+def test_shirt_numbers_on_a_cpu_only_when_the_match_asks(monkeypatch: pytest.MonkeyPatch) -> None:
+    reader = object()
+    monkeypatch.setattr(analysis, "_has_cuda", lambda: False)
+    assert analysis.shirt_numbers(reader, True) == "on"  # type: ignore[arg-type]
+    assert analysis.shirt_numbers(reader, False) == "off_cpu"  # type: ignore[arg-type]
+    assert analysis.shirt_numbers(None, True) == "no_model"
+    monkeypatch.setattr(analysis, "_has_cuda", lambda: True)
+    assert analysis.shirt_numbers(reader, False) == "on"  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize(
+    ("wanted", "gpu", "status"),
+    [(False, False, "off_cpu"), (True, False, "on"), (False, True, "on")],
+)
+def test_without_shirt_numbers_the_hall_board_still_reads(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, wanted: bool, gpu: bool, status: str
+) -> None:
+    """A CPU worker and a match that did not ask for the players: the observation gets no
+    number reader, the hall scoreboard keeps it (it reads the score with the same models)."""
+    from handball_vision import observe as learned
+    from handball_vision.detection import Detection
+
+    person = Detection(0, 0, 10, 30, 0.9)
+
+    class Detector:
+        source = "model"
+        model = "stub"
+
+        def detect(self, frames: list[Any]) -> list[list[Any]]:
+            return [[person] * 4 for _ in frames]
+
+    class Motion:
+        moving = False
+        stats: ClassVar[dict[str, float]] = {}
+
+        def background(self) -> Any:
+            return np.zeros((20, 40, 3), np.uint8)
+
+    class Frame:
+        people = [person] * 4
+
+    class Obs:
+        motion = Motion()
+        frames = [Frame()] * 5
+        fps = 25.0
+        timings_s: ClassVar[dict[str, float]] = {}
+
+    reader = object()
+    seen: dict[str, Any] = {}
+
+    class Board:
+        def __init__(self, numbers: Any, *a: Any, **kw: Any) -> None:
+            seen["board"] = numbers
+
+        def add(self, *a: Any) -> None:
+            pass
+
+        def summary(self) -> dict[str, Any]:
+            return {"readings": 0, "goals": []}
+
+    def observe(*a: Any, **kw: Any) -> Any:
+        seen["numbers"] = kw.get("numbers")
+        return Obs()
+
+    def auto(obs: Any, hall: Any) -> Any:
+        raise CalibrationError("the camera sees the floor too flatly", "flat_view")
+
+    monkeypatch.setattr(analysis, "s3_client", lambda *a: FakeS3(tmp_path))
+    monkeypatch.setattr(analysis, "load_detector", lambda settings: Detector())
+    monkeypatch.setattr(analysis, "sample_frames", lambda *a: [np.zeros((20, 40, 3))] * 12)
+    monkeypatch.setattr(analysis, "_open", lambda *a: (None, None, 25.0, 100))
+    monkeypatch.setattr(analysis, "load_number_reader", lambda settings: reader)
+    monkeypatch.setattr(analysis, "_has_cuda", lambda: gpu)
+    monkeypatch.setattr(analysis, "HallBoardReader", Board)
+    monkeypatch.setattr(analysis, "clock_play", lambda *a: None)
+    monkeypatch.setattr(analysis, "upload_dir_files", lambda *a: None)
+    monkeypatch.setattr(analysis, "_store_view", lambda *a: None)
+    monkeypatch.setattr(analysis, "goal_candidates", lambda obs, play=None: None)
+    monkeypatch.setattr(learned, "motion_pass", lambda *a, **kw: Obs.motion)
+    monkeypatch.setattr(learned, "observe", observe)
+    monkeypatch.setattr(learned, "save_observations", lambda *a: None)
+    monkeypatch.setattr(learned, "auto_calibrate", auto)
+    (tmp_path / "videos" / "o/m/a").mkdir(parents=True)
+    (tmp_path / "videos" / "o/m/a/proxy.mp4").write_bytes(b"x")
+    rep, _ = reporter()
+    res = analysis.run_analysis(
+        "j",
+        "o",
+        "m",
+        "a",
+        "videos",
+        "o/m/a/proxy.mp4",
+        "o/m/a/",
+        KITS,
+        settings=JobSettings(work_dir=str(tmp_path / "w")),
+        reporter=rep,
+        player_numbers=wanted,
+    )
+    assert res["stats"]["numbers_status"] == status
+    assert seen["numbers"] is (reader if status == "on" else None)
+    assert seen["board"] is reader
+
+
 def test_clock_play_from_overlay_or_hall_board() -> None:
     run = [(t * 1000, 100 + t) for t in range(0, 60, 5)] + [
         (t * 1000, 160) for t in range(60, 120, 5)
