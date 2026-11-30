@@ -289,7 +289,7 @@ bis 70 % echte Bälle, 6 Hallen, darunter die Messhallen Uznach, Leimental, Eise
 
 - **Mining** (`ml/ball/kaggle/mine_hrp_push.py`, Kernel `handball-ml-mine-hrp`):
   - `mine_gpu.py`, aber mit dem Ensemble hr1 + hrp1 über die Segment-Bibliothek (`handball-segs-*`);
-  - eine Sequenz pro Spiel und Runde, höchstens 4500 Bilder pro Sequenz, Budget 8,5 h;
+  - eine Sequenz pro Spiel und Runde, höchstens 3000 Bilder pro Sequenz, Zeitdeckel 3,5 h (GPU-Kontingent), ein Spiel nach dem anderen, bis der Deckel greift;
   - ausgeschlossen: die Spiele von Ball-Test 2 samt Heimhallen, die Spiele von Test 1, jedes Spiel
     mit einer Halle von Test 1 im Namen (deckt die 17 `ball_val1`-Spiele ab), die `ball_val1`-Spiele
     namentlich, die Spiele des Wurf-Endtests, `not_handball.json`.

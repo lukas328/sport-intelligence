@@ -89,8 +89,8 @@ def heat(x):
 
 
 OUT = "/kaggle/working/mined"; os.makedirs(OUT, exist_ok=True); T = 192; MOVE = 0.25
-MAX_FRAMES = int(os.environ.get("MAX_FRAMES", "4500")); PER_TRK_SAVE = 8; B = 8
-BUDGET_S = float(os.environ.get("BUDGET_H", "8.5")) * 3600; T0 = time.time()
+MAX_FRAMES = int(os.environ.get("MAX_FRAMES", "3000")); PER_TRK_SAVE = 8; B = 8
+BUDGET_S = float(os.environ.get("BUDGET_H", "3.5")) * 3600; T0 = time.time()
 
 
 def frames_of(path):
