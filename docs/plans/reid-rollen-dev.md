@@ -107,3 +107,27 @@ vermeiden; ob dann noch ein Gewinn bleibt, ist offen (heute findet die Farbe sch
 
 Die Zahlen sind nicht direkt mit «22 von 72» aus dem Audit vergleichbar: Dort zählten auch die
 Nicht-Feldspieler-Labels eines anderen Laufs; hier gelten die 31 R-Proben der eingefrorenen Labels.
+
+## Neuer Hebel: Rollen ohne Rückholung (Regel vor der Messung, 30.11.)
+Freigabe des Chefs nach dem Ergebnis oben. Ein Versuch; ist er nicht klar besser, wird er beendet.
+
+- **Hebel:** Der Rollen-Klassifikator findet nur noch Schiedsrichter und Torhüter, die die Farbe
+  nicht fand (Regeln 1 und 2 in `roles.apply_roles`). Die Regel 3 «nach der Farbe Schiedsrichter,
+  für das Netz klar keiner: zurück zu einem Team» entfällt (Schalter in `roles.py`, Standard bleibt
+  bis zum Entscheid wie heute).
+- **Messung ohne Rückennummern** (CPU-Standard nach #205), Vergleich mit `basis` ohne Nummern; dazu
+  zur Einordnung auch mit Nummern:
+  - Wer ist wer (`identity_dev.py`, 5-min-Clips): `ref_as_player`, `gk_right`;
+  - Seiten und Ereignisse (`sides_dev.py`), Teamreinheit (`track_purity.py`);
+  - **Ballbesitz** auf den 10-min-Clips Horgen H1/H2 gegen die eingefrorenen Labels
+    (`ml/integration/possession/labels/truth.json`), Methode «Position» (`poss_methods`, heutiges
+    Produkt) auf den Spuren des Produkt-Trackings dieser Beobachtungen: Sekunden richtig, Präzision,
+    Team vergeben in Sekunden ohne Besitz.
+- **Klar besser**, wenn ohne Nummern alles gilt:
+  - `ref_as_player` mindestens 2 tiefer als `basis` (heute 5 von 31), `gk_right` nicht tiefer;
+  - Ballbesitz: Sekunden richtig nicht tiefer als `basis` minus 1 Pp, Präzision nicht tiefer als
+    `basis` minus 1 Pp, Team in Sekunden ohne Besitz nicht höher als `basis` plus 2 Pp;
+  - Seiten: Anteil richtig höchstens 2 Punkte tiefer, Ereignisse ±10 %; gemischte Spuren je Clip
+    höchstens +1.
+- Ist der Hebel klar besser, kommt er überall (Kosten 0,07 bis 0,08 s pro Videosekunde): Rollen-Modell
+  mit Register-Eintrag `test-only` und Eintrag in `test_only_in_infra`, Regel 3 aus.
