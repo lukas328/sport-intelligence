@@ -8,7 +8,7 @@ peak above it (false alarms, 30 frames); 95 % intervals from a bootstrap over ga
 gained / lost between the nets. Only for comparing nets measured once each; never tune on it.
 
     python ml/gold/eval_ball_test2.py VIDEOS_DIR NAME=ARCH:WEIGHTS [NAME=ARCH:WEIGHTS ...] [--out R.json]
-ARCH: ballhr or ballhrp (ml/ball/ballhr.py, ml/ball/ballhrp.py). Needs torch (CPU is enough).
+ARCH: ballhr or ballhrp (ml/ball/ballhr.py, ml/ball/ballhrp.py); NAME=ens:ARCH:W+ARCH:W averages the heatmaps. Needs torch (CPU is enough).
 """
 
 from __future__ import annotations
@@ -42,6 +42,26 @@ def load_net(arch: str, weights: str) -> torch.nn.Module:
     return net.eval()
 
 
+class Ensemble(torch.nn.Module):
+    """Mean of the members' heatmap probabilities, returned as logits (top_peak applies sigmoid)."""
+
+    def __init__(self, members: list[torch.nn.Module]) -> None:
+        super().__init__()
+        self.members = torch.nn.ModuleList(members)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        p = torch.stack([torch.sigmoid(m(x)) for m in self.members]).mean(0).clamp(1e-6, 1 - 1e-6)
+        return torch.log(p / (1 - p))
+
+
+def load_spec(rest: str) -> torch.nn.Module:
+    """ARCH:WEIGHTS, or ens:ARCH:WEIGHTS+ARCH:WEIGHTS for an ensemble."""
+    if rest.startswith("ens:"):
+        return Ensemble([load_spec(m) for m in rest[4:].split("+")]).eval()
+    arch, weights = rest.split(":", 1)
+    return load_net(arch, weights)
+
+
 def triplet(video: Path, frame: int, fps: float) -> np.ndarray:
     g = 3 if fps > 40 else 2
     cap = cv2.VideoCapture(str(video))
@@ -52,7 +72,9 @@ def triplet(video: Path, frame: int, fps: float) -> np.ndarray:
         if not ok:
             raise RuntimeError(f"{video} frame {f}")
         if im.shape[1] != 1280:
-            im = cv2.resize(im, (1280, round(im.shape[0] * 1280 / im.shape[1])), interpolation=cv2.INTER_AREA)
+            im = cv2.resize(
+                im, (1280, round(im.shape[0] * 1280 / im.shape[1])), interpolation=cv2.INTER_AREA
+            )
         ims.append(im)
     cap.release()
     h2 = ims[0].shape[0] // 32 * 32
@@ -85,18 +107,25 @@ def main() -> None:
     ap.add_argument("--out", type=Path)
     a = ap.parse_args()
     torch.set_num_threads(4)
-    labels = [r for r in json.loads(LABELS.read_text())["labels"] if r["label"] in ("ball", "no_ball")]
+    labels = [
+        r for r in json.loads(LABELS.read_text())["labels"] if r["label"] in ("ball", "no_ball")
+    ]
     nets = {}
     for spec in a.nets:
         name, rest = spec.split("=", 1)
-        arch, weights = rest.split(":", 1)
-        nets[name] = load_net(arch, weights)
+        nets[name] = load_spec(rest)
     preds: dict[str, list[tuple[float, float, float]]] = {k: [] for k in nets}
     for i, r in enumerate(labels):
         x = triplet(a.videos / r["file"], r["frame"], r["fps"])
         for k, net in nets.items():
             preds[k].append(top_peak(net, x))
-        print(i, r["id"], r["label"], {k: [round(v, 2) for v in p[-1]] for k, p in preds.items()}, flush=True)
+        print(
+            i,
+            r["id"],
+            r["label"],
+            {k: [round(v, 2) for v in p[-1]] for k, p in preds.items()},
+            flush=True,
+        )
     balls = [i for i, r in enumerate(labels) if r["label"] == "ball"]
     empty = [i for i, r in enumerate(labels) if r["label"] == "no_ball"]
     games_b = [labels[i]["game"] for i in balls]

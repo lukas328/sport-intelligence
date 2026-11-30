@@ -179,3 +179,27 @@ observe-Warteschlange (5 CPU-Plätze) bleibt unberührt; Training nutzt das GPU-
 2. Schritt 2 mit Pilot auf 2 Spielen, dann Freigabe des grossen Labelings?
 3. Ensemble im Produkt: ist doppelte Ball-Inferenz auf CPU tragbar, oder nur auf Wurffenstern?
 4. Modal-Lauf für Stride 2 (etwa 13 USD) erst nach Schritt 0?
+
+## Kurswechsel 30.11.: ohne Lizenzgrenzen
+
+Lukas (über die Hauptsitzung): Lizenzen sind bis auf Weiteres nicht relevant, es zählt nur, ob die
+Erkennung für ein nutzbares Produkt reicht. Damit sind DeepSport, SportsMOT, WASB-Gewichte, DINOv3
+und Destillation aus hr1/hrp1 erlaubt. Neue Gewichte kommen im Register als test-only.
+
+- Die TeamTrack-Ablation (`handball-ml-hr-nods-nott`) war rein lizenzgetrieben und ist hinfällig.
+  Die Kaggle-CLI hat keinen Stopp-Befehl, und Löschen ist Lukas vorbehalten. Der Lauf endet darum
+  von selbst nach dem 9,5-h-Budget und wird nicht ausgewertet.
+
+**Regel für den Vergleich ohne Training, festgelegt vor der Messung:**
+- Messung auf `ml/gold/data/ball_val1_labels.json` (78 Bälle, 54 ohne Ball) mit
+  `ml/gold/eval_ball_test2.py --labels`. Kein Ball-Test 1 oder 2.
+- Kandidaten: hr1, hrp1, das Ensemble hr1 + hrp1, dazu fertige Fremdgewichte (WASB), falls ohne
+  Training lauffähig.
+- Basis hr-nods: top-1 in 12 px 70,5 %, Fehlalarme bei 0,5 3,7 %.
+- Ein Kandidat wird Produkt-Kandidat, wenn top-1 in 12 px mindestens 5 Punkte über hr-nods liegt
+  (≥ 75,5 %) und die Fehlalarme bei 0,5 höchstens 5 Punkte höher sind. Unter mehreren gewinnt das
+  höchste top-1.
+- Ein Einzelnetz geht dem Ensemble vor, wenn es höchstens 2 Bälle (2,6 Punkte) darunter liegt.
+  Grund: Das Ensemble verdoppelt die CPU-Zeit (Entscheid der Hauptsitzung vom 26.11.).
+- Erfüllt keiner die Regel, bleibt hr-nods, und es folgt Schritt 2 mit einem Training auf allen
+  Daten inklusive DeepSport.
