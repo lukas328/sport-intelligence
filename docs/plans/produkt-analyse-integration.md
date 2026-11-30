@@ -1771,3 +1771,95 @@ Tore, die aus dem Anwurf abgeleitet werden.
   nach einem Tor-Kandidaten. Messen braucht verlässliche Anwurf-Zeiten: Bilder in voller Auflösung
   um die Tore (0.5 s), oder die Tore aus der Hallentafel bzw. aus Prüfen als Anker.
 
+### Tore aus dem Spielstand (Hallentafel, Einblendung): vorab festgelegt (Audit, 2026-11-26)
+
+Auftrag (Q-REC-SCOREBOARD): Ein Sprung im Spielstand ist ein Tor. Das Produkt hat die Leser
+schon (`scoreboard.py` für Einblendungen mit Tesseract, `hallboard.py` für die Hallentafel mit
+PP-OCR, im GPU-Job); gemessen wurde bisher nicht, wie gut die Tore daraus stimmen. Kein Endtest.
+
+**Daten:** die zwei Clips mit eingefrorenen Tor-Labels aus #181
+(`ml/integration/whistle/goals/goals_truth.json`, LLM): Mülheim-Südpfalz H1 (480 s, 4 Tore) und
+Leimental-Arbon (600 s ab 840 s im Stream, 10 Tore). Dazu für die Frage «wo ist eine Tafel
+sichtbar» eine Sichtprüfung auf allen Clips, die lokal liegen (Horgen H1/H2 10 min, ATV s1/s3,
+Mülheim, Leimental).
+
+**Vorab festgelegt:**
+- **Lauf wie im Produkt:** `proxy.mp4`; zuerst der Einblendungs-Leser (`find_overlay`,
+  `find_fields`, `scoreboard.Reader`), ohne Einblendung `HallBoardReader` mit PP-OCRv4 und den
+  Standard-Takten (1 s, Vollbild alle 4 s, Probe alle 0.25 s); Tore aus `goals_from_board` bzw. den
+  Einblendungs-Toren, ohne offiziellen Spielstand.
+- **Tafel sicher gelesen:** mindestens 20 Lesungen mit Spielstand im Clip.
+- **Treffer:** ein Spielstand-Tor zwischen 5 s vor und 60 s nach einem Label-Tor (der Leser setzt
+  das Tor auf die erste Lesung des neuen Standes, also spät, wenn die Tafel aus dem Bild war); jedes
+  Tor zählt einmal. Recall und Präzision der Spielstand-Tore.
+- **Als Bestätigung der Kandidaten** (`goal_candidates_<clip>.json` aus #181): ein Kandidat gilt als
+  bestätigt, wenn ein Spielstand-Tor zwischen 10 s vor und 60 s nach seinem `goal_ms` liegt;
+  Präzision und Recall (Treffer ±6 s um `goal_ms` wie in #181) der bestätigten gegen alle Kandidaten.
+- **Klarer Gewinn:** auf einem sicher gelesenen Clip Spielstand-Tore mit Präzision mindestens 90 %
+  und Recall mindestens 80 %, oder als Bestätigung Präzision mindestens 20 Punkte höher bei
+  höchstens 10 Punkten weniger Recall. Ins Produkt (als Tor-Quelle oder Bestätigung) nur dann und
+  nur dort, wo die Tafel sicher gelesen wird. Zwei Clips sind wenig; das Ergebnis gilt pro Clip.
+
+**Ergebnis (nach der Festlegung gemessen, `ml/integration/scoreboard/run.py`, `evaluate.py`,
+`ml/integration/results/scoreboard_goals.json`):**
+
+- **Wo ist ein Spielstand sichtbar** (Sichtprüfung, je 6 Bilder pro Clip): auf ATV s1, s3 und
+  Leimental eine Einblendung des Streams in jedem Bild («LEI 0:0 ARB» mit Uhr); auf Horgen H1, H2
+  und Mülheim keine Einblendung, eine Hallentafel nur ab und zu und klein im Bild. Auf diesen
+  Clips also 3 von 6 mit sicher lesbarem Stand, alle drei über eine Stream-Einblendung.
+
+| Clip | Leser | Lesungen | Spielstand-Tore | Treffer (von Labels) | Präzision | Recall |
+|---|---|---|---|---|---|---|
+| Leimental (10 Tore) | Einblendung (Tesseract) | 164 OCR-Lesungen, Stand 0:0 bis 4:6 | 10 | 10 | **100 %** | **100 %** |
+| Mülheim (4 Tore) | Hallentafel (PP-OCR) | 80, alle nur Uhr, kein Stand | 0 | 0 | | 0 % |
+
+- **Leimental:** jedes Tor mit der richtigen Seite, im Median 5.0 s nach dem Label (das Tor sitzt
+  auf der ersten Lesung des neuen Standes; eins 31 s spät). Das erfüllt «klarer Gewinn» als
+  Tor-Quelle. **Das Produkt nutzt diesen Weg schon:** Einblendungs-Tore werden als Ereignisse
+  übernommen (Analyse-Ansicht «Von der eingeblendeten Anzeigetafel gelesen: N Tore»). Die
+  Messung bestätigt ihn, eine Änderung braucht es nicht.
+- **Als Bestätigung der Tor-Kandidaten** (Leimental): 32 von 40 bestätigt, Präzision 25 -> 31 %,
+  Recall 100 % gleich; +6 Punkte statt der geforderten +20. Wo die Einblendung gelesen wird,
+  sind die Spielstand-Tore selbst die bessere Quelle als bestätigte Kandidaten.
+- **Mülheim:** Die Hallentafel liefert nur die Uhr (80 Lesungen), den Stand nie: Q-REC-SCOREBOARD
+  gilt weiter (Ziffern der Tafel werden nicht gefunden). Nicht ins Produkt; der nächste Schritt
+  bleibt der im offenen Punkt genannte (Tafel über Rot auf Schwarz finden, Siebensegment-Leser).
+- **Grenze:** zwei gelabelte Clips; die Einblendung ist eine einzige Grafik (Swiss-Handball-
+  Stream). Andere Einblendungen sind nicht gemessen.
+
+**Nachtrag: Leser für die Ziffern der Hallentafel, Machbarkeit (2026-11-26).** Auftrag war ein
+klassischer Siebensegment-Leser ohne neues Modell. Vor dem Bau geprüft, nur an Bildern, ohne Labels:
+- Die Tafel in Mülheim ist keine Siebensegment-Anzeige, sondern eine LED-Tafel mit gerenderten
+  Ziffern: Uhr weiss, Stand gelb und orange auf dunkelgrün («6 12:45 4», «8 18:09 5»).
+- Warum heute kein Stand gelesen wird: Der Textdetektor (PP-OCRv4) findet nur die weisse Uhr; die
+  farbigen Ziffern daneben erkennt er nicht als Text (einmal klebt eine an der Uhr: «18:095»).
+- Versuch ohne Modell: Fenster links und rechts der gefundenen Uhr, Helligkeit als Maximum der
+  Farbkanäle, Otsu-Schwelle, nur der Erkenner. Auf drei Ansichten richtig gelesen nur die grösste
+  (6 und 4); bei den zwei anderen falsch («I/1» statt 8 und 5, «8/1» statt 8 und 5), auch im
+  Original (2336 x 1080 statt 1280 x 592 im Proxy).
+- Die Ziffern sind im Proxy 8 bis 10 px hoch, im Original etwa 15 px; die Tafel ist nur einen Teil
+  der Zeit im Bild (80 Uhr-Lesungen in 480 s). Ihre Lage relativ zur Uhr verschiebt sich mit der
+  Perspektive.
+- **Ehrlicher Stand: zu klein und zu selten für einen Leser, den man auf diesem Clip bauen und auf
+  ihm auch messen dürfte** (4 gelabelte Tore; jede Fenster- oder Schwellenwahl wäre auf den
+  Messdaten gewählt). Auf Horgen ist die Tafel noch seltener und kleiner im Bild. Nicht gebaut.
+- Was es bräuchte: Ausschnitte von Hallentafeln aus mehreren Hallen als eigenes Lern- oder
+  Abstimmset (getrennt von den Mess-Clips), dann ein Ziffern-Leser auf der Tafel-Region und Lesen
+  aus dem Original statt dem Proxy nur für dieses kleine Fenster.
+
+**Nachtrag: Abstimmset für einen Tafel-Leser, Machbarkeit und Entscheid (2026-11-26).**
+- Pool nur Trainingsseite: 163 Spiele der Segment-Bibliothek, ohne Endtest-, Dev- und
+  Testset-2-Spiele und ohne die Hallen Uznach, Eisenach, Leimental, Horgen, Cottbus, Mülheim: 51
+  Spiele in 34 Hallen. Je ein Segment, 8 Bilder, Uhr per PP-OCR gesucht: Uhr in 21 Spielen
+  (17 Hallen), davon 12 feste Stream-Einblendungen (liest das Produkt schon) und etwa 7 echte
+  Hallentafeln in 5 bis 6 Hallen (LED rot/orange), mehrere nur als Nahaufnahmen des Streams (Uhr 60
+  bis 120 px hoch), im Weitwinkel 16 bis 29 px.
+- Die Bibliothek liegt nur in 720p vor (wie der Produkt-Proxy); Originale gibt es dort nicht.
+- **Entscheid der Hauptsitzung: geparkt.** Das Abstimmset würde gerade den Fall der
+  Amateurvideos nicht abdecken (kleine Tafel im Weitwinkel). Sinnvoll erst mit Original-Uploads
+  aus echten Vereinen.
+- **Offener Punkt, mögliche Produktvoraussetzung: das Tafel-Fenster aus dem Original lesen.** Auf
+  Mülheim sind die Stand-Ziffern im Proxy 8 bis 10 px hoch, im Original (2336 x 1080) etwa 15 px;
+  der GPU-Job liest heute nur den Proxy. Ein Leser für kleine Tafeln braucht vermutlich das
+  Original, aber nur für das kleine Fenster um die gefundene Tafel.
+
