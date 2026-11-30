@@ -63,14 +63,30 @@ def main() -> None:
     ap.add_argument("h1", type=Path)
     ap.add_argument("h2", type=Path)
     ap.add_argument("--no-formation", action="store_true")
+    ap.add_argument("--reid", action="store_true", help="keep the ReID vectors (reid-rollen-dev)")
+    ap.add_argument("--roles", action="store_true", help="keep the role probabilities")
+    ap.add_argument(
+        "--no-numbers", action="store_true", help="drop the shirt-number readings (CPU default)"
+    )
+    ap.add_argument(
+        "--no-reclaim", action="store_true", help="roles without rule 3 (reid-rollen-dev.md)"
+    )
     a = ap.parse_args()
+    from handball_vision import roles as role_rules
+
+    role_rules.RECLAIM_COLOUR_REFEREES = not a.no_reclaim
     events.FORMATION_VOTES = not a.no_formation
     labels = json.loads(LABELS.read_text(encoding="utf-8"))["clips"]
     for clip, obs_dir in (("h1", a.h1), ("h2", a.h2)):
         mot = _motion(a.clips / FILES[clip])
         obs = learned.load_observations(obs_dir / "observations.npz", mot)
         for fo in obs.frames:
-            fo.embeds = {}
+            if not a.reid:
+                fo.embeds = {}
+            if not a.roles:
+                fo.roles = {}
+            if a.no_numbers:
+                fo.numbers = {}
         hall = mot.background()
         calib, _ = learned.auto_calibrate(obs, hall)
         play_file = obs_dir / "play.json"
