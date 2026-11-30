@@ -1459,7 +1459,7 @@ Verknüpfungen unter 10 % falsch. Dev-Clips Horgen H1/H2, nie Endtest.
   unverändert, geprüft: gleiche Zahlen wie vorher). Einschalten nach einem Test auf einem weiteren
   Spiel mit derselben Sichtprüfung.
 
-**Nachtrag: zweites Spiel (ATVKVBasel–YellowWinterthur2, Segment s1, 3 min, 2026-11-26).** Gleiche
+**Nachtrag: zweites Spiel (ATVKVBasel gegen YellowWinterthur2, Segment s1, 3 min, 2026-11-26).** Gleiche
 Regeln, Dev. Das Segment s3 liess sich mit der eigenen Kamerabewegung nicht automatisch kalibrieren
 (Tor-Score knapp unter der Schwelle), darum nur s1.
 
@@ -1485,7 +1485,7 @@ Regeln, Dev. Das Segment s3 liess sich mit der eigenen Kamerabewegung nicht auto
   Nächster Hebel wäre die Teamfarbe am Stückende nur aus Blicken ohne Überdeckung.
 
 **Nachtrag: Endfarbe nur aus freien Blicken (2026-11-26).** Auf dem zweiten Spiel
-(ATVKVBasel–YellowWinterthur2 s1, Nachtrag dazu mit #179) waren 3 von 16 neuen Verknüpfungen klar
+(ATVKVBasel gegen YellowWinterthur2 s1, Nachtrag dazu mit #179) waren 3 von 16 neuen Verknüpfungen klar
 falsch, Ursache schien die Überdeckung am Stückende. Darum: jede Farbprobe merkt sich, ob die
 Personenbox zu mindestens 15 % von einer anderen bedeckt war; die Teamfarbe am Stückanfang und
 -ende kommt nur aus freien Blicken (bis 5 unter den ersten oder letzten 15, mindestens 3, sonst
@@ -1557,7 +1557,7 @@ Horgen H1 (1. Halbzeit) und H2 (2. Halbzeit), Dev, nie Endtest.
   sinkt von 100 % auf 0 %), darum im Produkt. Sobald kalibrierte Segmente eines weiteren Spiels
   da sind, dort mit derselben Beschriftung nachmessen.
 
-**Nachtrag: zweites Spiel (ATVKVBasel–YellowWinterthur2, Segment s1, 3 min, 2026-11-26).** Labels
+**Nachtrag: zweites Spiel (ATVKVBasel gegen YellowWinterthur2, Segment s1, 3 min, 2026-11-26).** Labels
 wie oben aus zwei unabhängigen Bildsätzen, übereinstimmend: home (gelb) verteidigt rechts.
 
 | Torhüter | vorher | neu |
@@ -2033,3 +2033,141 @@ zum 7.12. kein GPU-Kontingent da ist; die GPU macht ihn überflüssig).
   - Ein Abbruch von Stufe 2 darf Stufe 1 nicht als fehlgeschlagen melden.
 - Stattdessen entschieden: Rückennummern auf der CPU standardmässig aus, pro Spiel wählbar (Plan
   «Rückennummern auf der CPU aus», eigener PR).
+
+### Schützen-Nummer um die Wurf-Kandidaten: vorab festgelegt (2026-11-30)
+
+Lukas: Rückennummern braucht das Produkt vor allem für den Schützen und den Torhüter. Auf der CPU
+sind sie seit «Rückennummern auf der CPU aus» standardmässig aus, weil alle Spieler zu lesen 1.4 x
+Videolänge kostet. Der Schütze wird «für später» gebraucht und ist nicht Teil der vier Kriterien
+des Prüfpunkts vom 14.12.
+
+**Verfahren:**
+- Beobachtung ohne Nummern; danach Kalibrierung, Tracking und Kandidaten wie heute.
+- Um jeden Wurf-Kandidaten (Rate bis 4) ein Fenster von −4 bis +1 s um die geschätzte Abwurfzeit
+  (Peak minus 5 s). Ein zweiter Decode nur dieser Fenster, jedes 6. Bild; die Boxen kommen aus der
+  Beobachtung.
+- Gelesen wird nur bei den 2 Feldspielern des angreifenden Teams, die dem Ball am nächsten sind
+  (Ballpfad des Ballnetzes, seit #199 auch auf der CPU). Ohne Ball im Bild die Spieler nächst der
+  Bewegungsspitze. Dazu die Torhüter, bis jeder sicher gelesen ist.
+- Die Lesungen gehen an die Tracks, danach die Nummernabstimmung wie heute.
+- Schütze eines Kandidaten: der Track, der zur geschätzten Abwurfzeit dem Ball am nächsten ist
+  (Rückfall: der Bewegungsspitze), mit seiner abgestimmten Nummer.
+
+**Wahrheit:** die Schützen-Nummer jedes sicheren Dev-Wurfs (Status ok in
+`ml/gold/data/shot_release_dev_llm.json`, 94 Würfe in 45 Segmenten). Zwei unabhängige
+LLM-Durchgänge auf Ausschnitten um die Abwurfzeit. Antwort je Wurf: Team (Trikotfarbe) und Nummer,
+«nicht lesbar» oder «Schütze nicht im Bild». **Lesbar** heisst: beide Durchgänge nennen dieselbe
+Nummer und dasselbe Team. Die Labels werden vor der ersten Messung eingefroren (Datei und sha256 im
+Repo). Nur Dev, nie der Endtest.
+
+**Kennzahlen:**
+- **richtig:** Anteil der lesbaren Würfe, bei denen das Produkt einen Kandidaten in ±2 s hat und
+  dessen Schütze mit Team und Nummer stimmt.
+- **falsch:** Anteil der lesbaren Würfe, bei denen das Produkt eine andere Nummer oder ein anderes
+  Team nennt.
+- Der Rest gilt als unbenannt, auch ein Wurf ohne Kandidaten.
+- Torhüter nur berichtet: pro Segment richtig, falsch oder unbenannt.
+
+**Regel (Schwellen der Hauptsitzung, 30.11.):** «Schützen-Nummern standardmässig an, auch auf der
+CPU» trägt die Messung, wenn alle Bedingungen gelten:
+1. richtig ≥ 50 % der lesbaren Würfe;
+2. falsch ≤ 5 % der lesbaren Würfe;
+3. Laufzeit der Nummern ≤ 0.2 x Videolänge (Profil Horgen H1, 609 s, 2 Kerne, Lauf allein);
+4. Seiten, Ballbesitz, Teamreinheit und Kandidaten wie in «Rückennummern auf der CPU aus»
+   gegenüber dem Lauf ohne Nummern: Seiten und Ballbesitz je höchstens 1 Prozentpunkt schlechter,
+   höchstens 1 gemischter Feld-Track mehr je Clip, Kandidaten identisch.
+
+Hält eine Bedingung nicht, bleibt es bei «aus» und der Option «alle Spieler». Eine Änderung der
+Einstellungen (Fenster, Bildabstand, Anzahl Spieler) nach der ersten Messung wird als zweiter
+Anlauf berichtet, mit beiden Zahlen.
+
+**Präzisierungen vor der ersten Messung (2026-11-30, `handball_vision.shooter`):**
+- Das Team ist beim Lesen noch unbekannt (es entsteht erst im Tracking). Gelesen werden darum die
+  2 Personen nächst dem Ball, gleich welches Team; ohne Ballkandidat in ±0.4 s die 2 Personen,
+  die sich seit dem letzten beobachteten Bild am meisten bewegt haben (in Boxhöhen).
+- Torhüter werden im ersten Anlauf nicht eigens gelesen (sie sind auch nur berichtet).
+- Gelesen wird wie bisher nur, wer gross, scharf und ganz im Bild ist (`read_numbers`), ohne
+  Nummern-Gate.
+- Schütze: in den beobachteten Bildern bis 0.5 s um die geschätzte Abwurfzeit das nächste mit
+  Ballkandidat, dort die Person nächst dem Ball und deren Track; sonst der stärkste Beweger.
+- Team in der Auswertung: Das Produkt kennt Teams als Etiketten, die Wahrheit als Trikotfarben.
+  Je Spiel werden die Etiketten den Farben so zugeordnet, dass möglichst viele Würfe im Team
+  übereinstimmen (nur Team, ohne Nummer); das wird mit der Zuordnung berichtet.
+- Dev-Beobachtungen: die gespeicherten aus dem Wurf-Stand (Ballnetz 960 px, jedes 3. Bild),
+  Proxy wie im Produkt.
+- **Ballnetz auf der CPU:** Es läuft dort nur für Videos bis `ball_max_minutes` (12 min, mit
+  `ball_allow_cpu`). Ein ganzes Spiel auf der CPU hat also keinen Ballpfad, und es gilt der
+  Rückfall (Beweger). Gemessen werden darum zwei Varianten auf denselben Würfen:
+  «mit Ball» (gespeicherte Ballkandidaten) und «ohne Ball» (Ballkandidaten gelöscht).
+  **Für die Regel zählt «ohne Ball»**, weil das Produkt auf der CPU so läuft; «mit Ball» gilt
+  für die GPU und für kurze Videos und wird mitberichtet.
+
+**Labels eingefroren (2026-11-30, vor der ersten Messung):** `ml/gold/data/shooter_dev_llm.json`,
+sha256 `5e709e3a9cf96b5e5095475ae2f0b982a649783345cd1b02abd41d5e45aee8f6`.
+- Zwei Durchgänge (Subagenten, unabhängig, gegenläufige Reihenfolge) auf 5 Bildern je Wurf
+  (−1.6 bis 0 s um den Abwurf) und frei wählbaren 3-fach-Zooms.
+- Durchgang A: 27 sicher gelesen, 60 nicht lesbar, 7 Schütze nicht im Bild.
+  Durchgang B: 17 / 64 / 13.
+- **Lesbar (beide einig): nur 12 von 94 sicheren Würfen.** Drei Würfe mit verschiedenen
+  Lesungen (n 29, 83, 137). n 40 zählt als dasselbe Team («dark blue» / «black», ein dunkles
+  Trikot).
+- Folge für die Regel: Bei 12 lesbaren Würfen ist 1 falscher Wurf schon 8 % und verletzt die
+  Schwelle von 5 %; «richtig ≥ 50 %» heisst mindestens 6 von 12. Die Messung ist entsprechend
+  unsicher. Der Befund selbst: Auf diesem Videomaterial ist die Schützen-Nummer zum Abwurf meist
+  nicht lesbar (Bewegungsunschärfe, kleine Spieler am fernen Ende, Schütze von vorn oder der
+  Seite).
+
+### Schützen-Nummer: Ergebnis, geparkt (2026-11-30)
+
+**Entscheid der Hauptsitzung:** Der Schütze über Rückennummern wird geparkt. Die Nummern bleiben
+auf der CPU «aus», mit der Option «alle Spieler». Der Code (`handball_vision.shooter`, mit Tests)
+bleibt ungenutzt im Branch `claude/shooter-numbers` und wird nicht gemergt.
+
+**Hauptbefund, Lesbarkeit:** Nur 12 von 94 sicheren Dev-Würfen haben eine lesbare
+Schützen-Nummer (beide Durchgänge einig; A 27, B 17). Selbst bei 100 % richtig bekäme also
+höchstens etwa jeder 8. Wurf eine Nummer. Gründe laut beiden Durchgängen: Bewegungsunschärfe
+zum Abwurf, kleine Spieler am fernen Ende, Schütze von vorn oder von der Seite.
+
+**Die Regel war nicht messbar:**
+- Die automatische Kalibrierung lehnt 43 von 45 Dev-Segmenten ab, meist mit «no clear floor».
+  Nur die 2 Segmente ATVKVBasel gegen YellowWinterthur2 kalibrieren, und sie haben keinen lesbaren Wurf.
+  Das passt zu `ml/calib`: Seit #72 lehnt die Automatik auf Klubkameras fast alles ab, im Produkt
+  klickt dann der Trainer die Feldpunkte.
+- Ohne Feld gibt es kein Tracking und damit keinen Schützen nach dem vorab festgelegten Verfahren.
+  Auswertung beider Varianten: 0 richtig, 0 falsch, 9 unbenannt, 3 ohne Kandidat. Das sagt nichts
+  über die Methode.
+- Der Harness ist nicht die Ursache: Dieselbe Neuerstellung des Hallenbilds (30 Bilder aus dem
+  Proxy, gespeicherte Kamerabewegung) gibt auf Horgen H1 (609 s) den gespeicherten Court
+  (Kamera bei 22.7 / −5.3 m, 6 m hoch).
+- Die Übernahme des Horgen-Courts mit `hallmatch.register` (der Weg des Workers für eine bekannte
+  Halle) scheitert auf allen 6 geprüften Wädenswil-Horgen-Segmenten mit «not the same hall or
+  camera position» (5 bis 8 von 14 bis 27 Bodenmerkmalen passen). Die Dev-Spiele sind mit der
+  Klubkamera gefilmt, die Referenz mit der TV-Kamera.
+- Feldpunkte von Hand zu klicken (etwa 10 Segmente) oder die Zuordnung ohne Feld nachträglich
+  festzulegen, lohnt sich bei dieser Obergrenze nicht (Entscheid der Hauptsitzung).
+
+**Diagnose ohne Tracking (keine Messung nach der Regel, nur ein Hinweis):** Für jeden der 9
+lesbaren Würfe mit Kandidat in ±2 s alle Lesungen im Fenster (−4 bis +1 s, die 2 Personen nächst
+dem Ball oder die Beweger), gewichtet mit der Konfidenz.
+
+| | mit Ball | ohne Ball |
+|---|---|---|
+| richtige Nummer überhaupt gelesen | 1 von 9 | 0 von 9 |
+| meistgelesene Nummer richtig | 0 von 9 | 0 von 9 |
+| meistgelesene Nummer falsch | 9 von 9 | 8 von 9 (1 ohne Lesung) |
+| Lesungen je Fenster | 1 bis 10 | 0 bis 6 |
+
+Auch wo die Wahrheit lesbar ist, liest der Nummernleser im Fenster fast nie die Schützen-Nummer.
+Die wenigen Lesungen stammen von anderen Spielern oder sind Fehllesungen. Ein besseres
+Zuordnungsverfahren würde daran nichts ändern.
+
+**Laufzeit des Lesens in den Fenstern** (45 Segmente, 8 098 s Video, 2 Kerne, je parallel zum
+anderen Lauf, also eher zu hoch): mit Ball 1 270 s (0.16 x, 31 781 Ausschnitte), ohne Ball
+1 546 s (0.19 x, 23 000 Ausschnitte). Warum ohne Ball weniger Ausschnitte mehr Zeit kosten, ist
+nicht untersucht. Die verbindliche Messung auf Horgen H1 allein entfällt mit dem Entscheid.
+
+**Was bleibt:**
+- `ml/gold/data/shooter_dev_llm.json` (eingefroren, sha256 oben) mit beiden Durchgängen je Wurf.
+- Der Branch `claude/shooter-numbers` mit Fensterauswahl, Decode nur der Fenster und
+  Schützenwahl, falls die Nummern später mit besserem Material (GPU, höhere Auflösung, TV-Kamera)
+  wieder aufgenommen werden.
