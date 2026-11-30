@@ -7,6 +7,13 @@ built or not measured yet; status and next step). History is in git.
 
 ## Was nur Lukas entscheiden kann
 
+**Entscheid von Lukas, 30.11.2026: Machbarkeit vor Lizenzen.** Bis belegt ist, dass Erkennung und
+Modelle für ein nutzbares Produkt reichen, sind Lizenzfragen zurückgestellt (4a bis 4d, ReID,
+Rollen-Klassifikator, DeepSport, Destillation aus hr1/hrp1). Auf Staging darf das beste Modell
+laufen. Das Register `infra/model-licences.json` und sein Test bleiben unverändert: Modelle ohne
+kommerzielle Lizenz werden dort als `test-only` mit ihrer Verwendung eingetragen. So ist vor dem
+ersten zahlenden Verein klar, was ersetzt oder geklärt werden muss.
+
 Stand 2026-11-16. 🔴 vor dem ersten echten Verein, 🟡 vor dem Pilot, ⚪ später. «Ohne Entscheid» sagt,
 was der Code heute tut.
 
