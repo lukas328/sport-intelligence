@@ -27,4 +27,11 @@ export function useMailEnabled(): boolean | null {
   return Boolean(q.data?.mail_enabled);
 }
 
+/** Whether the match form offers «Spieler automatisch erkennen»: a CPU analysis worker reads the
+ * shirt numbers only when the match asks (about twice the time); with a GPU always. False while
+ * unknown. */
+export function usePlayerNumbersOption(): boolean {
+  return Boolean(useConfigQuery().data?.player_numbers_option);
+}
+
 export { DEFAULT_SITE_URL, DEFAULT_SUPPORT_EMAIL, ownershipMail, sitePage, supportMail } from "./site";

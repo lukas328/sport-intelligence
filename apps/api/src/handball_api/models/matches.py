@@ -83,6 +83,12 @@ class Match(Base, EntityMixin, TenantMixin):
     # the opponent's shirt colour in this match as somebody said it (docs/design/ux-reset). The
     # kit_opponent above always holds a value for the pipeline; this one stays null while unknown.
     opponent_kit: Mapped[str | None] = mapped_column(String(7))
+    # read the shirt numbers (who is who) on a CPU worker: about twice the analysis time, so off
+    # unless asked for this match; a GPU worker always reads them (plan «Rückennummern auf der
+    # CPU aus»)
+    player_numbers: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="false"
+    )
     score_own: Mapped[int | None] = mapped_column(SmallInteger)
     score_opponent: Mapped[int | None] = mapped_column(SmallInteger)
     halftime_own: Mapped[int | None] = mapped_column(SmallInteger)

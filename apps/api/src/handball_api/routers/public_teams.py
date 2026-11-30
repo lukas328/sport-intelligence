@@ -59,6 +59,9 @@ class PublicConfig(ApiModel):
     mail_enabled: bool
     # the largest video file an upload takes, said before the upload (review R33)
     max_video_bytes: int
+    # the match form offers «Spieler automatisch erkennen» (a CPU analysis worker; with a GPU the
+    # shirt numbers are always read)
+    player_numbers_option: bool
 
 
 @router.get("/config", response_model=PublicConfig)
@@ -71,4 +74,5 @@ async def public_config(ctx: CtxDep) -> PublicConfig:
         support_email=s.support_email,
         mail_enabled=s.mail_delivers,
         max_video_bytes=s.max_video_bytes,
+        player_numbers_option=not s.analysis_gpu,
     )

@@ -199,6 +199,7 @@ async def test_analysis_job_carries_the_rosters(make_api: Callable[[], Api]) -> 
     await _ingest(api, jobs.jobs[-1][2], jobs.jobs[-1][3]["prefix"])
     payload = analysis_payload()
     assert payload["own_is_home"] is False
+    assert payload["player_numbers"] is False  # a CPU worker reads no shirts unless asked
     assert payload["rosters"] == {"home": [7, 14]}  # no opponent players entered: left out
 
     opp = f"/v1/orgs/{org}/opponents/{m['opponent']['id']}/players"
@@ -293,3 +294,24 @@ async def test_no_sound_sync_between_parts(make_api: Callable[[], Api]) -> None:
     await upload(api, ids, m["id"], b"g" * 100, name="tor.mp4", role="goal_cam_left")
     await _ingest(api, jobs.jobs[-1][2], jobs.jobs[-1][3]["prefix"])
     assert jobs.jobs[-1][1] == "handball_gpu_worker.sync.run_sync"
+
+
+async def test_a_match_asks_for_the_shirt_numbers(make_api: Callable[[], Api]) -> None:
+    """«Spieler automatisch erkennen»: off unless the match asks; null in a change keeps it; the
+    analysis job carries the choice (the worker reads them anyway with a GPU)."""
+    api = make_api()
+    ids = await setup_club(api)
+    jobs: MemoryJobQueue = api.app.state.jobs
+    m = await new_match(api, ids, player_numbers=True)
+    assert m["player_numbers"] is True
+    murl = f"/v1/orgs/{ids['org']}/matches/{m['id']}"
+    kept = (await api.patch(murl, json={"player_numbers": None, "venue": "Halle"})).json()
+    assert kept["player_numbers"] is True and kept["venue"] == "Halle"
+    await upload(api, ids, m["id"], b"v" * 100)
+    await _ingest(api, jobs.jobs[-1][2], jobs.jobs[-1][3]["prefix"])
+    payload = next(
+        j[3] for j in reversed(jobs.jobs) if j[1] == "handball_gpu_worker.analysis.run_analysis"
+    )
+    assert payload["player_numbers"] is True
+    off = (await api.patch(murl, json={"player_numbers": False})).json()
+    assert off["player_numbers"] is False

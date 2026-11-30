@@ -64,6 +64,7 @@ import { storedUploadIds } from "@/lib/upload";
 // panels that only show in some states load on demand in the browser (bundle budget,
 // scripts/check-bundle.mjs; rendered on the server their useId values did not match)
 const Workspace = dynamic(() => import("./workspace").then((m) => m.Workspace), { ssr: false, loading: () => <Skeleton className="h-64" /> });
+import { PlayerNumbersField } from "@/components/domain/player-numbers-field";
 const KitFields = dynamic(() => import("@/components/domain/kit-fields").then((m) => m.KitFields), { ssr: false });
 const NextOpponent = dynamic(() => import("@/app/app/[orgId]/teams/[teamId]/matches/start-view").then((m) => m.NextOpponent), { ssr: false });
 const AttendancePanel = dynamic(() => import("@/components/team/attendance-panel").then((m) => m.AttendancePanel), { ssr: false });
@@ -1046,6 +1047,7 @@ function MatchAdmin({ orgId, match, sides, onSaved }: { orgId: string; match: Ma
     referee: match.kit_referee ?? null,
   };
   const [kits, setKits] = useState(saved);
+  const [playerNumbers, setPlayerNumbers] = useState(match.player_numbers ?? false);
   async function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
@@ -1061,6 +1063,7 @@ function MatchAdmin({ orgId, match, sides, onSaved }: { orgId: string; match: Ma
         ...(format === "custom" ? { format: "custom" as const, period_s: Number(f.get("minutes")) * 60, periods: Number(f.get("periods")) } : { format: format as "mini" }),
         // only the kits that changed: null clears the referee kit
         ...Object.fromEntries((Object.keys(kits) as (keyof Kits)[]).filter((k) => kits[k] !== saved[k]).map((k) => [`kit_${k}`, kits[k]])),
+        ...(playerNumbers !== (match.player_numbers ?? false) ? { player_numbers: playerNumbers } : {}),
       },
     });
     await qc.invalidateQueries({ queryKey: ["match", match.id] });
@@ -1108,6 +1111,7 @@ function MatchAdmin({ orgId, match, sides, onSaved }: { orgId: string; match: Ma
         <legend className="mb-2 text-sm font-semibold">{t("matches.kits")}</legend>
         <KitFields kits={kits} onChange={setKits} names={sides.neutral ? { own: sides.own, opp: sides.opp } : null} pictures={main ? { orgId, videoId: main.id } : null} />
       </fieldset>
+      <PlayerNumbersField checked={playerNumbers} onChange={setPlayerNumbers} />
       <Button type="submit">{t("common.save")}</Button>
     </form>
   );
