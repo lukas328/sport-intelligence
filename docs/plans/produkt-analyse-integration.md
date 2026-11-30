@@ -2095,3 +2095,9 @@ Anlauf berichtet, mit beiden Zahlen.
   übereinstimmen (nur Team, ohne Nummer); das wird mit der Zuordnung berichtet.
 - Dev-Beobachtungen: die gespeicherten aus dem Wurf-Stand (Ballnetz 960 px, jedes 3. Bild),
   Proxy wie im Produkt.
+- **Ballnetz auf der CPU:** Es läuft dort nur für Videos bis `ball_max_minutes` (12 min, mit
+  `ball_allow_cpu`). Ein ganzes Spiel auf der CPU hat also keinen Ballpfad, und es gilt der
+  Rückfall (Beweger). Gemessen werden darum zwei Varianten auf denselben Würfen:
+  «mit Ball» (gespeicherte Ballkandidaten) und «ohne Ball» (Ballkandidaten gelöscht).
+  **Für die Regel zählt «ohne Ball»**, weil das Produkt auf der CPU so läuft; «mit Ball» gilt
+  für die GPU und für kurze Videos und wird mitberichtet.
