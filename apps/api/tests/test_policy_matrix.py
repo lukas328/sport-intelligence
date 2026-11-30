@@ -685,6 +685,11 @@ async def test_analysis_review_endpoints(
             READERS,
             lambda a, w: a.put(f"{m}/goal-candidates/{cand['id']}/review", json={"status": None}),
         ),
+        (
+            "POST candidates reject",
+            READERS,
+            lambda a, w: a.post(f"{m}/goal-candidates/reject", json={"ids": [cand["id"]]}),
+        ),
         ("GET analysis", READERS, lambda a, w: a.get(f"{v}/analysis")),
         ("POST court confirm", MATCH_WRITE, lambda a, w: a.post(f"{v}/calibration/confirm")),
         (

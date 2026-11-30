@@ -55,7 +55,14 @@ from sqlalchemy import delete, select
 
 from handball_api.core.clock import format_clock
 from handball_api.core.errors import ProblemError
-from handball_api.models import Event, GoalCandidate, Match, Possession, VideoAsset
+from handball_api.models import (
+    CandidateReview,
+    Event,
+    GoalCandidate,
+    Match,
+    Possession,
+    VideoAsset,
+)
 from handball_api.schemas.events import EventIn
 from handball_api.services import audit, checks, match_clock, roster, shot_positions, timeline
 from handball_api.services import events as event_service
@@ -82,6 +89,7 @@ REVIEWED = ("confirmed", "rejected")
 OPEN = ("open", "skipped")  # skipped: left with «Weiss nicht» in Prüfen, still unanswered
 SIDES = ("own", "opponent")
 OUTCOMES = ("goal", "save", "miss", "post", "blocked")
+UNKNOWN = "unknown"  # a shot whose outcome cannot be seen: confirmed without an outcome
 SUGGEST_MS = 8000  # report shot - estimated shot time, when the clock maps exactly
 SUGGEST_MAX_MS = 20_000  # ... and at most (the clock map's uncertainty added)
 # a shot candidate's goal_ms is the estimated release; the report writes a shot down this much later
@@ -541,6 +549,52 @@ async def _official_entry(
     return rep.by_candidate.get(c.id)
 
 
+def _log(ctx: Ctx, c: GoalCandidate, shown_ms: int | None, via: str | None) -> None:
+    """The answer, kept: the candidate holds only the last one (labels, seconds per suggestion)."""
+    ctx.db.add(
+        CandidateReview(
+            organization_id=c.organization_id,
+            candidate_id=c.id,
+            match_id=c.match_id,
+            user_id=ctx.user_id,
+            status=c.status,
+            side=c.side,
+            outcome=c.outcome,
+            via=via,
+            shown_ms=shown_ms,
+        )
+    )
+
+
+async def reject_many(ctx: Ctx, match_id: uuid.UUID, ids: list[uuid.UUID]) -> int:
+    """«Rest verwerfen»: the given candidates that are still open, as «kein Wurf» at once (the
+    coach confirmed it; logged with via «bulk», a weaker label than one looked at)."""
+    match = await get_match(ctx, match_id, Action.EVENT_WRITE)
+    rows = (
+        await ctx.db.scalars(
+            select(GoalCandidate).where(
+                GoalCandidate.match_id == match.id,
+                GoalCandidate.id.in_(ids),
+                GoalCandidate.status.in_(OPEN),
+            )
+        )
+    ).all()
+    now = datetime.now(UTC)
+    for c in rows:
+        c.status, c.side, c.outcome = "rejected", None, None
+        c.reviewed_by_id, c.reviewed_at = ctx.user_id, now
+        _log(ctx, c, None, "bulk")
+    await ctx.db.flush()
+    await audit.record(
+        ctx,
+        "match.goal_candidates_rejected",
+        target_type="match",
+        target_id=match.id,
+        data={"count": len(rows), "candidate_ids": [str(c.id) for c in rows]},
+    )
+    return len(rows)
+
+
 async def review(
     ctx: Ctx,
     match_id: uuid.UUID,
@@ -554,10 +608,14 @@ async def review(
     shot_zone: str | None = None,
     x: float | None = None,
     y: float | None = None,
+    shown_ms: int | None = None,
+    via: str | None = None,
 ) -> dict[str, Any]:
     """Confirm (whose shot and its outcome; a report entry is pinned instead of a new event),
     reject or reopen (`status` None) a candidate. A confirmed goal gets where the shot came from:
-    `shot_zone` (and the tapped point x/y) as the coach said, else the estimate from the tracks."""
+    `shot_zone` (and the tapped point x/y) as the coach said, else the estimate from the tracks.
+    `outcome` «unknown»: a shot whose outcome cannot be seen (no outcome on the event). Every
+    answer goes to the review log with `shown_ms` and `via` (CandidateReview)."""
     match = await get_match(ctx, match_id, Action.EVENT_WRITE)
     c = await ctx.db.get(GoalCandidate, candidate_id)
     if c is None or c.match_id != match.id:
@@ -588,8 +646,9 @@ async def review(
             side, outcome = official.side, official.outcome
         if side not in SIDES:
             raise ProblemError(422, "invalid-side", "A confirmed shot needs the side that shot")
-        outcome = outcome or ("goal" if c.kind == "goal" else None)
-        if outcome not in OUTCOMES:
+        open_outcome = outcome == UNKNOWN and c.kind == "shot" and official is None
+        outcome = None if open_outcome else (outcome or ("goal" if c.kind == "goal" else None))
+        if outcome not in OUTCOMES and not open_outcome:
             raise ProblemError(422, "invalid-outcome", "A confirmed shot needs its outcome")
         if c.status in OPEN:
             known = _covered(c, shots, await _lengths(ctx, [c]))
@@ -610,6 +669,8 @@ async def review(
             # the new-event path checks the player in create_event; here the event is edited
             await event_service._check_players(ctx, match, player_id)
             ev.side, ev.outcome = str(side), outcome
+            attrs = {k: v for k, v in (ev.attributes or {}).items() if k != "outcome_open"}
+            ev.attributes = {**attrs, "outcome_open": True} if open_outcome else attrs
             if number is not None:
                 ev.number = number
             if player_id is not None:
@@ -630,6 +691,7 @@ async def review(
                         "goal_candidate": str(c.id),
                         "candidate_kind": c.kind,
                         "clip": [c.start_ms, c.end_ms],
+                        **({"outcome_open": True} if open_outcome else {}),
                     },
                 ),
                 source=GOAL_SOURCE,
@@ -674,6 +736,7 @@ async def review(
             pinned_before.attributes = {**(pinned_before.attributes or {}), DECLINED: True}
     c.reviewed_by_id = ctx.user_id if status is not None else None
     c.reviewed_at = datetime.now(UTC) if status is not None else None
+    _log(ctx, c, shown_ms, via)
     await ctx.db.flush()
     await audit.record(
         ctx,

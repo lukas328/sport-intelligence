@@ -443,6 +443,25 @@ class GoalCandidate(Base, EntityMixin, TenantMixin):
     pipeline_version: Mapped[str | None] = mapped_column(String(20))
 
 
+class CandidateReview(Base, EntityMixin, TenantMixin):
+    """Every answer to a candidate, kept (the candidate holds only the last one): the labels for
+    training and how fast the coach gets through the suggestions (seconds per suggestion)."""
+
+    __tablename__ = "candidate_reviews"
+    candidate_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("goal_candidates.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    match_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("matches.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    status: Mapped[str] = mapped_column(String(10), nullable=False)  # confirmed, rejected, open
+    side: Mapped[str | None] = mapped_column(String(10))
+    outcome: Mapped[str | None] = mapped_column(String(10))
+    via: Mapped[str | None] = mapped_column(String(10))  # key, tap, swipe, bulk
+    shown_ms: Mapped[int | None] = mapped_column(Integer)  # on the screen before the answer
+
+
 class Correction(Base, EntityMixin, TenantMixin):
     """User correction of an event (BRIEF 10.2): kept as training data."""
 
