@@ -142,8 +142,12 @@ def main() -> None:
     ap.add_argument("kout", type=Path)
     ap.add_argument("--feats", default="mnv3")
     ap.add_argument("--out", type=Path)
+    ap.add_argument("--preds", type=Path, help="preds.json of x3d_push.py instead of a head here")
     a = ap.parse_args()
     recs = json.loads(a.cands.read_text())
+    if a.preds:
+        from_preds(recs, json.loads(a.preds.read_text()), a.out)
+        return
     order = json.loads((a.kout / "index.json").read_text())
     feats = np.load(a.kout / f"feats_{a.feats}.npy")
     if feats.ndim == 5:  # grid features: flatten the grid into the channels
@@ -189,8 +193,34 @@ def main() -> None:
             },
             flush=True,
         )
+    report(base, new, folds, a.feats, a.out)
+
+
+def from_preds(recs: list[dict], preds: dict, out: Path | None) -> None:
+    """Metrics from per-game thresholds and probabilities computed elsewhere (x3d_push.py)."""
+    base: dict[str, list] = {}
+    new: dict[str, list] = {}
+    folds = {}
+    for g, pg in sorted(preds.items()):
+        base[g], new[g] = [], []
+        for r in recs:
+            if r["game"] != g:
+                continue
+            p = [pg["probs"][f"{r['seg']}|{ci}"] for ci in range(len(r["candidates"]))]
+            base[g].append(seg_metrics(r, [True] * len(p)))
+            new[g].append(seg_metrics(r, [q >= pg["thr"] for q in p]))
+        folds[g] = {
+            "train": pg["train"],
+            "thr": pg["thr"],
+            "kind": pg.get("kind"),
+            "new": summary({g: new[g]}),
+        }
+    report(base, new, folds, "preds", out)
+
+
+def report(base: dict, new: dict, folds: dict, feats: str, out: Path | None) -> None:
     res = {
-        "feats": a.feats,
+        "feats": feats,
         "base": summary(base),
         "new": summary(new),
         "ci_base": boot(base, base),
@@ -206,8 +236,8 @@ def main() -> None:
     for k in ("recall_2s", "recall_window", "precision_2s", "precision_window", "cand_per_min"):
         print(f"{k:18s} {b[k]:.3f} -> {n[k]:.3f}  {ci.get(k, '')}")
     print("gain precision_2s CI", ci["precision_2s_gain"], "GO" if res["go"] else "NO-GO")
-    if a.out:
-        a.out.write_text(json.dumps(res, indent=1))
+    if out:
+        out.write_text(json.dumps(res, indent=1))
 
 
 if __name__ == "__main__":
