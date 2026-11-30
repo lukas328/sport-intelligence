@@ -206,7 +206,7 @@ print("done", {k: (len(v) if isinstance(v, list) else v) for k, v in done.items(
 '''
 
 src = (
-    f'"""Ball mining with hr1 + hrp1 (mine_hrp_push.py)."""\n'
+    '"""Ball mining with hr1 + hrp1 (mine_hrp_push.py)."""\n'
     + head
     + hr
     + "\n\n"
