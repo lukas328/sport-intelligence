@@ -232,3 +232,30 @@ und Destillation aus hr1/hrp1 erlaubt. Neue Gewichte kommen im Register als test
   Grund: Das Ensemble verdoppelt die CPU-Zeit (Entscheid der Hauptsitzung vom 26.11.).
 - Erfüllt keiner die Regel, bleibt hr-nods, und es folgt Schritt 2 mit einem Training auf allen
   Daten inklusive DeepSport.
+
+**Ergebnis (30.11.) auf `ball_val1`, Regel vorab committet (63046eef):**
+
+| Netz | top-1 in 12 px | CI | gefunden bei 0,5 | Fehlalarme bei 0,5 / 0,3 |
+|---|---|---|---|---|
+| hr-nods | 70,5 % | 57,7–80,8 | 62,8 % | 3,7 % / 11,1 % |
+| hr1 | 70,5 % | 54,4–81,8 | 65,4 % | 5,6 % / 16,7 % |
+| hrp1 | **84,6 %** | 72,6–93,6 | 76,9 % | 9,3 % / 18,5 % |
+| hr1 + hrp1 | **84,6 %** | 72,9–93,4 | 73,1 % | 5,6 % / 11,1 % |
+
+- Paarweise gegen hr-nods: hrp1 findet 13 Bälle, die hr-nods verfehlt, und verfehlt 2, die hr-nods
+  findet. Das Ensemble kommt auf 12 zu 1. hr1 gegen hr-nods steht 7 zu 7.
+- **Nach der Regel ist das Ensemble der Produkt-Kandidat:** +14,1 Punkte, Fehlalarme +1,9.
+- hrp1 allein hat dasselbe top-1, liegt bei den Fehlalarmen aber 5,6 Punkte über hr-nods, also
+  über der Grenze von 5 Punkten. Das ist ein Frame mehr (5 von 54 statt höchstens 4).
+- Ins Produkt (Staging, `infra/terraform/azure/variables.tf`, im Register als test-only gelistet):
+  - GPU-Job: das Ensemble hr1 fp16 + hrp1 uint8.
+  - CPU-App: hrp1 allein. Das Ensemble verdoppelt die CPU-Zeit und war auf der CPU abgelehnt; das
+    top-1 von hrp1 ist gleich hoch.
+- Vorbehalt: Gemessen wurde mit den PyTorch-Gewichten auf 1280 px. Im Produkt laufen die
+  ONNX-Dateien (fp16 bzw. uint8) auf 960 px. Ein Abgleich auf dem Produktpfad steht aus.
+- **WASB nicht gemessen:** Gewichte (Basketball) und Code liegen bereit. Ausführen von
+  heruntergeladenem Fremdcode wurde in dieser Sitzung aber nicht freigegeben, auch nicht mit
+  `weights_only=True`. Es braucht dafür Lukas' ausdrückliches OK.
+- Einordnung: Der grosse Unterschied liegt zwischen hrp1 (ImageNet-Start, timm hrnet_w18) und den
+  von Grund auf trainierten BallHR-Netzen, nicht bei DeepSport. hr1 und hr-nods sind gleich gut.
+  Für ein neues Training ist darum hrp mit allen Daten der naheliegende Kandidat.
