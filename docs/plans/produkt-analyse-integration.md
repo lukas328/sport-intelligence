@@ -2033,3 +2033,49 @@ zum 7.12. kein GPU-Kontingent da ist; die GPU macht ihn überflüssig).
   - Ein Abbruch von Stufe 2 darf Stufe 1 nicht als fehlgeschlagen melden.
 - Stattdessen entschieden: Rückennummern auf der CPU standardmässig aus, pro Spiel wählbar (Plan
   «Rückennummern auf der CPU aus», eigener PR).
+
+**Ballnetz auf der CPU (Nachtrag 2026-11-30):**
+- Die 1.03 x (ein Spiel von 99 min in etwa 1.7 h) gelten **ohne Ballnetz**. Das ist auch das Produkt
+  bei einem ganzen Spiel: `_cpu_gate` lässt das Ballnetz ohne CUDA nur für Videos bis
+  `ball_max_minutes` (12 min) laufen. Staging setzt dazu `HB_BALL_ALLOW_CPU=1`, `HB_BALL_WIDTH=960`
+  und `HB_BALL_EVERY=3` (Terraform, `cpu_analysis_app`), also nur für die Test-Clips.
+- Ein ganzes Spiel auf der CPU hat darum keinen Ballpfad. Bitte nicht mit Ballnetz hochrechnen.
+- Drei Fassungen derselben hrp1-Gewichte auf 2 Kernen, 960 px, Stapel 8 (96 Tripel aus Horgen H1);
+  dazu `ml/gold/eval_ballnet_product.py` auf ball_val1 (78 Bälle, 54 leere Bilder):
+
+| Fassung | s pro Tripel | x Videolänge bei jedem 3. Bild | top-1 12 px ball_val1 |
+|---|---|---|---|
+| fp16 (heute auf der CPU) | 0.692 | 5.77 | 76.9 % (60.0 bis 89.3) |
+| fp32 (aus fp16 umgewandelt) | 0.687 | 5.73 | 76.9 % |
+| uint8-Eingang (`ball_hrp1_fp16_u8`, GPU) | 0.643 | 5.36 | 76.9 % |
+
+- Die Ausgaben aller drei sind gleich (auf den Tripeln byte-gleich, auf ball_val1 kein Bild
+  verschieden). ORT hat auf der CPU keine fp16-Kernel für Conv und rechnet ohnehin in fp32; uint8
+  spart nur die Vorbereitung des Eingangs.
+- Ein ganzes Spiel mit Ballnetz auf der CPU kostete damit etwa 1.03 x + 5.4 x = 6.4 x, also etwa
+  10.5 h. Auch int8 und 640 px brächten es nur knapp an 2 x, und das verletzt Kriterium 1.
+- **Entscheid der Hauptsitzung:** kein Ballnetz auf der CPU für ganze Spiele; ganze Spiele bekommen
+  den Ball über die GPU.
+- Spinning der ORT-Threads: in demselben Benchmark ohne Gewinn beim Ballnetz (960 px: 908 s gegen
+  913 s), siehe unten.
+
+**ORT-Threads ohne Spinning (2026-11-30, `handball_vision.onnx_options`):** ONNX Runtime lässt
+seine Threads zwischen zwei Läufen aktiv warten. Wechseln sich mehrere Sitzungen auf wenigen
+Kernen ab (YOLOX und Rückennummern auf jedem 3. Bild), nehmen die wartenden Threads der einen der
+nächsten die Kerne weg. Alle Vision-Sitzungen laufen darum mit
+`session.intra_op.allow_spinning=0` und `session.inter_op.allow_spinning=0`.
+
+| `observe()`, 60 s Horgen H1, 2 Kerne | mit Spinning | ohne Spinning |
+|---|---|---|
+| mit Nummern (alle 3 Bilder, ohne Deckel), main und PR abwechselnd | 208.7 / 195.0 s | 166.7 / 157.7 s (**−20 %**) |
+| mit Nummern, früherer Lauf (Spinning per Patch aus) | 201.3 s | 164.5 s |
+| ohne Nummern | 46.9 s | 46.5 s |
+| Ballnetz 960 px, jedes Bild | 908 s | 913 s |
+| Ballnetz 1280 px, jedes Bild | 1 739 s | 1 532 s |
+
+- Die Ausgaben bleiben gleich (600 Bilder mit Nummern: Boxen und 71 Lesungen byte-gleich).
+- Nutzen im Produkt: die Option «Spieler automatisch erkennen» auf der CPU und die Nummern um die
+  Wurf-Kandidaten. Ohne Nummern und beim Ballnetz allein ändert sich nichts.
+- `OMP_WAIT_POLICY` wirkt bei pip-onnxruntime nicht (eigener Thread-Pool, kein OpenMP). Mehr
+  Threads gibt es auf 2 Kernen nicht.
+- 1280 px für den Ball wird damit auf der CPU nicht bezahlbar (1.76 x so teuer wie 960 px).
