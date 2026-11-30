@@ -131,3 +131,23 @@ Freigabe des Chefs nach dem Ergebnis oben. Ein Versuch; ist er nicht klar besser
     höchstens +1.
 - Ist der Hebel klar besser, kommt er überall (Kosten 0,07 bis 0,08 s pro Videosekunde): Rollen-Modell
   mit Register-Eintrag `test-only` und Eintrag in `test_only_in_infra`, Regel 3 aus.
+
+### Ergebnis «Rollen ohne Rückholung» (30.11.)
+Beobachtungen: wie oben für die 5-min-Clips; für den Ballbesitz je ein Produkt-Lauf auf den
+10-min-Clips Horgen H1/H2 (Rollen an, ReID aus, 311 bzw. 286 Spuren; Rollen 48 bzw. 58 s für 609 s).
+
+| Ohne Nummern | R auf Spieler-Spur | G richtig | Seiten | gemischte Spuren H1 / H2 | Ballbesitz richtig | Präzision | Team ohne Besitz |
+|---|---|---|---|---|---|---|---|
+| basis | 5 von 31 | 11 von 17 | 100 % | 1 / 0 | 77,71 % | 95,27 % | 75,54 % |
+| + Rollen (heutige Regeln) | 11 | 11 | 100 % | 1 / 0 | 77,71 % | 95,27 % | 75,54 % |
+| + Rollen ohne Regel 3 | 5 | 11 | 100 % | 1 / 0 | 77,71 % | 95,27 % | 75,54 % |
+
+Mit Nummern gleich: ohne Regel 3 richtig / falsch 8 / 1 (Kader 10 / 0), R auf Spieler-Spur 5, wie
+`basis`. Ballbesitz mit Nummern ebenfalls 77,71 / 95,27 / 75,54 %.
+
+**Entscheid: nicht klar besser, beendet.** Ohne Regel 3 ist der Klassifikator auf diesen Labels
+wirkungslos: Die Regeln 1 und 2 finden keinen Schiedsrichter und keinen Torhüter, den die Farbe
+nicht schon fand. Der Ballbesitz (Methode «Position») ändert sich in keiner Variante, auch nicht mit
+der Rückholung; die von der Farbe als Spieler geführten Schiedsrichter verschieben hier keine
+Besitz-Sekunde. Der Schalter `roles.RECLAIM_COLOUR_REFEREES` bleibt auf dem heutigen Wert, das
+Rollen-Modell bleibt aus, Register und Infra unverändert.
