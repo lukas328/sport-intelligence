@@ -60,6 +60,18 @@ wird nur auf dem erweiterten Ball-Test (Schritt 0), nie auf dem Wurf-Endtest.
   Signal sind heute stark untergewichtet.
 - **Regel:** weiter, wenn mindestens gleich gut wie hr-nods auf dem erweiterten Test.
 
+**Regel für Schritt 1, festgelegt am 30.11. vor jeder Messung von hr-mix:**
+- Messung nur auf dem Validierungs-Set `ml/gold/data/ball_val1_labels.json` (78 Bälle, 54 ohne
+  Ball, sha256 03203dcd…) mit `ml/gold/eval_ball_test2.py --labels`. Kein Ball-Test 1 oder 2.
+- Basis hr-nods: top-1 in 12 px 70,5 %, Fehlalarme bei 0,5 3,7 %.
+- hr-mix ersetzt hr-nods als Ausgangspunkt, wenn alle drei Bedingungen gelten:
+  - top-1 in 12 px mindestens 5 Punkte höher (≥ 75,5 %);
+  - mehr Bälle, die nur hr-mix findet, als Bälle, die nur hr-nods findet;
+  - Fehlalarme bei 0,5 höchstens 5 Punkte höher.
+  Sonst bleibt hr-nods.
+- Bei 78 Bällen wiegt ein Ball 1,3 Punkte. Die Regel ist darum nur eine Richtungsentscheidung für
+  die nächsten Schritte, keine Freigabe fürs Produkt.
+
 ### 2. Mehr lizenzfreie Labels aus der Bibliothek (grösster Hebel)
 
 - **Was:** 4000 bis 6000 neue LLM-Ballpunkte aus etwa 80 Spielen, die noch in keinem Training
