@@ -14,6 +14,14 @@ laufen. Das Register `infra/model-licences.json` und sein Test bleiben unveränd
 kommerzielle Lizenz werden dort als `test-only` mit ihrer Verwendung eingetragen. So ist vor dem
 ersten zahlenden Verein klar, was ersetzt oder geklärt werden muss.
 
+**Prüfpunkt Nutzbarkeit, vereinbart am 30.11.2026 (Messung um den 14.12.):**
+1. Ein ganzes Spiel ist innert 2 h nach dem Upload fertig analysiert.
+2. Mindestens 85 % der Würfe werden gefunden, und mindestens die Hälfte der Wurf-Vorschläge sind echte Würfe.
+3. Tore zu mindestens 90 % richtig, mit Einblendung oder Bestätigung.
+4. Ballbesitz zu mindestens 85 % der Sekunden richtig.
+Dazu ein Praxistest von Lukas mit eigenen Spielen auf Staging. Werden 2 und 4 nicht deutlich besser,
+wird das Produkt als Schnitt-Werkzeug mit Bestätigen positioniert statt als automatische Statistik.
+
 Stand 2026-11-16. 🔴 vor dem ersten echten Verein, 🟡 vor dem Pilot, ⚪ später. «Ohne Entscheid» sagt,
 was der Code heute tut.
 
