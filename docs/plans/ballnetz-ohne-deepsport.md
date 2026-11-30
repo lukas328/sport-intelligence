@@ -72,6 +72,23 @@ wird nur auf dem erweiterten Ball-Test (Schritt 0), nie auf dem Wurf-Endtest.
 - Bei 78 Bällen wiegt ein Ball 1,3 Punkte. Die Regel ist darum nur eine Richtungsentscheidung für
   die nächsten Schritte, keine Freigabe fürs Produkt.
 
+**Ergebnis Schritt 1 (30.11.): hr-mix ist nicht besser, hr-nods bleibt.**
+
+| Netz | top-1 in 12 px | CI | gefunden bei 0,5 | Fehlalarme bei 0,5 / 0,3 |
+|---|---|---|---|---|
+| hr-nods | 70,5 % | 57,7–80,8 | 62,8 % | 3,7 % / 11,1 % |
+| hr-mix | 67,9 % | 52,0–80,0 | 60,3 % | 3,7 % / 11,1 % |
+
+Paarweise findet nur hr-mix 2 Bälle, nur hr-nods 4. Die menschlich bestätigten Labels stärker zu
+gewichten, bringt also nichts Messbares. Zur Einordnung: hr1 (mit DeepSport) liegt auf derselben
+Validierung ebenfalls bei 70,5 %. Ergebnis: `ml/integration/results/ballnet_step1_val.json`.
+
+**Regel für die TeamTrack-Ablation, festgelegt vor der Messung:** Kernel `handball-ml-hr-nods-nott`
+ist die hr-nods-Mischung ohne TeamTrack (deren Anteil geht an die eigenen Kacheln: our 60/30).
+TeamTrack kann wegfallen, wenn die Ablation auf `ball_val1` höchstens 5 Punkte unter hr-nods liegt
+(≥ 65,5 % top-1) und die Fehlalarme bei 0,5 höchstens 5 Punkte höher sind. Das ist ein Test auf
+Nicht-Unterlegenheit, auflösbar bei 78 Bällen nur grob.
+
 ### 2. Mehr lizenzfreie Labels aus der Bibliothek (grösster Hebel)
 
 - **Was:** 4000 bis 6000 neue LLM-Ballpunkte aus etwa 80 Spielen, die noch in keinem Training

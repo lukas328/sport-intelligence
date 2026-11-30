@@ -1,0 +1,75 @@
+{
+ "balls": 78,
+ "no_ball_frames": 54,
+ "hrmix": {
+  "top1_12px": 0.679,
+  "top1_12px_ci": [
+   0.52,
+   0.8
+  ],
+  "top1_25px": 0.679,
+  "at_0.3": {
+   "found": 0.667,
+   "found_ci": [
+    0.513,
+    0.788
+   ],
+   "false_alarm_frames": 0.111,
+   "false_alarm_ci": [
+    0.0,
+    0.244
+   ]
+  },
+  "at_0.5": {
+   "found": 0.603,
+   "found_ci": [
+    0.442,
+    0.732
+   ],
+   "false_alarm_frames": 0.037,
+   "false_alarm_ci": [
+    0.0,
+    0.118
+   ]
+  }
+ },
+ "hrnods": {
+  "top1_12px": 0.705,
+  "top1_12px_ci": [
+   0.577,
+   0.808
+  ],
+  "top1_25px": 0.705,
+  "at_0.3": {
+   "found": 0.679,
+   "found_ci": [
+    0.529,
+    0.793
+   ],
+   "false_alarm_frames": 0.111,
+   "false_alarm_ci": [
+    0.015,
+    0.262
+   ]
+  },
+  "at_0.5": {
+   "found": 0.628,
+   "found_ci": [
+    0.47,
+    0.759
+   ],
+   "false_alarm_frames": 0.037,
+   "false_alarm_ci": [
+    0.0,
+    0.118
+   ]
+  }
+ },
+ "hrmix vs hrnods": {
+  "only_first": 2,
+  "only_second": 4
+ },
+ "labels": "ml/gold/data/ball_val1_labels.json (sha256 03203dcd...)",
+ "rule": "docs/plans/ballnetz-ohne-deepsport.md, Regel Schritt 1",
+ "decision": "hr-mix not better (67.9 vs 70.5), hr-nods stays"
+}
