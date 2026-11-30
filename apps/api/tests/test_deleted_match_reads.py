@@ -14,6 +14,7 @@ import structlog
 from structlog.testing import capture_logs
 
 from handball_api.core.errors import PROBLEM_MEDIA_TYPE
+from handball_api.services import events as events_service
 from handball_api.services import matches as matches_service
 
 from .conftest import Api, _dsn, setup_club
@@ -182,11 +183,22 @@ async def test_storage_failing_after_the_delete_is_logged(
 
 
 async def test_a_view_answers_while_its_cached_statistics_are_locked(
-    make_api: Callable[[], Api], owner_conn: asyncpg.Connection, test_db: str
+    make_api: Callable[[], Api],
+    owner_conn: asyncpg.Connection,
+    test_db: str,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """The stats cache is only a cache: with its row locked (the match being deleted, another
     view writing it), the view answers at once without storing it, instead of waiting into a
-    deadlock with the delete (CI 17.11.: «deadlock detected» on DELETE FROM stats_cache)."""
+    deadlock with the delete (CI 17.11.: «deadlock detected» on DELETE FROM stats_cache).
+
+    No wall clock: computing the stats takes as long as the runner is slow (CI 30.11.: 1.27 s),
+    while only the lock wait counts against deadlock_timeout. So: the server cuts the wait at
+    CACHE_LOCK_WAIT, well below its own deadlock_timeout, and the view gives up (logged) and
+    answers while the row is still locked, instead of waiting for the lock holder."""
+    # the server's deadlock check starts after deadlock_timeout; the view waits at most half of it
+    margin = "SELECT $1::text::interval * 2 <= current_setting('deadlock_timeout')::interval"
+    assert await owner_conn.fetchval(margin, events_service.CACHE_LOCK_WAIT) is True
     api = make_api()
     ids = await setup_club(api)
     org = ids["org"]
@@ -203,12 +215,17 @@ async def test_a_view_answers_while_its_cached_statistics_are_locked(
         tr = holder.transaction()
         await tr.start()
         await holder.execute("SELECT 1 FROM stats_cache WHERE scope_id = $1 FOR UPDATE", scope)
-        started = asyncio.get_running_loop().time()
-        r = await asyncio.wait_for(api.get(url), 10)
-        took = asyncio.get_running_loop().time() - started
+        with capture_logs() as logs:
+            # a fresh logger: the module's one may be cached from an earlier test
+            monkeypatch.setattr(events_service, "log", structlog.get_logger("handball_api.events"))
+            # the holder keeps the row until after the answer: a view waiting for it would hang
+            # here (generous limit: only a hang guard, not a speed check)
+            r = await asyncio.wait_for(api.get(url), 30)
         assert r.status_code == 200
         assert r.json() == first.json()
-        assert took < 1.0  # below Postgres' deadlock_timeout: no deadlock with the delete
+        # it hit the lock and gave up after lock_timeout (55P03), not after the holder
+        skipped = [e for e in logs if e["event"] == "stats_cache_skipped"]
+        assert [e["scope_id"] for e in skipped] == [str(scope)]
         await tr.rollback()
     finally:
         await holder.close()
