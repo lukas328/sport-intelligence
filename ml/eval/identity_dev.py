@@ -1,7 +1,7 @@
 """Who is who on the frozen dev labels (ml/gold/data/identity_dev_v1.json).
 
     python ml/eval/identity_dev.py CLIPS_DIR H1_OBS H2_OBS [--roster] [--min-readings N]
-        [--share S] [--no-merge] [--reid] [--roles] [--match-box] [--no-numbers]
+        [--share S] [--no-merge] [--reid] [--roles] [--match-box] [--no-numbers] [--no-reclaim]
 
 CLIPS_DIR holds sghorgen-h1-5min.mp4 and sghorgen-h2-5min.mp4; H1_OBS / H2_OBS hold the
 observations.npz of the clips (people, torsos and shirt-number readings; the camera motion is
@@ -63,7 +63,13 @@ def main() -> None:
     ap.add_argument(
         "--no-numbers", action="store_true", help="drop the shirt-number readings (CPU default)"
     )
+    ap.add_argument(
+        "--no-reclaim", action="store_true", help="roles without rule 3 (reid-rollen-dev.md)"
+    )
     a = ap.parse_args()
+    from handball_vision import roles as role_rules
+
+    role_rules.RECLAIM_COLOUR_REFEREES = not a.no_reclaim
     data = json.loads(LABELS.read_text(encoding="utf-8"))
     squads = {k: set(v) for k, v in data["dev_squads"].items()}
 
@@ -168,6 +174,7 @@ def main() -> None:
                         "roles",
                         "match_box",
                         "no_numbers",
+                        "no_reclaim",
                     )
                 },
                 "field_samples": tot["field"],

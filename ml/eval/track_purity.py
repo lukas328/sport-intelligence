@@ -45,6 +45,10 @@ obs = learned.load_observations(d / "observations.npz", mot)
 # LEVERS=reid,roles keeps those parts of the observations (docs/plans/reid-rollen-dev.md); by
 # default both are dropped, as in the product today
 levers = set(filter(None, os.environ.get("LEVERS", "").split(",")))
+if "no_reclaim" in levers:  # roles without rule 3 (reid-rollen-dev.md)
+    from handball_vision import roles as role_rules
+
+    role_rules.RECLAIM_COLOUR_REFEREES = False
 for fo in obs.frames:
     if "reid" not in levers:
         fo.embeds = {}

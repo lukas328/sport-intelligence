@@ -68,7 +68,13 @@ def main() -> None:
     ap.add_argument(
         "--no-numbers", action="store_true", help="drop the shirt-number readings (CPU default)"
     )
+    ap.add_argument(
+        "--no-reclaim", action="store_true", help="roles without rule 3 (reid-rollen-dev.md)"
+    )
     a = ap.parse_args()
+    from handball_vision import roles as role_rules
+
+    role_rules.RECLAIM_COLOUR_REFEREES = not a.no_reclaim
     events.FORMATION_VOTES = not a.no_formation
     labels = json.loads(LABELS.read_text(encoding="utf-8"))["clips"]
     for clip, obs_dir in (("h1", a.h1), ("h2", a.h2)):
