@@ -14,6 +14,8 @@ from handball_api.schemas.events import (
     EventPatch,
     FeedImportResult,
     GoalCandidateList,
+    GoalCandidateRejectIn,
+    GoalCandidateRejectOut,
     GoalCandidateReviewIn,
     GoalCandidateRow,
     GoalComparison,
@@ -188,6 +190,19 @@ async def review_goal_candidate(
         data.shot_zone,
         data.x,
         data.y,
+        data.shown_ms,
+        data.via,
+    )
+
+
+@router.post("/matches/{match_id}/goal-candidates/reject", response_model=GoalCandidateRejectOut)
+async def reject_goal_candidates(
+    match_id: uuid.UUID, data: GoalCandidateRejectIn, scope: OrgDep
+) -> GoalCandidateRejectOut:
+    """«Rest verwerfen»: the given candidates that are still open as «kein Wurf» at once (logged
+    as such, a weaker label than one looked at)."""
+    return GoalCandidateRejectOut(
+        rejected=await goal_candidates.reject_many(scope.ctx, match_id, data.ids)
     )
 
 

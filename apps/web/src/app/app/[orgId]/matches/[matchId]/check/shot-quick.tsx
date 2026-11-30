@@ -1,10 +1,13 @@
 "use client";
 
 import type { Schemas } from "@handball/api-client";
+import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type PointerEvent, useCallback, useEffect, useRef, useState } from "react";
 import { useShell } from "@/components/shell/context";
+import { useConfirm } from "@/components/ui/confirm";
+import { api } from "@/lib/client";
 import { VideoPlayer, type PlayerHandle } from "@/components/video/player";
 import { matchStyle } from "@/lib/color";
 import { errorKey, type ErrorKey } from "@/lib/errors";
@@ -13,11 +16,15 @@ import type { CandidateSide } from "@/lib/goal-candidates";
 import { matchSides, pairing } from "@/lib/match-sides";
 import { useOpponentName } from "@/lib/opponent";
 import { ownName } from "@/lib/own-name";
-import { QUICK_ANSWERS, quickBody, quickQueue, quickWindow, startSide, type QuickAnswer, type ShotCandidate } from "@/lib/shot-candidates";
+import { QUICK_ANSWERS, quickBody, quickQueue, quickTally, quickWindow, startSide, type QuickAnswer, type ReviewVia, type ShotCandidate } from "@/lib/shot-candidates";
 import { cn } from "@/lib/utils";
 import { useShotCandidates, useShotReview } from "../shot-candidates";
 
 type Match = Schemas["MatchOut"];
+
+/** «Rest verwerfen» is offered from this many answers on: the most likely come first, by then the
+ * coach has seen how the rest looks. */
+const REST_AFTER = 10;
 
 /**
  * «Würfe schnell prüfen»: the shots the analysis found, one after the other, each as a short clip
@@ -61,32 +68,77 @@ export function ShotQuick({ orgId, match }: { orgId: string; match: Match }) {
     setSuggested(start.suggested);
     setError(null);
   }
+  // how long each question is on the screen before its answer, and the whole round (review log:
+  // seconds per suggestion, minutes per match)
+  const questionSince = useRef(0);
+  const shotId = shot?.id;
+  useEffect(() => {
+    questionSince.current = Date.now();
+  }, [shotId]);
+  const started = useRef<number | null>(null);
+  if (queue && started.current == null) started.current = Date.now();
+  const [doneMs, setDoneMs] = useState<number | null>(null);
+  useEffect(() => {
+    if (queue && !shot && queue.length > 0 && started.current != null) setDoneMs((d) => d ?? Date.now() - started.current!);
+    if (shot) setDoneMs(null);
+  }, [queue, shot]);
   const team = (s: CandidateSide | null) => (s === "own" ? sides.own : s === "opponent" ? oppName : null);
   const when = (c: ShotCandidate) => (c.clock_s != null ? tAll("events.at", { period: c.period ?? 1, clock: formatClock(c.clock_s * 1000) }) : formatClock(c.goal_ms));
 
   const answer = useCallback(
-    (a: QuickAnswer) => {
+    (a: QuickAnswer, via: ReviewVia = "tap") => {
       if (!shot || review.isPending) return;
       const body = quickBody(shot, side, a);
       if (!body) return setError("needSide");
       if (side) setLastSide(side);
-      review.mutate({ id: shot.id, body });
+      review.mutate({ id: shot.id, body: { ...body, shown_ms: Math.max(0, Math.round(Date.now() - questionSince.current)), via } });
       setAt((n) => n + 1);
     },
     [shot, side, review],
   );
+  // «Rest verwerfen»: the questions not answered yet as «Kein Wurf» at once, after asking
+  const confirm = useConfirm();
+  const qc = useQueryClient();
+  const rest = queue && shot ? queue.slice(at) : [];
+  const restAll = async () => {
+    if (!queue || rest.length === 0) return;
+    const ok = await confirm({ title: t("restTitle", { n: rest.length }), body: t("restBody"), confirm: t("restConfirm"), danger: true });
+    if (!ok) return;
+    const r = await api.POST("/v1/orgs/{org_id}/matches/{match_id}/goal-candidates/reject", {
+      params: { path: { org_id: orgId, match_id: match.id } },
+      body: { ids: rest.map((c) => c.id) },
+    });
+    if (r.error) return setError(errorKey(r.error));
+    for (const k of ["shot-candidates", "goal-candidates", "stats"]) void qc.invalidateQueries({ queryKey: [k, match.id] });
+    setAt(queue.length);
+  };
+  // on a phone a swipe answers what most suggestions are: left «Kein Wurf», right «Wurf» (outside
+  // the buttons, so a tap never counts twice)
+  const swipe = useRef<{ x: number; y: number } | null>(null);
+  const swipeStart = (e: PointerEvent) => {
+    swipe.current = e.pointerType === "touch" && !(e.target as HTMLElement).closest("button, a") ? { x: e.clientX, y: e.clientY } : null;
+  };
+  const swipeEnd = (e: PointerEvent) => {
+    const s = swipe.current;
+    swipe.current = null;
+    if (!s) return;
+    const dx = e.clientX - s.x;
+    if (Math.abs(dx) > 80 && Math.abs(e.clientY - s.y) < 50) answer(dx < 0 ? "none" : "shot", "swipe");
+  };
+  const tally = q.data ? quickTally(q.data) : null;
   const undo = useCallback(() => {
     if (at === 0 || !queue) return;
     const prev = queue[at - 1]!;
     review.mutate({ id: prev.id, body: { status: null } });
     setAt((n) => n - 1);
   }, [at, queue, review]);
-  // keys: 1 to 4 answer, U or Backspace undo, Space plays the clip again
+  // keys: 1 to 5 answer (W: a shot, its outcome open), U or Backspace undo, Space plays the clip again
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement)?.closest("input, textarea, select")) return;
       const i = Number(e.key) - 1;
-      if (i >= 0 && i < QUICK_ANSWERS.length) return (e.preventDefault(), answer(QUICK_ANSWERS[i]!));
+      if (i >= 0 && i < QUICK_ANSWERS.length) return (e.preventDefault(), answer(QUICK_ANSWERS[i]!, "key"));
+      if (e.key === "w" || e.key === "W") return (e.preventDefault(), answer("shot", "key"));
       if (e.key === "u" || e.key === "U" || e.key === "Backspace") return (e.preventDefault(), undo());
       // Space presses a focused button, link or slider as everywhere; elsewhere it plays the clip again
       if (e.key === " " && !(e.target as HTMLElement)?.closest("button, a, summary, [role=button], [role=slider], [role=tab]")) return (e.preventDefault(), player.current?.restart?.());
@@ -123,6 +175,11 @@ export function ShotQuick({ orgId, match }: { orgId: string; match: Match }) {
             {total === 0 ? t("none") : t("done")}
           </h1>
           {total > 0 && <p className="text-[17px] text-ink-2">{t("doneText", { n: total })}</p>}
+          {total > 0 && doneMs != null && (
+            <p className="text-[15px] text-ink-2" data-testid="shot-quick-time">
+              {t("doneTime", { m: Math.max(1, Math.round(doneMs / 60_000)) })}
+            </p>
+          )}
           <div className="flex flex-wrap gap-3">
             {total > 0 && (
               <button type="button" onClick={undo} className="min-h-12 cursor-pointer border-2 border-ink bg-transparent px-5 font-bold text-ink" data-testid="shot-quick-undo">
@@ -145,7 +202,15 @@ export function ShotQuick({ orgId, match }: { orgId: string; match: Match }) {
               </button>
             </figcaption>
           </figure>
-          <section ref={answers} aria-labelledby="shot-quick-question" className="flex flex-col" data-testid="shot-quick-step">
+          <section
+            ref={answers}
+            aria-labelledby="shot-quick-question"
+            className="flex touch-pan-y flex-col"
+            onPointerDown={swipeStart}
+            onPointerUp={swipeEnd}
+            onPointerCancel={() => (swipe.current = null)}
+            data-testid="shot-quick-step"
+          >
             <div className="flex items-center justify-between gap-3">
               {/* «2 von 23» is said when it changes */}
               <p className="m-0 text-[15px] font-semibold md:text-[17px]" aria-live="polite" aria-atomic="true" data-testid="shot-quick-count">
@@ -154,6 +219,21 @@ export function ShotQuick({ orgId, match }: { orgId: string; match: Match }) {
               {at > 0 && (
                 <button type="button" onClick={undo} className="min-h-11 cursor-pointer border-0 bg-transparent p-0 text-[15px] font-bold text-ink underline decoration-[1.5px] underline-offset-4" data-testid="shot-quick-undo">
                   {t("undo")}
+                </button>
+              )}
+            </div>
+            {/* how far: what is still open and the shots confirmed so far, so the coach sees when
+                going on no longer pays (the most likely come first) */}
+            <div className="flex flex-wrap items-center justify-between gap-x-4">
+              {tally && (
+                <p className="m-0 text-[15px] text-ink-2" data-testid="shot-quick-tally">
+                  {t("tally", { open: tally.open, shots: tally.shots })}
+                </p>
+              )}
+              {/* beside what is still open: where the coach decides whether going on pays */}
+              {at >= REST_AFTER && rest.length > 0 && (
+                <button type="button" onClick={() => void restAll()} className="min-h-11 cursor-pointer border-0 bg-transparent p-0 text-[15px] font-bold text-ink underline decoration-[1.5px] underline-offset-4" data-testid="shot-quick-rest">
+                  {t("rest", { n: rest.length })}
                 </button>
               )}
             </div>
@@ -196,21 +276,25 @@ export function ShotQuick({ orgId, match }: { orgId: string; match: Match }) {
                   onClick={() => answer(a)}
                   // not disabled while saving: a disabled button drops the focus (answer() waits itself)
                   aria-disabled={review.isPending || undefined}
-                  aria-keyshortcuts={String(i + 1)}
+                  aria-keyshortcuts={a === "shot" ? `${i + 1} W` : String(i + 1)}
                   className={cn(
                     "flex min-h-16 cursor-pointer items-center justify-between gap-2 border-2 border-ink px-4 text-left text-[19px] font-bold aria-disabled:opacity-60",
-                    a === "none" ? "bg-transparent text-ink" : "bg-ink text-ground",
+                    a === "none" || a === "shot" ? "bg-transparent text-ink" : "bg-ink text-ground",
+                    a === "shot" && "col-span-2 min-h-12 border-dashed text-[17px]",
                   )}
                   data-testid={`shot-quick-${a}`}
                 >
                   <span>{t(`answer_${a}`)}</span>
                   {/* the key is in aria-keyshortcuts; in the name it read «Tor1» */}
                   <kbd aria-hidden className="font-mono text-[13px] font-normal opacity-70 max-md:hidden">
-                    {i + 1}
+                    {a === "shot" ? `${i + 1} · W` : i + 1}
                   </kbd>
                 </button>
               ))}
             </div>
+            <p className="m-0 mt-2 text-[15px] text-ink-2 md:hidden" data-testid="shot-quick-swipe">
+              {t("swipe")}
+            </p>
             <div className="mt-6 flex gap-[3px]" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={at} aria-label={t("count", { n: at, total })}>
               {queue.map((c, i) => (
                 <i key={c.id} className={cn("block h-1.5 flex-1", i < at ? "bg-ink" : "bg-rule")} />

@@ -121,6 +121,8 @@ async def test_public_config_gives_the_website_and_support_addresses(
         "mail_enabled": True,
         # said before the upload (review R33)
         "max_video_bytes": 40 * 1024**3,
+        # a CPU analysis worker (the default): the match form offers the shirt numbers
+        "player_numbers_option": True,
     }
 
 

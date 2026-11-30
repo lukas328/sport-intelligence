@@ -94,6 +94,12 @@ class MatchCreate(ApiModel):
     format: MatchFormatKey | None = Field(
         default=None, description="template; default adult_2x30, youth teams youth_2x25"
     )
+    player_numbers: bool = Field(
+        default=False,
+        description="read the shirt numbers (who is who) when the analysis runs on a CPU: about "
+        "twice the analysis time; a GPU analysis always reads them (PublicConfig."
+        "player_numbers_option)",
+    )
     period_s: int | None = Field(default=None, ge=60, le=3600)
     periods: int | None = Field(default=None, ge=1, le=4)
     is_demo: bool = Field(
@@ -129,6 +135,9 @@ class MatchUpdate(ApiModel):
     kit_referee: HexColor | None = Field(default=None, description="null clears it (unknown)")
     opponent_kit: HexColor | None = Field(
         default=None, description="the opponent's shirt colour; null clears it (unknown)"
+    )
+    player_numbers: bool | None = Field(
+        default=None, description="see MatchCreate; for the next analysis, null: unchanged"
     )
     format: MatchFormatKey | None = None
     period_s: int | None = Field(default=None, ge=60, le=3600)
@@ -332,6 +341,9 @@ class MatchOut(ApiModel):
     kit_opponent_gk: str
     kit_referee: str | None = Field(default=None, description="null: unknown")
     kit_warnings: list[str] = Field(description="kit pairs with similar colours, e.g. own/opponent")
+    player_numbers: bool = Field(
+        default=False, description="shirt numbers asked for on a CPU analysis (see MatchCreate)"
+    )
     opponent_colors: OpponentColors | None = Field(default=None, description="null for trainings")
     format: str
     period_s: int

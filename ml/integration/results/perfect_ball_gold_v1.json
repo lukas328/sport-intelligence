@@ -1,0 +1,116 @@
+{
+ "what": "Obergrenze perfekter Ball auf Gold v1 (dev, 42 Clips), ml/integration/perfect_ball_gold.py, Ballnetz jedes 3. Bild, YOLOX-s jedes 3. Bild, CPU dieser Sitzung",
+ "runs": {
+  "hrp1_960": {
+   "width": 960,
+   "ball": "ball_hrp1_fp16-37153d8dfc83.onnx",
+   "ball_every": 3,
+   "points": 678,
+   "observe_s_per_video_min": 376.8,
+   "all": {
+    "n": 678,
+    "net_path_within_12px": 0.68,
+    "net_path_has_point": 0.953,
+    "holder_found_gold_ball": 0.618,
+    "holder_found_net_ball": 0.621,
+    "net_holder_same_as_gold": 0.724
+   },
+   "held": {
+    "n": 303,
+    "net_path_within_12px": 0.657,
+    "net_path_has_point": 0.931,
+    "holder_found_gold_ball": 0.927,
+    "holder_found_net_ball": 0.828,
+    "net_holder_same_as_gold": 0.677
+   },
+   "free": {
+    "n": 375,
+    "net_path_within_12px": 0.699,
+    "net_path_has_point": 0.971,
+    "holder_found_gold_ball": 0.368,
+    "holder_found_net_ball": 0.453,
+    "net_holder_same_as_gold": 0.763
+   },
+   "held_with_gold_holder": {
+    "n": 281,
+    "net_finds_same_holder": 0.694,
+    "net_path_hit_then_same": 0.962,
+    "net_path_miss_then_same": 0.186
+   }
+  },
+  "hrp1_1280": {
+   "width": 1280,
+   "ball": "ball_hrp1_fp16-37153d8dfc83.onnx",
+   "ball_every": 3,
+   "points": 678,
+   "observe_s_per_video_min": 515.4,
+   "all": {
+    "n": 678,
+    "net_path_within_12px": 0.674,
+    "net_path_has_point": 0.963,
+    "holder_found_gold_ball": 0.618,
+    "holder_found_net_ball": 0.662,
+    "net_holder_same_as_gold": 0.757
+   },
+   "held": {
+    "n": 303,
+    "net_path_within_12px": 0.67,
+    "net_path_has_point": 0.95,
+    "holder_found_gold_ball": 0.927,
+    "holder_found_net_ball": 0.894,
+    "net_holder_same_as_gold": 0.739
+   },
+   "free": {
+    "n": 375,
+    "net_path_within_12px": 0.677,
+    "net_path_has_point": 0.973,
+    "holder_found_gold_ball": 0.368,
+    "holder_found_net_ball": 0.475,
+    "net_holder_same_as_gold": 0.771
+   },
+   "held_with_gold_holder": {
+    "n": 281,
+    "net_finds_same_holder": 0.754,
+    "net_path_hit_then_same": 0.984,
+    "net_path_miss_then_same": 0.25
+   }
+  },
+  "nods_960": {
+   "width": 960,
+   "ball": "ball_hrnods_fp16-11eba692acd9.onnx",
+   "ball_every": 3,
+   "points": 678,
+   "observe_s_per_video_min": 341.2,
+   "all": {
+    "n": 678,
+    "net_path_within_12px": 0.565,
+    "net_path_has_point": 0.903,
+    "holder_found_gold_ball": 0.618,
+    "holder_found_net_ball": 0.56,
+    "net_holder_same_as_gold": 0.652
+   },
+   "held": {
+    "n": 303,
+    "net_path_within_12px": 0.521,
+    "net_path_has_point": 0.878,
+    "holder_found_gold_ball": 0.927,
+    "holder_found_net_ball": 0.746,
+    "net_holder_same_as_gold": 0.558
+   },
+   "free": {
+    "n": 375,
+    "net_path_within_12px": 0.6,
+    "net_path_has_point": 0.923,
+    "holder_found_gold_ball": 0.368,
+    "holder_found_net_ball": 0.411,
+    "net_holder_same_as_gold": 0.728
+   },
+   "held_with_gold_holder": {
+    "n": 281,
+    "net_finds_same_holder": 0.559,
+    "net_path_hit_then_same": 0.979,
+    "net_path_miss_then_same": 0.123
+   }
+  }
+ }
+}

@@ -30,6 +30,11 @@ from numpy.typing import NDArray
 
 F64 = NDArray[np.float64]
 ROLES = ("player", "goalkeeper", "referee")
+# rule 3 of apply_roles: a «referee» by kit colour that the classifier clearly does not see as one
+# goes back to a team. The classifier knows no bench or staff, so this also pulls bench people in
+# plain clothes onto a team (dev 30.11.2026: 6 of 31, docs/plans/reid-rollen-dev.md); switched by
+# the measurement of that lever
+RECLAIM_COLOUR_REFEREES = True
 MIN_BOX_HEIGHT = 40
 
 
@@ -137,7 +142,7 @@ def apply_roles(
             if team in ("home", "away"):
                 changes[t] = f"{team}_gk"
     # 'referee' from the kit colour alone, but clearly not one to the classifier: back to a team
-    for t, p in roles.items():
+    for t, p in roles.items() if RECLAIM_COLOUR_REFEREES else ():
         if t in changes or team_out.get(t, {}).get("label") != "referee" or t in chosen:
             continue
         if p[2] > not_referee_p:

@@ -175,6 +175,8 @@ async def _enqueue_analysis(
         "calibration_space": space,
         "calibration_frame_ms": frame_ms,
         "own_is_home": match.is_home,  # the overlay shows the home team on the left
+        # who is who: on a CPU worker only when the match asks (a GPU worker always reads them)
+        "player_numbers": match.player_numbers,
     }
     rosters = await _rosters(ctx, match)
     if rosters:
