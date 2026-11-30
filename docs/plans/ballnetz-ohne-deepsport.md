@@ -278,3 +278,39 @@ ONNX-Dateien, Lücke und Peak-Wahl wie im Produkt, auf `ball_val1`.
   Tracker fängt also einen Teil davon auf.
 - Staging setzt 960 px in der CPU-App (`main.tf`) und im GPU-Image (`Dockerfile.cuda`). Auf der
   GPU wäre 1280 px billig; das zu ändern ist Sache der Hauptsitzung.
+
+## Obergrenze «perfekter Ball» auf Gold v1 (30.11.)
+
+`ml/integration/perfect_ball_gold.py`, Ergebnis in
+`ml/integration/results/perfect_ball_gold_v1.json`. Gold v1 dev (42 Clips à 8 s), 678 Ballpunkte
+auf Detektionsbildern (303 gehalten, 375 frei). Produktkette: `observe` (YOLOX-s und Ballnetz je
+jedes 3. Bild), `ball_path_v2`, `ballpossession.holder`. Frage: Wie viel vom Ballhalter geht am
+Ballnetz verloren, und wie gut ist der Halter-Schritt mit perfektem Ball?
+
+| | hr-nods 960 | hrp1 960 | hrp1 1280 |
+|---|---|---|---|
+| Ballpfad innert 12 px, alle | 56,5 % | 68,0 % | 67,4 % |
+| Ballpfad innert 12 px, gehalten | 52,1 % | 65,7 % | 67,0 % |
+| Gehalten mit Gold-Halter (n = 281): Netz findet denselben Halter | 55,9 % | 69,4 % | 75,4 % |
+| davon bei Pfad-Treffer | 97,9 % | 96,2 % | 98,4 % |
+| davon bei Pfad-Fehler | 12,3 % | 18,6 % | 25,0 % |
+| Halter-Entscheid gleich wie mit Gold-Ball, alle | 65,2 % | 72,4 % | 75,7 % |
+| Sekunden `observe` pro Videominute (CPU, inkl. YOLOX) | 341 | 377 | 515 |
+
+- **Mit perfektem Ball** findet der Halter-Schritt auf gehaltenen Bällen in 92,7 % einen Halter.
+  Trifft der Ballpfad, ist es zu 96 bis 98 % derselbe Halter wie mit dem Gold-Ball. Der
+  Halter-Schritt ist also nicht der Engpass.
+- **Der Verlust liegt beim Ballnetz:** Etwa ein Drittel der Pfadpunkte liegt daneben, und dann
+  stimmt der Halter nur noch in 12 bis 25 %. Mit hrp1 gehen so 25 bis 31 Punkte Halter-Übereinstimmung
+  verloren.
+- **Steigung:** hr-nods → hrp1 (960 px) bringt +11,5 Punkte Ballpfad und +13,5 Punkte Halter auf
+  gehaltenen Bällen. Ein Punkt Ball ist hier also gut ein Punkt Halter.
+- **960 gegen 1280 px mit Tracking:** Der Pfad ist gleich gut (68,0 gegen 67,4 %), der Halter auf
+  gehaltenen Bällen aber +6 Punkte (69,4 gegen 75,4 %). 1280 px kostet auf dieser CPU 37 % mehr
+  Laufzeit (377 gegen 515 s pro Videominute, mit YOLOX).
+- Freie Bälle: Mit Gold-Ball bekommt ein freier Ball in 36,8 % trotzdem einen Halter (Ball nahe
+  bei Spielern). Das ist eine Eigenschaft der Halter-Regel, nicht des Netzes.
+- Vorbehalt: 42 Clips, keine Bootstrap-Intervalle; die Punkte innerhalb eines Clips hängen
+  zusammen. Die Unterschiede von 6 Punkten (960/1280) sind darum nur ein Hinweis.
+- Folgerung: Weitere GPU-Stunden gehören ins Ballnetz (hrp mit allen Daten), nicht in den
+  Ballhalter.
