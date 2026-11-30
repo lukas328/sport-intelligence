@@ -1693,3 +1693,52 @@ nichts; kein zweiter Versuch.
   Sonst bleibt Rate 4. Das Ergebnis wird in jedem Fall hier dokumentiert; bei «übernehmen» folgt
   die Umstellung als eigener kleiner PR.
 
+### «Kein Besitz» aus Anwurf-Formation und leerem Feld: vorab festgelegt (Audit, 2026-11-26)
+
+Auftrag: Das Produkt vergibt in Sekunden ohne Ballbesitz meist ein Team (76.4 % auf den
+eingefrorenen Ballbesitz-Labels, «Stand 26.11.»). Nicht wiederholt, was schon verworfen ist
+(Hallenuhr, Bewegung, `no_play`, Pfiff, Pfiff + Bewegung; `produkt-audit-2026-11.md`). Neu sind
+Signale aus den Seiten (#179) und der Anwurf-Formation. Daten: Horgen H1 und H2 (je 609 s,
+Ballbesitz-Truth `ml/integration/possession/labels/truth.json`, LLM, sha256 fb1ae31a…), Tracks mit
+main gerechnet. Ein Spiel, zwei Halbzeiten: «nach Spiel validieren» geht hier nur als Halbzeit gegen
+Halbzeit; das ist eine Grenze der Messung.
+
+**Vorab festgelegt (vor jedem Vergleich mit den Labels):**
+- **A Anwurf-Formation:** In einer Sekunde stehen mindestens 4 Feldspieler je Team auf dem Feld,
+  und mindestens 80 % der Feldspieler jedes Teams stehen in der eigenen Hälfte (welche Hälfte das
+  Team verteidigt, aus den Seiten des Produkts). Gilt mindestens 3 s in Folge -> tot.
+- **E Ereignis Anwurf:** Die 15 s vor jedem `throw_off`-Ereignis des Produkts sind tot.
+- **L leeres Feld:** Weniger als die Hälfte der im Clip üblichen Feldspieler (Median pro Sekunde)
+  steht auf dem Feld, mindestens 5 s in Folge -> tot (Time-out, Spieler an der Bank).
+- **Hauptregel H = A oder E oder L.** Tote Sekunden bekommen kein Team, sonst gilt die
+  Positionsregel unverändert.
+- **Klarer Gewinn** (wie `dead_eval.py`): richtig über alle Sekunden mindestens 5 Punkte höher als
+  die Positionsregel allein, 95-%-CI (20-s-Block-Bootstrap) über 0, auf den Sekunden mit Team
+  höchstens 2 Punkte schlechter, und in beiden Halbzeiten einzeln besser. Berichtet werden dazu
+  Präzision und Recall «tot» sowie der Anteil der Sekunden ohne Besitz, die ein Team bekommen.
+
+**Ergebnis (nach der Festlegung gemessen, `ml/integration/possession/formation_dead_eval.py`,
+`ml/integration/results/possession_formation_dead.json`): kein klarer Gewinn, nicht ins Produkt.**
+
+| Signal | markiert | Präzision tot | Recall tot | richtig alle Sek. | richtig Team-Sek. | Team in Sek. ohne Besitz |
+|---|---|---|---|---|---|---|
+| Positionsregel allein | | | | 66.2 % | 76.6 % | 76.4 % |
+| A Anwurf-Formation | 0 | | | 66.2 % | 76.6 % | 76.4 % |
+| E 15 s vor `throw_off` | 0 | | | 66.2 % | 76.6 % | 76.4 % |
+| L leeres Feld | 87 | 46 % | 17 % | 67.6 % | 76.2 % | 67.8 % |
+| H = A oder E oder L | 87 | 46 % | 17 % | 67.6 % | 76.2 % | 67.8 % |
+
+- H minus Positionsregel: +1.4 Punkte über alle Sekunden (CI 0 bis +3.7), auf den Team-Sekunden
+  −0.4; H1 +2.9, H2 0. Verfehlt die 5 Punkte und «in beiden Halbzeiten besser».
+- **Warum A und E nichts markieren** (nur aus den Signalen geprüft, ohne Labels):
+  - Das Produkt findet in beiden 10-min-Clips keinen einzigen `throw_off`, obwohl in beiden Tore
+    fallen. Die Anwurf-Erkennung greift auf echten Bildern nicht (auf synthetischen Daten schon).
+  - Die Kamera folgt dem Ball und zeigt selten beide Teams ganz: im Median 4 bis 5 Feldspieler je
+    Team im Bild auf dem Feld; «mindestens 4 je Team und 80 % in der eigenen Hälfte» kommt in 1218 s
+    keine einzige Sekunde vor. Die Formation nach dem Tor ist mit dieser Kamera nicht beobachtbar.
+- Folge: «kein Besitz» bleibt offen. Was es bräuchte, ist ein Signal, das ohne ganzes Feld
+  auskommt: der Torpfiff mit Pfiffpaar (Plan Pfiff, Fenster um `goal_ms` −8 bis +4 s, braucht Spiele
+  mit Ton), erkannte Tore aus Prüfen oder der Hallentafel (dann die Sekunden bis zum Wiederanpfiff),
+  oder ein ruhender Ball in der Spielfeldmitte. Mit nur einem Spiel ist jede weitere Regel hier
+  ohnehin schwach validiert.
+
