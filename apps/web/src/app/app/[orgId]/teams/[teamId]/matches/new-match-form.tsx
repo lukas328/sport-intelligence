@@ -7,6 +7,7 @@ import { useOptionalShell } from "@/components/shell/context";
 import { useId, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { KitFields } from "@/components/domain/kit-fields";
+import { PlayerNumbersField } from "@/components/domain/player-numbers-field";
 import { Alert } from "@/components/ui/card";
 import { Input, Select } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
@@ -40,6 +41,8 @@ export function NewMatchForm({ orgId, teamId }: { orgId: string; teamId: string 
   const [kits, setKits] = useState<Kits>(() => ({ ...KIT_DEFAULTS, own: shell?.org.primary_color ?? KIT_DEFAULTS.own }));
   // the opponent's colour counts as said only when somebody picked it (never a default: unknown stays unknown)
   const [opponentPicked, setOpponentPicked] = useState(false);
+  // «Spieler automatisch erkennen»: off unless asked (a CPU analysis takes about twice as long)
+  const [playerNumbers, setPlayerNumbers] = useState(false);
   const trainingAllowed = shell?.teams.find((x) => x.id === teamId)?.team_features ?? false;
   const [training, setTraining] = useState(false);
   const [away, setAway] = useState(false);
@@ -80,6 +83,7 @@ export function NewMatchForm({ orgId, teamId }: { orgId: string; teamId: string 
         kit_own_gk: kits.own_gk,
         ...(opponentPicked ? { kit_opponent: kits.opponent, kit_opponent_gk: kits.opponent_gk } : {}),
         kit_referee: kits.referee,
+        player_numbers: playerNumbers,
         format: chosenFormat as (typeof FORMATS)[number],
       },
     });
@@ -179,6 +183,9 @@ export function NewMatchForm({ orgId, teamId }: { orgId: string; teamId: string 
                 }}
               />
             </fieldset>
+            <div className="sm:col-span-2">
+              <PlayerNumbersField checked={playerNumbers} onChange={setPlayerNumbers} />
+            </div>
           </div>
         </details>
         <div className="pt-2 sm:col-span-2">

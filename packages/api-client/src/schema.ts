@@ -8674,6 +8674,12 @@ export interface components {
             /** Periods */
             periods?: number | null;
             /**
+             * Player Numbers
+             * @description read the shirt numbers (who is who) when the analysis runs on a CPU: about twice the analysis time; a GPU analysis always reads them (PublicConfig.player_numbers_option)
+             * @default false
+             */
+            player_numbers?: boolean;
+            /**
              * Scouting Other
              * @description scouting: the team the opponent plays against; it takes the own side in the analysis (kit_own is its shirt colour)
              */
@@ -8841,6 +8847,12 @@ export interface components {
             period_s: number;
             /** Periods */
             periods: number;
+            /**
+             * Player Numbers
+             * @description shirt numbers asked for on a CPU analysis (see MatchCreate)
+             * @default false
+             */
+            player_numbers?: boolean;
             /** @description uploads and processing while they run and a while after (services/progress); only in the single match read */
             progress?: components["schemas"]["MatchProgressOut"] | null;
             /** Report Extra */
@@ -9039,6 +9051,11 @@ export interface components {
             period_s?: number | null;
             /** Periods */
             periods?: number | null;
+            /**
+             * Player Numbers
+             * @description see MatchCreate; for the next analysis, null: unchanged
+             */
+            player_numbers?: boolean | null;
             /** Score Opponent */
             score_opponent?: number | null;
             /** Score Own */
@@ -10539,6 +10556,8 @@ export interface components {
             mail_enabled: boolean;
             /** Max Video Bytes */
             max_video_bytes: number;
+            /** Player Numbers Option */
+            player_numbers_option: boolean;
             /** Site Url */
             site_url: string;
             /** Support Email */

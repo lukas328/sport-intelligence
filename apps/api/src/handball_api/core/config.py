@@ -43,6 +43,9 @@ class Settings(BaseSettings):
     s3_public_endpoint_url: str | None = None
     upload_part_size: int = 16 * 1024 * 1024  # min 5 MiB (S3), 2 GB = 128 parts
     max_video_bytes: int = 40 * 1024**3
+    # the analysis worker runs on a GPU: it always reads the shirt numbers, so the match form
+    # does not offer «Spieler automatisch erkennen» (on a CPU it doubles the analysis time)
+    analysis_gpu: bool = False
     presign_ttl_s: int = 3600
     # HLS segments straight from storage (ADR 002 point 7): the API still serves the playlists
     # (authorisation, joined parts) but writes presigned GET URLs on the public endpoint into

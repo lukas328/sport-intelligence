@@ -2027,7 +2027,9 @@
     "isTraining": "Trainingsvideo (ohne Gegner)",
     "minutes": "Minuten pro Abschnitt (eigenes Format)",
     "periods": "Abschnitte",
-    "saveFormat": "Format speichern"
+    "saveFormat": "Format speichern",
+    "playerNumbers": "Spieler automatisch erkennen (dauert etwa doppelt so lange)",
+    "playerNumbersHint": "Erkennt Spieler über die Rückennummern; die Analyse dauert dann etwa doppelt so lange. Ohne das Häkchen ordnest du Spieler bei Bedarf von Hand zu, Torschützen kommen aus dem Spielbericht. Gilt für die nächste Analyse."
   },
   "search": {
     "title": "Szenen suchen",

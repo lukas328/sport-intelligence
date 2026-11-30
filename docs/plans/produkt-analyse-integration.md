@@ -1881,6 +1881,68 @@ klassischer Siebensegment-Leser ohne neues Modell. Vor dem Bau geprüft, nur an 
   Original, aber nur für das kleine Fenster um die gefundene Tafel.
 
 
+### Rückennummern auf der CPU aus: was das Produkt verliert, vorab festgelegt (2026-11-30)
+
+Frage von Lukas: Braucht das Produkt die Rückennummern? Auf der CPU kosten sie 1.42 x von etwa
+2.45 x Videolänge (Plan «Laufzeit der Analyse auf der CPU»). Ohne sie wäre ein ganzes Spiel auf 2
+vCPU in etwa 0.8 x analysiert, also in unter 2 h (Prüfpunkt 1, PR #198).
+
+**Messung** auf denselben Dev-Daten und mit denselben Skripten wie im Stand vom 26.11.
+(`docs/plans/stand-2026-11-26.md`), Code von main. Einmal wie gespeichert, einmal mit allen
+Nummernlesungen aus den gespeicherten Beobachtungen entfernt (dasselbe wie ein Lauf ohne
+NumberReader, weil die Nummern nichts anderes in der Beobachtung ändern):
+
+- Seiten: `ml/eval/sides_dev.py` auf Horgen H1, H2 (je 5 min), mit und ohne Torhüter.
+- Ballbesitz: `ml/integration/possession/poss_eval.py score`, Tracks aus den 609-s-Beobachtungen
+  neu gerechnet.
+- Teamreinheit: `ml/eval/track_purity.py` auf Horgen H1, H2.
+- Kandidaten: `goalcandidates.from_observations` liest nur Kamera und Personen. Ich prüfe auf den
+  49 Dev-Segmenten, ob die Listen gleich bleiben.
+- Wer ist wer: `ml/eval/identity_dev.py` mit und ohne `--roster`.
+
+**Regel, vor der Messung:** «Nummern auf der CPU standardmässig aus» trägt die Messung, wenn ohne
+Nummern alle diese Bedingungen gelten:
+
+1. Seiten: auf H1 und H2 je höchstens 1 Prozentpunkt weniger richtig, mit und ohne Torhüter.
+2. Ballbesitz: Sekunden richtig und Präzision je höchstens 1 Prozentpunkt tiefer.
+3. Teamreinheit: höchstens 1 gemischter Feld-Track mehr je Clip, Anteil fremder Blicke höchstens 1
+   Prozentpunkt höher.
+4. Kandidaten: Wurf- und Tor-Listen identisch.
+
+«Wer ist wer» darf leiden, das ist erwartet. Die Messung beziffert, wie viel verloren geht (richtig
+/ falsch von 27, benannte Zeit, mit und ohne Kader). Hält eine der Bedingungen 1 bis 4 nicht, leiden
+nicht nur die Identitäten, und der Entscheid geht mit den Zahlen an die Hauptsitzung zurück.
+
+**Ergebnis (2026-11-30):**
+
+| Messung | mit Nummern | ohne Nummern | Bedingung |
+|---|---|---|---|
+| Seiten H1 / H2 mit Torhütern: richtig | 100 / 100 % | 100 / 100 % | 1 erfüllt |
+| Seiten H1 / H2 ohne Torhüter: richtig | 100 / 100 % | 100 / 100 % | 1 erfüllt |
+| Ballbesitz: Sekunden richtig | 75.21 % | 75.42 % | 2 erfüllt |
+| Ballbesitz: Präzision | 96.01 % | 95.01 % (−0.998 Pp) | 2 erfüllt, knapp |
+| Ballbesitz: Abdeckung | 78.3 % | 79.4 % | - |
+| Ballbesitz: Team vergeben in Sekunden ohne Besitz (tiefer ist besser) | 72.5 % | 75.5 % | - (schlechter) |
+| Teamreinheit H1: gemischt, fremde Blicke | 1, 2.8 % | 1, 2.8 % | 3 erfüllt |
+| Teamreinheit H2: gemischt, fremde Blicke | 0, 3.2 % | 0, 3.2 % | 3 erfüllt |
+| Tracks H1 / H2 (Reinheit), Median-Länge H1 | 136 / 136, 18.5 s | 141 / 134, 17.9 s | - |
+| Wurf- und Tor-Kandidaten, 49 Dev-Segmente | - | byte-gleich | 4 erfüllt |
+| Wer ist wer: richtig / falsch von 27, benannte Zeit | 11 / 0, 23.2 % | 0 / 0, 0 % | erwartet |
+| Wer ist wer mit Kader | 14 / 0, 26.8 % | 0 / 0, 0 % | erwartet |
+
+- Alle vier Bedingungen sind erfüllt; ohne Nummern fällt nur «wer ist wer» weg.
+- **Die Ballbesitz-Präzision liegt auf der Grenze**, nicht klar darunter, auf einem Spiel (zwei
+  Clips). Ohne Nummern vergibt das Produkt in Sekunden ohne Besitz öfter ein Team (+3 Pp).
+- **Ballbesitz «mit Nummern» nachträglich gelesen:** Die 609-s-Beobachtungen vom Staging-Lauf
+  enthielten keine Nummern; der Ballbesitz im Stand vom 26.11. war also schon ohne Nummern
+  gemessen. Für «mit Nummern» wurden die Nummern auf den gespeicherten Boxen gelesen (gleicher
+  `NumberGate`, gleicher Zeitdeckel 1.5 x; Boxen und Proxy stimmen auf 2 px überein). Das lief
+  unter Last, darum blieben mehr Nummernbilder aus als in einem ungestörten Lauf (H1 1637 statt
+  etwa 650). Der Fall «mit Nummern» hat also eher zu wenige Lesungen; der echte Unterschied kann
+  etwas grösser sein.
+- Die Messung «ohne Nummern» entfernt die Lesungen aus den gespeicherten Beobachtungen. Das ist
+  gleich wie ein Lauf ohne Leser: Die Nummern ändern sonst nichts an der Beobachtung.
+
 ### Laufzeit der Analyse auf der CPU (Produkt-Audit, 2026-11-30)
 
 Auftrag der Hauptsitzung: die etwa 6 h pro Spiel belegen und den grössten Brocken kürzen, ohne
