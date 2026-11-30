@@ -1458,3 +1458,425 @@ Verknüpfungen unter 10 % falsch. Dev-Clips Horgen H1/H2, nie Endtest.
   Nicht klar besser in allen Zielen: **im Produkt aus** (`LONG_LINKS = False`, heutiges Verhalten
   unverändert, geprüft: gleiche Zahlen wie vorher). Einschalten nach einem Test auf einem weiteren
   Spiel mit derselben Sichtprüfung.
+
+**Nachtrag: zweites Spiel (ATVKVBasel–YellowWinterthur2, Segment s1, 3 min, 2026-11-26).** Gleiche
+Regeln, Dev. Das Segment s3 liess sich mit der eigenen Kamerabewegung nicht automatisch kalibrieren
+(Tor-Score knapp unter der Schwelle), darum nur s1.
+
+- **Labels:** 100 Detektionen alle 3 s (70 Feldspieler, 30 am Feldrand oder in fremder Farbe),
+  zweifach in gemischter Reihenfolge beschriftet, 99 übereinstimmend: 9 Feldspieler mit sichtbarer
+  Nummer, 71 ohne lesbare Nummer, 17 Schiedsrichter, Bank oder Zuschauer, 2 Torhüter. Die Labels
+  liegen nur im Messordner (das Spiel hat keine Kaderliste im Repo); wenige sichtbare Nummern, darum
+  zählt hier vor allem die Sichtprüfung.
+
+| Variante | richtig | falsch | benannte Zeit | Nicht-Feldsp. benannt | Nicht-Feldsp. als Spieler | Median | Tracks |
+|---|---|---|---|---|---|---|---|
+| heute (bis 4 s) | 2 von 9 | 1 | 16.3 % | 1 von 17 | 9 von 17 | 24.2 s | 88 |
+| Filter, bis 8 s | 2 | 1 | 15.0 % | 1 | 9 | 20.4 s | 84 |
+
+- **Sichtprüfung** der neuen Verknüpfungen über 4 s (Filter, bis 8 s): 3 von 16 klar falsch (gelb
+  an Schiedsrichter, schwarz an gelb, schwarz an gelb mit Ball), 2 unklar (Überdeckung zweier
+  Spielerinnen am Stückende). 19 % klar falsch, trotz Teambedingung: die Farbblicke am Stückende
+  stammen dort aus Überdeckungen.
+- **Bewertung über beide Spiele:** klar falsch zusammen etwa 11 % (Horgen etwa 7 bis 8 von 78, ATV 3
+  von 16), also über der 10-%-Grenze. Auf ATV keine Zunahme der benannten Zeit (16.3 -> 15.0 %) und
+  ein kürzerer Median, weil der Feldrand-Filter Stücke herausnimmt, die heute schon kurz verknüpft
+  werden. Falsch benannt und Nicht-Feldspieler unverändert. **Kriterium nicht erfüllt, bleibt aus.**
+  Nächster Hebel wäre die Teamfarbe am Stückende nur aus Blicken ohne Überdeckung.
+
+**Nachtrag: Endfarbe nur aus freien Blicken (2026-11-26).** Auf dem zweiten Spiel
+(ATVKVBasel–YellowWinterthur2 s1, Nachtrag dazu mit #179) waren 3 von 16 neuen Verknüpfungen klar
+falsch, Ursache schien die Überdeckung am Stückende. Darum: jede Farbprobe merkt sich, ob die
+Personenbox zu mindestens 15 % von einer anderen bedeckt war; die Teamfarbe am Stückanfang und
+-ende kommt nur aus freien Blicken (bis 5 unter den ersten oder letzten 15, mindestens 3, sonst
+kein Team und keine lange Verknüpfung). Gleiche Regeln, beide Spiele, Dev.
+
+| Spiel | richtig | falsch | benannte Zeit | Nicht-Feldsp. benannt | Median | neue Verknüpfungen über 4 s | klar falsch |
+|---|---|---|---|---|---|---|---|
+| Horgen H1/H2 | 12 von 33 | 2 | 29.8 % (heute 23.2) | 9 von 72 (heute 7) | 28.0 s | 63 (vorher 78) | 9 (14 %) |
+| ATV s1 | 2 von 9 | 1 | 17.5 % (heute 16.3) | 1 von 17 (heute 1) | 20.3 s | 12 (vorher 16) | 2 (17 %) |
+
+- Zusammen 11 von 75 klar falsch (etwa 15 %), dazu etwa 20 % unklar. Die Regel nimmt
+  Verknüpfungen weg, aber nicht die falschen: die meisten klaren Fehler verbinden einen Spieler mit
+  einem Schiedsrichter, Betreuer oder einer Person an der Bank in Schwarz oder Grau (Horgen 7 von 9,
+  ATV 1 von 2), nicht zwei Spieler in Überdeckung.
+- **Kriterium nicht erfüllt, `LONG_LINKS` bleibt aus.** Der Code (Branch `claude/end-colour-clean`)
+  wirkt nur mit dem Schalter und wird nicht gemergt. Ein weiterer Hebel müsste Schiedsrichter und
+  Betreuer vor dem Verknüpfen sicher erkennen (Rolle statt Farbabstand), nicht die Überdeckung.
+
+**Nachtrag: Nicht-Spieler über die Rolle (Branch `claude/long-links-roles`, 2026-11-26).** Zusätzlich
+zum Feldrand-Filter werden vor dem langen Verknüpfen Rohstücke als Nicht-Spieler genommen (nicht
+verknüpft, keine Nummer), ohne neues Modell: (1) der Median der Trikotfarbe fällt in den
+«referee»-Cluster von `relabel_by_clusters` (ab 10 Farbblicken), ausser das Stück steht mehrheitlich
+innerhalb 6.5 m eines Tores (Torhüter, vgl. #147); (2) die Mehrheit der Positionen liegt auf
+Bank-Strecken der Bankregel (`bench.bench_frames`: still, jenseits einer Seitenlinie).
+
+- Gefangen werden pro Clip nur etwa 5 Stücke mehr als mit dem Feldrand-Filter (ATV 13 statt 17
+  Rand-Stücke plus 5, Horgen H1 11 plus 5). Die meisten Stücke sind zu kurz für den Cluster
+  (H1: 119 von 210 mit mindestens 10 Blicken), und auf ATV trägt ein Team Schwarz wie die Betreuer.
+- Sichtprüfung: Horgen 9 von 61 klar falsch (dieselben Fehler wie zuvor, die zwei weggefallenen
+  Verknüpfungen waren richtige), ATV unverändert 2 von 12. Zusammen 11 von 73, etwa 15 %. Zahlen
+  sonst wie zuvor (Horgen benannte Zeit 28.6 %, Nicht-Feldspieler benannt 8 von 72).
+- **Kriterium nicht erfüllt, `LONG_LINKS` bleibt aus, Code wird nicht gemergt.** Die Bilder zeigen
+  den Grund: in den falschen Verknüpfungen enthält meist schon ein Rohstück selbst den Wechsel
+  (Spieler, dann Schiedsrichter oder Betreuer daneben). Das ist ein ID-Wechsel des Trackers
+  innerhalb eines Stücks, kein Fehler des Verknüpfens; ein Filter auf ganze Stücke sieht ihn nicht.
+  Weitere Hebel für lange Verknüpfungen erst nach einer Massnahme gegen Wechsel im Tracker.
+
+### Spielfeldseiten ohne Torhüter (Audit, 2026-11-26)
+
+Ohne Seiten gibt es keine Ereignisse (`missing: goalkeepers`), keinen Team-Vorschlag und kein
+`goal_by_sides`. Bisher kamen die Seiten nur aus Torhüter-Tracks. Gemessen auf den Testclips
+Horgen H1 (1. Halbzeit) und H2 (2. Halbzeit), Dev, nie Endtest.
+
+- **Labels:** `ml/gold/data/sides_dev_v1.json`. Welches Tor das gelbe Team (home) verteidigt, auf
+  zwei unabhängigen Sätzen von je sechs Bildern pro Clip, in denen beide Teams in einer Hälfte
+  stehen: Wer an der 6-m-Linie die Mauer bildet, verteidigt dieses Tor. Beide Blicke stimmen
+  überein (H1 rechts, H2 links: Seitenwechsel zur Pause). Ein Staging-Lauf aus einer anderen Halle
+  (90c0bf9a) liess sich auf den Bildern nicht sicher beschriften und ist nicht dabei.
+- **Neues Signal** (`events.formation_vote`, Schalter `FORMATION_VOTES`, an): Stehen in einem
+  200-ms-Bin mindestens 3 Feldspieler-Tracks je Team und beide Mediane mehr als 5 m in derselben
+  Hälfte, verteidigt das Team das Tor, dessen Median näher an der Torlinie liegt (die Mauer steht
+  zwischen den Angreifern und dem Tor). Die Stimme zählt wie eine Torhüter-Stimme, das bestehende
+  Fenster und die 45-s-Mindestdauer bleiben. Dazu gilt die erste Seite ab Videobeginn statt erst
+  ab der ersten Stimme (Seitenwechsel nur zur Pause).
+- **Ergebnis** (`ml/eval/sides_dev.py`, Anteil der Videozeit richtig / falsch / unbekannt):
+
+| Clip | Torhüter | vorher | neu |
+|---|---|---|---|
+| H1 | da | 100 / 0 / 0 %, 7 Ereignisse | 100 / 0 / 0 %, 7 |
+| H1 | weggenommen | 0 / 0 / 100 %, keine Ereignisse | 100 / 0 / 0 %, 7 |
+| H2 | da | 98.2 / 0 / 1.8 %, 8 | 100 / 0 / 0 %, 9 |
+| H2 | weggenommen | 0 / 0 / 100 %, keine | 100 / 0 / 0 %, 9 |
+
+- Rohstimmen des Signals: H1 104 zu 9, H2 114 zu 16 für die richtige Seite. Auf dem Staging-Lauf
+  90c0bf9a (ohne Labels) stimmt es mit den Torhütern überein (beide «home links»; das Signal ab 3 s,
+  die Torhüter erst ab 60 s).
+- **Grenze:** zwei Clips eines Spiels, eine Kamera. Die Ablation (Torhüter weggenommen) bildet den
+  Staging-Fall nach, ist aber kein zweites Spiel. Kriterium erfüllt (falsch steigt nicht, unbekannt
+  sinkt von 100 % auf 0 %), darum im Produkt. Sobald kalibrierte Segmente eines weiteren Spiels
+  da sind, dort mit derselben Beschriftung nachmessen.
+
+**Nachtrag: zweites Spiel (ATVKVBasel–YellowWinterthur2, Segment s1, 3 min, 2026-11-26).** Labels
+wie oben aus zwei unabhängigen Bildsätzen, übereinstimmend: home (gelb) verteidigt rechts.
+
+| Torhüter | vorher | neu |
+|---|---|---|
+| da | 100 / 0 / 0 % | 100 / 0 / 0 % |
+| weggenommen | 0 / 0 / 100 %, keine Ereignisse | 100 / 0 / 0 %, 5 Ereignisse |
+
+Rohstimmen 684 zu 64 für die richtige Seite. Damit auf einem zweiten Spiel mit anderer Halle und
+anderen Trikotfarben bestätigt, keine falsche Zuordnung. Segment s3 liess sich mit der eigenen
+Kamerabewegung nicht kalibrieren und fehlt.
+
+### Farbsprung im Tracker: Rohstücke an Trikotwechseln schneiden (Audit, 2026-11-26)
+
+Ursache der falschen langen Verknüpfungen (Abschnitt «Feldrand-Filter»): meist enthält schon ein
+Rohstück des Trackers den Wechsel von einem Spieler zu einem Schiedsrichter, Betreuer oder Spieler
+des anderen Teams daneben. Darum werden die Rohstücke vor dem Verknüpfen geschnitten
+(`pipeline.cut_at_shirt_changes`, Schalter `COLOUR_CUT`). Dev, nie Endtest.
+
+- Jeder freie Farbblick (keine andere Personenbox deckt 15 % oder mehr der Box) bekommt eine
+  Klasse: home, away oder keine Mannschaft (`shirt_team`, mehr als 15 von beiden Teamfarben). Die
+  Klasse eines Blicks ist die Mehrheit im Fenster von 1 s; Strecken unter 1.5 s gehen an den
+  längeren Nachbarn (Hysterese). Zwischen zwei Strecken wird in der Mitte geschnitten; Farbproben,
+  Nummernlesungen, Aussehen- und Rollenblicke wandern mit.
+- **Ergebnis** (heute gegen Schnitt, gleiche Labels wie #160 und «Feldrand-Filter»):
+
+| Messung | heute | Schnitt |
+|---|---|---|
+| Horgen, `ml/eval/identity_dev.py`: richtig / falsch von 27 sichtbaren Nummern | 10 / 1 | **12 / 0** |
+| Horgen, benannte Zeit (identity_dev) | 24.6 % | 23.2 % |
+| Horgen mit Nicht-Feldspieler-Labels: richtig / falsch von 33 | 11 / 2 | **13 / 1** |
+| Horgen: Nicht-Feldspieler benannt / als Spieler geführt (von 72) | 7 / 22 | **5 / 14** |
+| Horgen: gemischte Tracks (beide Teamfarben je mindestens 25 %) | 1 von 152 | 1 von 154 |
+| Horgen: Tracks, Median-Länge | 250, 24.8 s | 275, 20.5 s |
+| ATV s1: richtig / falsch von 9 | 2 / 1 | 2 / 1 |
+| ATV s1: benannte Zeit | 16.3 % | 17.5 % |
+| ATV s1: Nicht-Feldspieler benannt / als Spieler (von 17) | 1 / 9 | 1 / 9 |
+| ATV s1: gemischte Tracks | 1 von 55 | 2 von 55 |
+| ATV s1: Tracks, Median-Länge (68 Schnitte) | 88, 24.2 s | 81, 29.7 s |
+
+- **Bewertung:** Falsch benannt sinkt auf Horgen (2 -> 1 bzw. 1 -> 0), auf ATV gleich; richtig
+  benannt steigt (Horgen +2), die benannte Zeit sinkt auf Horgen um 1.4 Prozentpunkte und steigt auf
+  ATV um 1.2. Deutlich weniger Schiedsrichter und Betreuer laufen als Spieler (Horgen 22 -> 14). Der
+  Median sinkt auf Horgen, weil Stücke mit zwei Personen jetzt zwei Tracks sind (gewollt); auf ATV
+  steigt er, weil die sauberen Stücke danach besser verknüpft werden. Gemischte Tracks auf ATV 1 ->
+  2 von 55 (ein Track, innerhalb des Rauschens). Kriterium erfüllt, **im Produkt an**.
+- Grenze: zwei Spiele, wenige sichtbare Nummern auf ATV (9).
+- **Lange Verknüpfungen mit Schnitt neu geprüft** (`LONG_LINKS`, bis 8 s, Feldrand-Filter und
+  Teambedingung aus freien Blicken): Horgen richtig / falsch 13 / 1 (wie ohne), benannte Zeit 23.8 %
+  (ohne 22.0), Nicht-Feldspieler benannt 4 von 72, 83 neue Verknüpfungen über 4 s; ATV s1 aber
+  falsch 1 -> 4 (eine Spielerin mit der 44 wird über eine lange Verknüpfung zur 9), benannte Zeit
+  25.0 % (ohne 17.5), Median 29.7 -> 14.9 s, Sichtprüfung 3 von 17 klar falsch (zweimal Spielerin an
+  Person an der Bank, einmal umgekehrt), 2 unklar. Falsch benannt über beide Spiele 2 -> 5:
+  **Kriterium nicht erfüllt, `LONG_LINKS` bleibt aus** (die Sichtprüfung der 83 Horgen-Verknüpfungen
+  ändert daran nichts und wurde nicht gemacht). Der Schnitt allein bleibt an.
+- **Nachtrag: Spielfeldseiten.** Bei der Gesamtmessung fiel auf, dass der Schnitt die Seiten auf
+  Horgen H2 verschlechterte (100 -> 94.6 % richtig, die letzten 16 s falsch). Zwei Ursachen:
+  1. Der Torhüter trägt eine eigene Farbe («keine Mannschaft») und sein Track wurde in Stücke unter
+     10 s geschnitten, die die Positionsregel nicht mehr als Torhüter nimmt. Behoben: ein Stück, das
+     mehrheitlich innerhalb 6.5 m eines Tores steht, wird nicht geschnitten.
+  2. Am Ende von H2 zeigen die Formationsstimmen auch ohne Schnitt auf die falsche Seite (270 bis
+     300 s: 75 zu 66, mit Schnitt 63 zu 39), und die letzte Strecke galt schon nach 15 s. Neu
+     `events.LAST_SIDE_MS` 30 s: ein 16-s-Kippen am Videoende zählt nicht mehr, ein echter
+     Seitenwechsel mit 40 s Rest (synthetischer Test) weiterhin.
+  - Danach Seiten mit und ohne Schnitt auf Horgen H1, H2 und ATV s1 je 100 % richtig, mit und ohne
+    Torhüter. Die Zahl der Ereignisse steigt mit Schnitt (H1 7 -> 9, H2 9 -> 12); ob die
+    zusätzlichen richtig sind, ist nicht beschriftet.
+  - Wer ist wer mit Torhüter-Ausnahme (`identity_dev.py`): richtig 10 -> 11 von 27, falsch 1 -> 0,
+    benannte Zeit 24.6 -> 23.2 %; mit Kader 13 / 0 / 27.5 % -> 14 / 0 / 26.8 %. Nicht-Feldspieler
+    benannt 7 -> 4, als Spieler 22 -> 14 von 72; ATV unverändert wie oben.
+
+### Weniger Fehlalarme bei den Wurf- und Tor-Kandidaten (Audit, 2026-11-26)
+
+Auftrag: Präzision der Kandidaten deutlich hoch bei mindestens 95 % des heutigen Tor-Recalls im
+Fenster. Ohne Prüfen-Antworten (Q-DATA-4 offen), auf den eingefrorenen LLM-Abwurfmarken
+(`ml/gold/data/shot_release_dev_llm.json`), 49 Dev-Segmente aus 13 Spielen, Spiel für Spiel
+ausgelassen, Endtest nicht gelesen. Nicht wiederholt, was #145 und A1 schon zeigten (Kamera,
+Spielerbewegung, Ballpfad tragen nichts über den Wert hinaus).
+
+- **Neue Merkmale ohne Kalibrierung** (`ml/integration/shot_stage2/feats.py`): Fusspunkte aller
+  Personen auf dem Kamera-Zylinder (2 Hz), Team jeder Person aus der Torso-Farbe (gelernte Kits),
+  Spielfeldenden aus der Streuung der Fusspunkte. Pro Kandidat in sechs Fenstern von 10 s vor bis
+  35 s nach dem Peak: Anteil Personen nahe dem angegriffenen Ende und in der Mitte, Abstand zum
+  Ende, Streuung, Abstand der Teams, Teams auf getrennten Hälften (Anwurf-Formation), Spiel kehrt
+  zum anderen Ende (Gegenstoss). Die Seiten aus den Torhütern und die Uhr gibt es auf den
+  Dev-Segmenten nicht (keine Kalibrierung, Bewegung ohne Bilder; Videos nur für 34 von 49
+  Segmenten auffindbar); die Hallentafel bräuchte die Videos.
+- **Auswertung** (`ml/integration/shot_stage2/evaluate.py`): Schwelle pro ausgelassenem Spiel aus
+  den Trainingsspielen, so dass dort 95 % des Fenster-Recalls bleiben. Verglichen mit einer höheren
+  Schwelle auf dem heutigen Wert allein. Ergebnis `ml/integration/results/shot_stage2_dev.json`.
+
+| Wurf-Kandidaten | pro Minute | in ±2 s richtig (Präzision) | sichere Würfe in ±2 s | Fenster-Recall |
+|---|---|---|---|---|
+| heute (Rate 4) | 3.86 | 20.4 % (16.3 bis 25.0) | 74.5 % (62.4 bis 86.4) | 100 % |
+| **Rate 2** (Einstellung gibt es schon) | **1.92** | **39.0 %** (32.1 bis 46.1) | **73.4 %** (62.1 bis 84.3) | 95.7 % |
+| Rate 4, Wert-Schwelle aus Training | 1.88 | 42.4 % | | 94.7 % |
+| Rate 4, logistische Regression | 1.66 | 46.3 % | | 91.5 % |
+
+| Tor-Kandidaten (Standardliste, Rate 2) | pro Minute | Präzision ±2 s | Fenster-Recall |
+|---|---|---|---|
+| heute | 1.76 | 29.3 % | 95.6 % |
+| Wert-Schwelle aus Training | 1.64 | 30.7 % | 89.7 % |
+| logistische Regression mit Merkmalen | 1.40 | 35.0 % | 92.6 % |
+| Gradient Boosting mit Merkmalen | 1.31 | 35.9 % | 85.3 % |
+
+- **Wurf-Kandidaten: der Hebel ist die Rate, kein Modell.** Mit Rate 2 statt 4 halbieren sich die
+  Kandidaten und die Präzision verdoppelt sich; von 94 sicheren Würfen geht einer verloren (ein
+  Fehlwurf: Tore 52/68 und Gehaltene 12/19 gleich, Fehlwürfe 6/7 -> 5/7). Die Merkmale heben die
+  AUC leicht (0.877 -> 0.898), erreichen die 95 % beim Fenster-Recall aber nicht.
+- **Tor-Kandidaten: kleiner Gewinn.** Die logistische Regression hebt die Präzision um 5.4 Punkte
+  (Bootstrap über Spiele 3.3 bis 8.2) bei 20 % weniger Kandidaten; der Fenster-Recall sinkt um 2.9
+  Punkte (−7.4 bis 0). Das erfüllt die 95-%-Grenze im Mittel (92.6 von 95.6), nicht aber sicher,
+  und «deutlich» ist es nicht. Wichtigste Merkmale: Personen in der Mitte vor dem Peak, Kehrt zum
+  anderen Ende danach.
+- **Fixierter Kandidat für die eine Endtest-Messung:** Wurf-Kandidaten mit Rate 2 als Standard
+  (`SHOT_DEFAULT_RATE` 4 -> 2), sonst unverändert. Die Tor-Stufe 2 wird nicht eingebaut; ein
+  echter Gewinn braucht neue Information (Prüfen-Antworten, Pfiff, Hallentafel-Sprung).
+
+### Wurf-Kandidaten mit Rate 2: Entscheidungsregel für die eine Endtest-Messung (vor der Messung, 2026-11-26)
+
+Freigabe der Hauptsitzung für genau eine Endtest-Messung des auf Dev fixierten Kandidaten
+(Abschnitt «Weniger Fehlalarme», PR #191). Geändert wird nur `SHOT_DEFAULT_RATE` 4 -> 2, sonst
+nichts; kein zweiter Versuch.
+
+- **Messung:** `ml/integration/shot_segments_eval.py score` mit Lukas' Marken
+  (`ml/gold/data/shot_endtest_marks.json`) auf den gespeicherten Endtest-Beobachtungen (Kaggle-
+  Kernels des Wurf-Endtests), Kandidaten mit dem heutigen Code neu gerechnet, einmal mit
+  `SHOT_DEFAULT_RATE` 4 und einmal mit 2. Keine Endtest-Spiele in die Warteschlange, keine neuen
+  Beobachtungen.
+- **Regel (festgelegt vor der Messung):** übernehmen, wenn auf dem Endtest
+  1. der Wurf-Fenster-Recall («-3/+8 s: shot recall») um höchstens 2 Prozentpunkte sinkt,
+  2. der Tor-Recall im Fenster («-3/+8 s: goal recall») um höchstens 2 Prozentpunkte sinkt und
+  3. die Präzision der Wurf-Kandidaten («shot cand. precision», ±2 s) steigt.
+  Sonst bleibt Rate 4. Das Ergebnis wird in jedem Fall hier dokumentiert; bei «übernehmen» folgt
+  die Umstellung als eigener kleiner PR.
+
+**Ergebnis (2026-11-30, Freigabe von Lukas, einmal gemessen):** 41 von 42 Segmenten (wie beim
+Release-Endtest fehlen bei `AT_Challenge_Lauterach_HandballTirol_2021_s1` die Beobachtungen), 129 Würfe.
+`ml/gold/data/shot_endtest_rate2.json`.
+
+| Mass | Rate 4 | Rate 2 |
+|---|---|---|
+| −3/+8 s: Wurf-Recall | 84.5 % (74.8 bis 92.6) | 69.0 % (60.0 bis 77.8) |
+| −3/+8 s: Tor-Recall | 74.7 % | 74.7 % |
+| Präzision Wurf-Kandidaten (±2 s) | 16.4 % (12.9 bis 20.2) | 29.4 % (23.4 bis 35.6) |
+| Präzision (−3/+8 s) | 24.8 % | 40.8 % |
+| Wurf-Kandidaten pro Minute | 3.57 | 1.77 |
+
+**Entscheid: Rate 4 bleibt.** Bedingung 1 verletzt: Der Wurf-Recall sinkt um 15.5 Punkte (erlaubt 2).
+Die Präzision verdoppelt sich wie auf Dev, aber auf dem Endtest kostet sie viel mehr gefundene
+Würfe als auf Dev. Kein zweiter Versuch auf dem Endtest; ein Gewinn an Präzision braucht neue
+Information pro Kandidat statt einer strengeren Schwelle.
+
+### «Kein Besitz» aus Anwurf-Formation und leerem Feld: vorab festgelegt (Audit, 2026-11-26)
+
+Auftrag: Das Produkt vergibt in Sekunden ohne Ballbesitz meist ein Team (76.4 % auf den
+eingefrorenen Ballbesitz-Labels, «Stand 26.11.»). Nicht wiederholt, was schon verworfen ist
+(Hallenuhr, Bewegung, `no_play`, Pfiff, Pfiff + Bewegung; `produkt-audit-2026-11.md`). Neu sind
+Signale aus den Seiten (#179) und der Anwurf-Formation. Daten: Horgen H1 und H2 (je 609 s,
+Ballbesitz-Truth `ml/integration/possession/labels/truth.json`, LLM, sha256 fb1ae31a…), Tracks mit
+main gerechnet. Ein Spiel, zwei Halbzeiten: «nach Spiel validieren» geht hier nur als Halbzeit gegen
+Halbzeit; das ist eine Grenze der Messung.
+
+**Vorab festgelegt (vor jedem Vergleich mit den Labels):**
+- **A Anwurf-Formation:** In einer Sekunde stehen mindestens 4 Feldspieler je Team auf dem Feld,
+  und mindestens 80 % der Feldspieler jedes Teams stehen in der eigenen Hälfte (welche Hälfte das
+  Team verteidigt, aus den Seiten des Produkts). Gilt mindestens 3 s in Folge -> tot.
+- **E Ereignis Anwurf:** Die 15 s vor jedem `throw_off`-Ereignis des Produkts sind tot.
+- **L leeres Feld:** Weniger als die Hälfte der im Clip üblichen Feldspieler (Median pro Sekunde)
+  steht auf dem Feld, mindestens 5 s in Folge -> tot (Time-out, Spieler an der Bank).
+- **Hauptregel H = A oder E oder L.** Tote Sekunden bekommen kein Team, sonst gilt die
+  Positionsregel unverändert.
+- **Klarer Gewinn** (wie `dead_eval.py`): richtig über alle Sekunden mindestens 5 Punkte höher als
+  die Positionsregel allein, 95-%-CI (20-s-Block-Bootstrap) über 0, auf den Sekunden mit Team
+  höchstens 2 Punkte schlechter, und in beiden Halbzeiten einzeln besser. Berichtet werden dazu
+  Präzision und Recall «tot» sowie der Anteil der Sekunden ohne Besitz, die ein Team bekommen.
+
+**Ergebnis (nach der Festlegung gemessen, `ml/integration/possession/formation_dead_eval.py`,
+`ml/integration/results/possession_formation_dead.json`): kein klarer Gewinn, nicht ins Produkt.**
+
+| Signal | markiert | Präzision tot | Recall tot | richtig alle Sek. | richtig Team-Sek. | Team in Sek. ohne Besitz |
+|---|---|---|---|---|---|---|
+| Positionsregel allein | | | | 66.2 % | 76.6 % | 76.4 % |
+| A Anwurf-Formation | 0 | | | 66.2 % | 76.6 % | 76.4 % |
+| E 15 s vor `throw_off` | 0 | | | 66.2 % | 76.6 % | 76.4 % |
+| L leeres Feld | 87 | 46 % | 17 % | 67.6 % | 76.2 % | 67.8 % |
+| H = A oder E oder L | 87 | 46 % | 17 % | 67.6 % | 76.2 % | 67.8 % |
+
+- H minus Positionsregel: +1.4 Punkte über alle Sekunden (CI 0 bis +3.7), auf den Team-Sekunden
+  −0.4; H1 +2.9, H2 0. Verfehlt die 5 Punkte und «in beiden Halbzeiten besser».
+- **Warum A und E nichts markieren** (nur aus den Signalen geprüft, ohne Labels):
+  - Das Produkt findet in beiden 10-min-Clips keinen einzigen `throw_off`, obwohl in beiden Tore
+    fallen. Die Anwurf-Erkennung greift auf echten Bildern nicht (auf synthetischen Daten schon).
+  - Die Kamera folgt dem Ball und zeigt selten beide Teams ganz: im Median 4 bis 5 Feldspieler je
+    Team im Bild auf dem Feld; «mindestens 4 je Team und 80 % in der eigenen Hälfte» kommt in 1218 s
+    keine einzige Sekunde vor. Die Formation nach dem Tor ist mit dieser Kamera nicht beobachtbar.
+- Folge: «kein Besitz» bleibt offen. Was es bräuchte, ist ein Signal, das ohne ganzes Feld
+  auskommt: der Torpfiff mit Pfiffpaar (Plan Pfiff, Fenster um `goal_ms` −8 bis +4 s, braucht Spiele
+  mit Ton), erkannte Tore aus Prüfen oder der Hallentafel (dann die Sekunden bis zum Wiederanpfiff),
+  oder ein ruhender Ball in der Spielfeldmitte. Mit nur einem Spiel ist jede weitere Regel hier
+  ohnehin schwach validiert.
+
+### Anwurf-Erkennung auf echten Clips (Audit, 2026-11-26)
+
+Nebenbefund aus «kein Besitz»: Die Anwurf-Erkennung (`events.detect`, `throw_off`) findet auf den
+Horgen-Clips H1 und H2 (je 609 s, mehrere Tore) keinen einzigen Anwurf. Damit fehlen auch die
+Tore, die aus dem Anwurf abgeleitet werden.
+
+- **Ursache** (nur aus den Signalen, Zählung pro 200-ms-Bin, H1 / H2 je etwa 3000 Bins): Die Regel
+  verlangt gleichzeitig mindestens 4 sichtbare Feldspieler je Team, beide Teams ganz in der eigenen
+  Hälfte (je ein Ausreisser erlaubt), einen Spieler höchstens 2.5 m vom Mittelpunkt, Median-Tempo
+  unter 1.5 m/s, mindestens 1 s lang. «Beide Teams mit 4 Sichtbaren ganz in der eigenen Hälfte»
+  kommt nur in 18 / 10 Bins vor, mit Mittelpunkt in 6 / 3, zusammen mit «ruhig» in keinem. Die
+  Kamera folgt dem Ball und zeigt beim Anwurf meist die Mitte mit einem Team (Sichtprüfung der
+  Bilder nach den Toren: Kamera parkt an der Mittellinie, ein Team um den Mittelkreis, das andere
+  ausserhalb des Bildes).
+- **Labels:** Versucht als Bildsicht auf Blättern mit einem Bild pro Sekunde von 3 bis 45 s nach
+  jedem Wurf (21 Würfe der Wurfort-Labels). Der Aufbau an der Mittellinie ist erkennbar, der Moment
+  des Anpfiffs auf dieser Auflösung aber oft nicht sicher; zweifache Labels in der nötigen Güte
+  wären mit diesen Blättern nicht ehrlich gewesen. Keine neue Regel ohne verlässliche Wahrheit.
+- **Umgesetzt (ehrlich statt still):** Ein Video von mindestens 5 min mit Seiten, aber ohne einen
+  einzigen erkannten Anwurf, meldet `missing: ["throw_offs"]` (`events.THROW_OFF_EXPECT_MS`). Die
+  Analyse-Ansicht zeigt dann «Anwürfe wurden in diesem Video nicht erkannt …, darum fehlen auch Tore
+  aus dem Anwurf» (de-CH, en, fr). Beide Horgen-Clips melden es; synthetische Spiele mit Anwürfen
+  und kurze Clips nicht (Test `test_a_long_video_without_any_throw_off_says_so`).
+- **Nächster Schritt für eine Regel, die mit dem Sichtbaren auskommt:** Kamera parkt an der
+  Mittellinie (Schwenk nahe der Mitte des Bereichs, ruhig), Spieler eines Teams sammeln sich nahe
+  der Mittellinie, danach setzt die Bewegung zu einem Tor ein, und das innerhalb von 10 bis 45 s
+  nach einem Tor-Kandidaten. Messen braucht verlässliche Anwurf-Zeiten: Bilder in voller Auflösung
+  um die Tore (0.5 s), oder die Tore aus der Hallentafel bzw. aus Prüfen als Anker.
+
+### Tore aus dem Spielstand (Hallentafel, Einblendung): vorab festgelegt (Audit, 2026-11-26)
+
+Auftrag (Q-REC-SCOREBOARD): Ein Sprung im Spielstand ist ein Tor. Das Produkt hat die Leser
+schon (`scoreboard.py` für Einblendungen mit Tesseract, `hallboard.py` für die Hallentafel mit
+PP-OCR, im GPU-Job); gemessen wurde bisher nicht, wie gut die Tore daraus stimmen. Kein Endtest.
+
+**Daten:** die zwei Clips mit eingefrorenen Tor-Labels aus #181
+(`ml/integration/whistle/goals/goals_truth.json`, LLM): Mülheim-Südpfalz H1 (480 s, 4 Tore) und
+Leimental-Arbon (600 s ab 840 s im Stream, 10 Tore). Dazu für die Frage «wo ist eine Tafel
+sichtbar» eine Sichtprüfung auf allen Clips, die lokal liegen (Horgen H1/H2 10 min, ATV s1/s3,
+Mülheim, Leimental).
+
+**Vorab festgelegt:**
+- **Lauf wie im Produkt:** `proxy.mp4`; zuerst der Einblendungs-Leser (`find_overlay`,
+  `find_fields`, `scoreboard.Reader`), ohne Einblendung `HallBoardReader` mit PP-OCRv4 und den
+  Standard-Takten (1 s, Vollbild alle 4 s, Probe alle 0.25 s); Tore aus `goals_from_board` bzw. den
+  Einblendungs-Toren, ohne offiziellen Spielstand.
+- **Tafel sicher gelesen:** mindestens 20 Lesungen mit Spielstand im Clip.
+- **Treffer:** ein Spielstand-Tor zwischen 5 s vor und 60 s nach einem Label-Tor (der Leser setzt
+  das Tor auf die erste Lesung des neuen Standes, also spät, wenn die Tafel aus dem Bild war); jedes
+  Tor zählt einmal. Recall und Präzision der Spielstand-Tore.
+- **Als Bestätigung der Kandidaten** (`goal_candidates_<clip>.json` aus #181): ein Kandidat gilt als
+  bestätigt, wenn ein Spielstand-Tor zwischen 10 s vor und 60 s nach seinem `goal_ms` liegt;
+  Präzision und Recall (Treffer ±6 s um `goal_ms` wie in #181) der bestätigten gegen alle Kandidaten.
+- **Klarer Gewinn:** auf einem sicher gelesenen Clip Spielstand-Tore mit Präzision mindestens 90 %
+  und Recall mindestens 80 %, oder als Bestätigung Präzision mindestens 20 Punkte höher bei
+  höchstens 10 Punkten weniger Recall. Ins Produkt (als Tor-Quelle oder Bestätigung) nur dann und
+  nur dort, wo die Tafel sicher gelesen wird. Zwei Clips sind wenig; das Ergebnis gilt pro Clip.
+
+**Ergebnis (nach der Festlegung gemessen, `ml/integration/scoreboard/run.py`, `evaluate.py`,
+`ml/integration/results/scoreboard_goals.json`):**
+
+- **Wo ist ein Spielstand sichtbar** (Sichtprüfung, je 6 Bilder pro Clip): auf ATV s1, s3 und
+  Leimental eine Einblendung des Streams in jedem Bild («LEI 0:0 ARB» mit Uhr); auf Horgen H1, H2
+  und Mülheim keine Einblendung, eine Hallentafel nur ab und zu und klein im Bild. Auf diesen
+  Clips also 3 von 6 mit sicher lesbarem Stand, alle drei über eine Stream-Einblendung.
+
+| Clip | Leser | Lesungen | Spielstand-Tore | Treffer (von Labels) | Präzision | Recall |
+|---|---|---|---|---|---|---|
+| Leimental (10 Tore) | Einblendung (Tesseract) | 164 OCR-Lesungen, Stand 0:0 bis 4:6 | 10 | 10 | **100 %** | **100 %** |
+| Mülheim (4 Tore) | Hallentafel (PP-OCR) | 80, alle nur Uhr, kein Stand | 0 | 0 | | 0 % |
+
+- **Leimental:** jedes Tor mit der richtigen Seite, im Median 5.0 s nach dem Label (das Tor sitzt
+  auf der ersten Lesung des neuen Standes; eins 31 s spät). Das erfüllt «klarer Gewinn» als
+  Tor-Quelle. **Das Produkt nutzt diesen Weg schon:** Einblendungs-Tore werden als Ereignisse
+  übernommen (Analyse-Ansicht «Von der eingeblendeten Anzeigetafel gelesen: N Tore»). Die
+  Messung bestätigt ihn, eine Änderung braucht es nicht.
+- **Als Bestätigung der Tor-Kandidaten** (Leimental): 32 von 40 bestätigt, Präzision 25 -> 31 %,
+  Recall 100 % gleich; +6 Punkte statt der geforderten +20. Wo die Einblendung gelesen wird,
+  sind die Spielstand-Tore selbst die bessere Quelle als bestätigte Kandidaten.
+- **Mülheim:** Die Hallentafel liefert nur die Uhr (80 Lesungen), den Stand nie: Q-REC-SCOREBOARD
+  gilt weiter (Ziffern der Tafel werden nicht gefunden). Nicht ins Produkt; der nächste Schritt
+  bleibt der im offenen Punkt genannte (Tafel über Rot auf Schwarz finden, Siebensegment-Leser).
+- **Grenze:** zwei gelabelte Clips; die Einblendung ist eine einzige Grafik (Swiss-Handball-
+  Stream). Andere Einblendungen sind nicht gemessen.
+
+**Nachtrag: Leser für die Ziffern der Hallentafel, Machbarkeit (2026-11-26).** Auftrag war ein
+klassischer Siebensegment-Leser ohne neues Modell. Vor dem Bau geprüft, nur an Bildern, ohne Labels:
+- Die Tafel in Mülheim ist keine Siebensegment-Anzeige, sondern eine LED-Tafel mit gerenderten
+  Ziffern: Uhr weiss, Stand gelb und orange auf dunkelgrün («6 12:45 4», «8 18:09 5»).
+- Warum heute kein Stand gelesen wird: Der Textdetektor (PP-OCRv4) findet nur die weisse Uhr; die
+  farbigen Ziffern daneben erkennt er nicht als Text (einmal klebt eine an der Uhr: «18:095»).
+- Versuch ohne Modell: Fenster links und rechts der gefundenen Uhr, Helligkeit als Maximum der
+  Farbkanäle, Otsu-Schwelle, nur der Erkenner. Auf drei Ansichten richtig gelesen nur die grösste
+  (6 und 4); bei den zwei anderen falsch («I/1» statt 8 und 5, «8/1» statt 8 und 5), auch im
+  Original (2336 x 1080 statt 1280 x 592 im Proxy).
+- Die Ziffern sind im Proxy 8 bis 10 px hoch, im Original etwa 15 px; die Tafel ist nur einen Teil
+  der Zeit im Bild (80 Uhr-Lesungen in 480 s). Ihre Lage relativ zur Uhr verschiebt sich mit der
+  Perspektive.
+- **Ehrlicher Stand: zu klein und zu selten für einen Leser, den man auf diesem Clip bauen und auf
+  ihm auch messen dürfte** (4 gelabelte Tore; jede Fenster- oder Schwellenwahl wäre auf den
+  Messdaten gewählt). Auf Horgen ist die Tafel noch seltener und kleiner im Bild. Nicht gebaut.
+- Was es bräuchte: Ausschnitte von Hallentafeln aus mehreren Hallen als eigenes Lern- oder
+  Abstimmset (getrennt von den Mess-Clips), dann ein Ziffern-Leser auf der Tafel-Region und Lesen
+  aus dem Original statt dem Proxy nur für dieses kleine Fenster.
+
+**Nachtrag: Abstimmset für einen Tafel-Leser, Machbarkeit und Entscheid (2026-11-26).**
+- Pool nur Trainingsseite: 163 Spiele der Segment-Bibliothek, ohne Endtest-, Dev- und
+  Testset-2-Spiele und ohne die Hallen Uznach, Eisenach, Leimental, Horgen, Cottbus, Mülheim: 51
+  Spiele in 34 Hallen. Je ein Segment, 8 Bilder, Uhr per PP-OCR gesucht: Uhr in 21 Spielen
+  (17 Hallen), davon 12 feste Stream-Einblendungen (liest das Produkt schon) und etwa 7 echte
+  Hallentafeln in 5 bis 6 Hallen (LED rot/orange), mehrere nur als Nahaufnahmen des Streams (Uhr 60
+  bis 120 px hoch), im Weitwinkel 16 bis 29 px.
+- Die Bibliothek liegt nur in 720p vor (wie der Produkt-Proxy); Originale gibt es dort nicht.
+- **Entscheid der Hauptsitzung: geparkt.** Das Abstimmset würde gerade den Fall der
+  Amateurvideos nicht abdecken (kleine Tafel im Weitwinkel). Sinnvoll erst mit Original-Uploads
+  aus echten Vereinen.
+- **Offener Punkt, mögliche Produktvoraussetzung: das Tafel-Fenster aus dem Original lesen.** Auf
+  Mülheim sind die Stand-Ziffern im Proxy 8 bis 10 px hoch, im Original (2336 x 1080) etwa 15 px;
+  der GPU-Job liest heute nur den Proxy. Ein Leser für kleine Tafeln braucht vermutlich das
+  Original, aber nur für das kleine Fenster um die gefundene Tafel.
+

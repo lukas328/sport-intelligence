@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import pytest
+
+from handball_vision import events
 from handball_vision.events import detect, score
 from handball_vision.synthetic import DEMO, SyntheticConfig, SyntheticMatch
 
@@ -43,12 +46,38 @@ def test_throw_offs_goals_possession_and_side_change() -> None:
     assert {p.outcome for p in r.possessions[:-1]} <= {"goal", "lost"}
 
 
-def test_without_goalkeepers_nothing_is_guessed() -> None:
+def test_without_goalkeepers_the_field_players_give_the_side(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """No goalkeeper tracks (keepers in the referee cluster, out of the picture): the side comes
+    from the field players' formation (`events.formation_vote`), the same side the goalkeepers
+    show, and the events are found. Without the formation votes nothing is guessed."""
     cfg = SyntheticConfig(seconds=60, restarts=True, phase_s=20)
     _, pts, teams = _positions(cfg)
+    with_keepers = detect(pts, teams)
     no_gk = {k: v for k, v in teams.items() if not v.endswith("_gk")}
-    r = detect([p for p in pts if p[1] in no_gk], no_gk)
+    field = [p for p in pts if p[1] in no_gk]
+    r = detect(field, no_gk)
+    assert [s for _, s in r.sides] == [s for _, s in with_keepers.sides] == ["left"]
+    assert r.missing == [] and any(e.type == "throw_off" for e in r.events)
+    monkeypatch.setattr(events, "FORMATION_VOTES", False)
+    r = detect(field, no_gk)
     assert r.events == [] and r.missing == ["goalkeepers"]
+
+
+def test_formation_vote_reads_the_defending_team_nearer_its_goal() -> None:
+    def g(home: list[float], away: list[float]) -> dict[str, list[tuple[float, float]]]:
+        return {"home": [(x, 10.0) for x in home], "away": [(x, 10.0) for x in away]}
+
+    # play at the right goal, the home wall at 34 m, the away attackers at 29 m: home defends right
+    assert events.formation_vote(g([33, 34, 35], [28, 29, 30])) == -1
+    assert events.formation_vote(g([28, 29, 30], [33, 34, 35])) == 1
+    # play at the left goal, home nearer x 0: home defends left
+    assert events.formation_vote(g([5, 6, 7], [10, 11, 12])) == 1
+    # around the centre line, too few players, or the teams in different halves: no vote
+    assert events.formation_vote(g([18, 20, 22], [19, 21, 23])) == 0
+    assert events.formation_vote(g([33, 34], [28, 29, 30])) == 0
+    assert events.formation_vote(g([5, 6, 7], [33, 34, 35])) == 0
 
 
 def test_half_opening_throw_off_is_not_a_goal() -> None:
@@ -138,3 +167,20 @@ def test_clear_goalkeepers_win_over_the_side_hint() -> None:
     # a wrong hint (the order of the files was wrong) does not overrule what the keepers show
     assert [s for _, s in detect(pts, teams, side_hint="right").sides] == ["left"]
     assert [s for _, s in detect(pts, teams, side_hint="nonsense").sides] == ["left"]
+
+
+def test_a_long_video_without_any_throw_off_says_so() -> None:
+    """Throw-offs that the rule cannot see (camera on the ball, teams not lined up in view) are
+    reported as missing instead of silently absent; a short clip or one with throw-offs is not."""
+    cfg = SyntheticConfig(seconds=360, restarts=False, phase_s=20, goal_share=0.0)
+    _, pts, teams = _positions(cfg)
+    r = detect(pts, teams)
+    assert not [e for e in r.events if e.type == "throw_off"]
+    assert "throw_offs" in r.missing
+    _, short, _ = _positions(SyntheticConfig(seconds=120, restarts=False, phase_s=20))
+    assert "throw_offs" not in detect(short, teams).missing
+    with_restarts = SyntheticConfig(seconds=360, restarts=True, phase_s=20, goal_share=0.5)
+    _, pts2, teams2 = _positions(with_restarts)
+    r2 = detect(pts2, teams2)
+    assert [e for e in r2.events if e.type == "throw_off"]
+    assert "throw_offs" not in r2.missing
