@@ -10,6 +10,7 @@ dependencies = [
   "pyarrow>=18",
   "av>=14",
   "onnxruntime>=1.20",
+  "onnx>=1.23.2",  # YOLOX input redeclared for wide frames (detection.FIT_ASPECT)
   "handball-court[clicks]",
 ]
 

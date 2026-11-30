@@ -1942,3 +1942,94 @@ nicht nur die Identitäten, und der Entscheid geht mit den Zahlen an die Hauptsi
   etwas grösser sein.
 - Die Messung «ohne Nummern» entfernt die Lesungen aus den gespeicherten Beobachtungen. Das ist
   gleich wie ein Lauf ohne Leser: Die Nummern ändern sonst nichts an der Beobachtung.
+
+### Laufzeit der Analyse auf der CPU (Produkt-Audit, 2026-11-30)
+
+Auftrag der Hauptsitzung: die etwa 6 h pro Spiel belegen und den grössten Brocken kürzen, ohne
+Qualitätsverlust. Der Worker bekommt nicht mehr vCPU.
+
+**Profil** (`ml/integration/profile_analysis.py`, Code von main, Einstellungen des Workers für
+ein ganzes Spiel: Ballnetz und ReID aus, Nummern alle 3 Bilder mit Deckel 1.5 x; SG Horgen H1,
+10-min-Clip, 609 s, mit der Produkt-Umwandlung; Analyse auf 2 Kernen, jeder Lauf allein):
+
+| Stufe | heute (640 x 640) | 640 x 384 | 640 x 384 ohne Rückennummern |
+|---|---|---|---|
+| Analyse gesamt | 1 742 s, **2.86 x** | 1 707 s, 2.80 x | 630 s, **1.03 x** |
+| davon YOLOX | 602 s (0.99 x) | 427 s (0.70 x) | 249 s (0.41 x) |
+| davon Rückennummern | 867 s (1.42 x) | 914 s (1.50 x) | 0 |
+| davon Hallentafel, Einblendung | 27 s | 33 s | 34 s |
+| davon Linien | 20 s | 23 s | 23 s |
+| Kalibrierung | 45 s | 69 s | 70 s |
+| Nummern-Ausschnitte gelesen / Nummernbilder ausgelassen | 28 210 / 653 | 29 791 / 596 | - |
+
+- **Ursache der etwa 6 h:** 99 min Spiel mal 2.86 x sind 4.7 h Analyse, dazu der Ingest als eigener
+  Job (Plan «Laufzeit eines ganzen Spiels auf CPU»). Der grösste Brocken sind die Rückennummern
+  seit #157, die bis an ihren Deckel von 1.5 x laufen; danach kommt YOLOX.
+- **Rückennummern:** kein Hebel ohne Qualitätsverlust gefunden.
+  - Kleinere Eingabe für den Textdetektor: weniger Lesungen.
+  - Den zweiten Blick (Kontrast gestreckt) nur bei gefundenem Text: auf den Horgen-Labels gleich
+    und 30 % billiger, bricht aber `test_reads_a_faint_number_on_a_white_shirt`, also verworfen.
+  - Den zweiten Blick nur dort, wo das Strecken nichts ändert: das Strecken ändert fast jeden
+    Torso deutlich, also kein Gewinn.
+- **YOLOX:** Das Modell bekam ein Quadrat von 640 x 640; ein 16:9-Bild wurde 640 x 360 und zu
+  44 % graue Fläche. Neu folgt die Eingabe dem Bildformat (`detection.FIT_ASPECT`, 640 x 384 bei
+  16:9): dieselben Gewichte, die Datei wird beim Laden mit `onnx` umdeklariert (neue Abhängigkeit
+  des Vision-Pakets). Ohne `onnx` bleibt das Quadrat.
+  - Auf 300 Bildern von Horgen H1: 71 statt 115 ms pro Bild, 3513 von 3535 Personen gleich (Median
+    IoU 0.998), 17 Detektionen weniger.
+  - Auf 18 Dev-Segmenten (9 Spiele, gleiche Kamerabewegung, je zweimal beobachtet): Detektion
+    4 052 statt 6 555 s (−38 %), Personen 844 552 statt 848 512.
+- **Im ganzen Lauf mit Nummern gewinnt das fast nichts (2.86 -> 2.80 x):** Der Nummern-Deckel
+  gilt pro Sekunde Video, also lesen die Nummern in der frei gewordenen Zeit mehr (29 791 statt
+  28 210 Ausschnitte). Der Gewinn wird zu mehr Lesungen, nicht zu weniger Zeit. Ohne Nummern
+  kommt er voll an: 1.03 x, ein 99-min-Spiel in etwa 1.7 h. Ohne die Änderung wären es rechnerisch
+  etwa 1.3 x (2.1 h).
+- **YOLOX läuft neben den Nummern langsamer** (427 statt 249 s für dieselben Bilder). Vermutlich
+  warten die Threads der Nummern-Sitzungen aktiv (ORT-Spinning). Das ist ein möglicher weiterer
+  Hebel, noch nicht gemessen.
+
+**Qualität mit 640 x 384** (Abnahme: unveränderte Würfe, Tore und Seiten auf Dev):
+
+| Messung | 640 x 640 | 640 x 384 |
+|---|---|---|
+| Wurf-Kandidaten (Rate 4), 51 sichere Würfe: Recall ±2 s | 74.5 % (61.7 bis 87.2) | 74.5 % (61.7 bis 87.2) |
+| Wurf-Kandidaten: Präzision ±2 s | 25.5 % | 25.5 % |
+| Wurf-Kandidaten: Abwurf im Fenster −3 bis +12 s | 100 % | 98.0 % |
+| Tor-Kandidaten (Rate 2), 40 sichere Tore: Recall ±2 s | 62.5 % | 62.5 % |
+| Tor-Kandidaten: Präzision ±2 s, im Fenster | 32.7 %, 95.0 % | 32.7 %, 95.0 % |
+| Kandidaten gesamt (Würfe / Tore) | 212 / 104 | 212 / 104 |
+| davon an derselben Stelle (±1 s) | - | 185 / 99 |
+| Seiten H1 / H2 mit Torhütern: richtig | 100 / 100 % | 100 / 100 % |
+| Seiten H1 / H2 ohne Torhüter: richtig | 100 / 100 % | 100 / 100 % |
+| Ereignisse H1 / H2 (mit Torhütern) | 9 / 12 | 8 / 12 |
+
+- Kandidaten: `goalcandidates.from_observations` ohne Uhr, Zuordnung wie im Stand vom 26.11.
+  (Peak minus 5 s, ±2 s), gegen `shot_release_dev_llm.json`; die Klammern sind 95-%-Intervalle
+  über die Spiele. Die 18 Segmente sind eine Teilmenge der 49 Dev-Segmente (Videos auf Kaggle).
+- Seiten: `ml/eval/sides_dev.py` auf Beobachtungen beider Eingaben, mit Nummern wie im Worker.
+- Etwa jeder neunte Kandidat liegt an einer anderen Stelle, die Summen und die Trefferquoten
+  bleiben gleich. Ein sicherer Wurf (von 51) hat mit 640 x 384 keinen Kandidaten mehr im breiten
+  Fenster; die Zahl der Treffer in ±2 s ist dieselbe.
+
+**Zweistufige Analyse: Plan, nicht umgesetzt** (Entscheid der Hauptsitzung 30.11.: erst, wenn bis
+zum 7.12. kein GPU-Kontingent da ist; die GPU macht ihn überflüssig).
+
+- Stufe 1 ist der heutige Job ohne Rückennummern (gemessen 1.03 x): Würfe, Tore, Seiten,
+  Ballbesitz, Spuren ohne Nummern, danach die Mail «fertig zum Prüfen».
+- Stufe 2 ist ein eigener Job direkt danach. Er lädt Beobachtungen und Kamerabewegung aus dem
+  Cache (`_cached_observations`, wie der Neulauf mit Feldpunkten), dekodiert das Video noch einmal
+  und liest die Nummern auf den gespeicherten Boxen mit demselben `NumberGate`: dieselben Lesungen,
+  ohne YOLOX (etwa 1.5 x). Dann trackt er neu und meldet nur Spuren und Identitäten. Ereignisse,
+  Seiten, Ballbesitz und Kandidaten aus Stufe 1 bleiben, damit nichts umspringt, was der Trainer
+  schon prüft. Manuelle Identitäten überleben schon heute (`_apply_analysis_result`).
+- Hinweis statt zweiter Mail: «Rückennummern werden noch gelesen».
+- Aufwand etwa 3 Tage: Worker 1 bis 1.5, API 1, Web 0.5, Tests.
+- Risiken:
+  - Mit nur einem Worker blockiert Stufe 2 die Stufe 1 des nächsten Spiels; Stufe 2 braucht eine
+    tiefere Priorität oder eine eigene Queue.
+  - Die Nummern trennen und verbinden Spuren (`split_by_reading_colour`, `merge_by_number`): Spuren
+    aus Stufe 2 und Ballbesitz und Seiten aus Stufe 1 passen nicht mehr genau zusammen.
+  - «Wer ist wer» muss bis Stufe 2 warten oder vorläufig sein.
+  - Ein Abbruch von Stufe 2 darf Stufe 1 nicht als fehlgeschlagen melden.
+- Stattdessen entschieden: Rückennummern auf der CPU standardmässig aus, pro Spiel wählbar (Plan
+  «Rückennummern auf der CPU aus», eigener PR).
