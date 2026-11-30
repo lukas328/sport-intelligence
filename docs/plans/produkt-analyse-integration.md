@@ -1912,3 +1912,33 @@ Nummern alle diese Bedingungen gelten:
 «Wer ist wer» darf leiden, das ist erwartet. Die Messung beziffert, wie viel verloren geht (richtig
 / falsch von 27, benannte Zeit, mit und ohne Kader). Hält eine der Bedingungen 1 bis 4 nicht, leiden
 nicht nur die Identitäten, und der Entscheid geht mit den Zahlen an die Hauptsitzung zurück.
+
+**Ergebnis (2026-11-30):**
+
+| Messung | mit Nummern | ohne Nummern | Bedingung |
+|---|---|---|---|
+| Seiten H1 / H2 mit Torhütern: richtig | 100 / 100 % | 100 / 100 % | 1 erfüllt |
+| Seiten H1 / H2 ohne Torhüter: richtig | 100 / 100 % | 100 / 100 % | 1 erfüllt |
+| Ballbesitz: Sekunden richtig | 75.21 % | 75.42 % | 2 erfüllt |
+| Ballbesitz: Präzision | 96.01 % | 95.01 % (−0.998 Pp) | 2 erfüllt, knapp |
+| Ballbesitz: Abdeckung | 78.3 % | 79.4 % | - |
+| Ballbesitz: Team vergeben in Sekunden ohne Besitz (tiefer ist besser) | 72.5 % | 75.5 % | - (schlechter) |
+| Teamreinheit H1: gemischt, fremde Blicke | 1, 2.8 % | 1, 2.8 % | 3 erfüllt |
+| Teamreinheit H2: gemischt, fremde Blicke | 0, 3.2 % | 0, 3.2 % | 3 erfüllt |
+| Tracks H1 / H2 (Reinheit), Median-Länge H1 | 136 / 136, 18.5 s | 141 / 134, 17.9 s | - |
+| Wurf- und Tor-Kandidaten, 49 Dev-Segmente | - | byte-gleich | 4 erfüllt |
+| Wer ist wer: richtig / falsch von 27, benannte Zeit | 11 / 0, 23.2 % | 0 / 0, 0 % | erwartet |
+| Wer ist wer mit Kader | 14 / 0, 26.8 % | 0 / 0, 0 % | erwartet |
+
+- Alle vier Bedingungen sind erfüllt; ohne Nummern fällt nur «wer ist wer» weg.
+- **Die Ballbesitz-Präzision liegt auf der Grenze**, nicht klar darunter, auf einem Spiel (zwei
+  Clips). Ohne Nummern vergibt das Produkt in Sekunden ohne Besitz öfter ein Team (+3 Pp).
+- **Ballbesitz «mit Nummern» nachträglich gelesen:** Die 609-s-Beobachtungen vom Staging-Lauf
+  enthielten keine Nummern; der Ballbesitz im Stand vom 26.11. war also schon ohne Nummern
+  gemessen. Für «mit Nummern» wurden die Nummern auf den gespeicherten Boxen gelesen (gleicher
+  `NumberGate`, gleicher Zeitdeckel 1.5 x; Boxen und Proxy stimmen auf 2 px überein). Das lief
+  unter Last, darum blieben mehr Nummernbilder aus als in einem ungestörten Lauf (H1 1637 statt
+  etwa 650). Der Fall «mit Nummern» hat also eher zu wenige Lesungen; der echte Unterschied kann
+  etwas grösser sein.
+- Die Messung «ohne Nummern» entfernt die Lesungen aus den gespeicherten Beobachtungen. Das ist
+  gleich wie ein Lauf ohne Leser: Die Nummern ändern sonst nichts an der Beobachtung.
