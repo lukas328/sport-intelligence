@@ -18,7 +18,7 @@ Output in the format the training kernels read (`mined_<seg>.json` + `mined/mine
 PER_TRK_SAVE tiles per tracklet (the training checks 6 per tracklet with OWLv2).
 
     kaggle kernels pull lukasde1000/handball-ball-hrp1 -p HRP1      # exclusion lists
-    python ml/ball/kaggle/mine_hrp_push.py HRP1 WORKDIR             # then: kaggle kernels push -p WORKDIR
+    python ml/ball/kaggle/mine_hrp_push.py HRP1 WORKDIR [--small]   # then: kaggle kernels push -p WORKDIR
 """
 
 import json
@@ -220,6 +220,10 @@ src = (
 )
 (work / f"{slug}.py").write_text(src)
 segs = [f"lukasde1000/handball-segs-b0{i}" for i in range(1, 5)] + [f"lukasde1000/handball-segs-l{i:02d}" for i in range(1, 14)]
+# --small: 6 datasets with the most different halls (AT/CH mix, CH regional, DE, AT/ES/FR/IT, NL,
+# ES/FI/FR/NO/PT/SE/UK), for when the full set (17 datasets, about 30 GB) waits too long in the queue
+if "--small" in sys.argv:
+    segs = [f"lukasde1000/handball-segs-{d}" for d in ("l01", "l08", "l09", "l10", "l11", "l12")]
 meta = {
     "id": f"lukasde1000/{slug}",
     "title": slug.replace("-", " "),
