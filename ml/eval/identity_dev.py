@@ -1,7 +1,7 @@
 """Who is who on the frozen dev labels (ml/gold/data/identity_dev_v1.json).
 
     python ml/eval/identity_dev.py CLIPS_DIR H1_OBS H2_OBS [--roster] [--min-readings N]
-        [--share S] [--no-merge] [--reid] [--roles]
+        [--share S] [--no-merge] [--reid] [--roles] [--match-box]
 
 CLIPS_DIR holds sghorgen-h1-5min.mp4 and sghorgen-h2-5min.mp4; H1_OBS / H2_OBS hold the
 observations.npz of the clips (people, torsos and shirt-number readings; the camera motion is
@@ -14,7 +14,9 @@ yellow team is "home", the lighter of the learned team colours). `--reid` / `--r
 re-identification vectors / role probabilities of the observations (dropped by default, as in the
 product today); then also `ref_as_player` (label R: referee, staff or bench, on a player track) and
 `gk_right` (label G on a goalkeeper track) of the R and G samples (docs/plans/reid-rollen-dev.md).
-Dev only: never the end test.
+`--match-box` finds a labelled person by the box (best overlap, at least 0.5) instead of the
+detection index `k`: for observations of another run, whose detections at a frame can come in
+another order. Dev only: never the end test.
 """
 
 from __future__ import annotations
@@ -57,6 +59,7 @@ def main() -> None:
     ap.add_argument("--no-merge", action="store_true")
     ap.add_argument("--reid", action="store_true", help="keep the ReID vectors of the observations")
     ap.add_argument("--roles", action="store_true", help="keep the role probabilities")
+    ap.add_argument("--match-box", action="store_true", help="match labels by box, not index")
     a = ap.parse_args()
     data = json.loads(LABELS.read_text(encoding="utf-8"))
     squads = {k: set(v) for k, v in data["dev_squads"].items()}
@@ -99,10 +102,28 @@ def main() -> None:
         rosters = {"home": squads["y"], "away": squads["r"]} if a.roster else None
         res = learned.track(obs, calib, {}, mot.background(), rosters=rosters)
         owner = {(p.frame, p.det_index): p.track_id for p in res.points if p.det_index is not None}
+        people = {fo.index: fo.people for fo in obs.frames}
+
+        def _iou(a: Any, b: list[float]) -> float:
+            ix = max(0.0, min(a.x2, b[2]) - max(a.x1, b[0]))
+            iy = max(0.0, min(a.y2, b[3]) - max(a.y1, b[1]))
+            inter = ix * iy
+            union = (a.x2 - a.x1) * (a.y2 - a.y1) + (b[2] - b[0]) * (b[3] - b[1]) - inter
+            return inter / union if union > 0 else 0.0
+
+        def det_of(item: dict[str, Any], people: dict[int, Any] = people) -> int | None:
+            if not a.match_box:
+                return int(item["k"])
+            cand = [(_iou(d, item["box"]), k) for k, d in enumerate(people.get(item["frame"], []))]
+            best = max(cand, default=(0.0, -1))
+            tot["box_matched"] += best[0] >= 0.5
+            return best[1] if best[0] >= 0.5 else None
+
         for item in data["items"]:
             if item["clip"] != clip:
                 continue
-            t = owner.get((item["frame"], item["k"]))
+            k = det_of(item)
+            t = owner.get((item["frame"], k)) if k is not None else None
             team = res.teams.get(t, {}) if t is not None else {}
             if item["label"] in ("R", "G"):
                 label = str(team.get("label", ""))
@@ -133,7 +154,15 @@ def main() -> None:
             {
                 "args": {
                     k: getattr(a, k)
-                    for k in ("roster", "min_readings", "share", "no_merge", "reid", "roles")
+                    for k in (
+                        "roster",
+                        "min_readings",
+                        "share",
+                        "no_merge",
+                        "reid",
+                        "roles",
+                        "match_box",
+                    )
                 },
                 "field_samples": tot["field"],
                 "named_share": round(tot["named"] / max(1, tot["field"]), 3),
@@ -147,6 +176,7 @@ def main() -> None:
                 "ref_as_player": tot["ref_as_player"],
                 "gk_samples": tot["gk"],
                 "gk_right": tot["gk_right"],
+                "box_matched": tot["box_matched"] if a.match_box else None,
             }
         )
     )
