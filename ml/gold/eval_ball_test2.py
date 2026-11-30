@@ -8,6 +8,7 @@ peak above it (false alarms, 30 frames); 95 % intervals from a bootstrap over ga
 gained / lost between the nets. Only for comparing nets measured once each; never tune on it.
 
     python ml/gold/eval_ball_test2.py VIDEOS_DIR NAME=ARCH:WEIGHTS [NAME=ARCH:WEIGHTS ...] [--out R.json]
+        [--labels ml/gold/data/ball_val1_labels.json]  # the validation set: all decisions there
 ARCH: ballhr or ballhrp (ml/ball/ballhr.py, ml/ball/ballhrp.py); NAME=ens:ARCH:W+ARCH:W averages the heatmaps. Needs torch (CPU is enough).
 """
 
@@ -105,10 +106,16 @@ def main() -> None:
     ap.add_argument("videos", type=Path)
     ap.add_argument("nets", nargs="+")
     ap.add_argument("--out", type=Path)
+    ap.add_argument(
+        "--labels",
+        type=Path,
+        default=LABELS,
+        help="another frozen label file (e.g. the validation set)",
+    )
     a = ap.parse_args()
     torch.set_num_threads(4)
     labels = [
-        r for r in json.loads(LABELS.read_text())["labels"] if r["label"] in ("ball", "no_ball")
+        r for r in json.loads(a.labels.read_text())["labels"] if r["label"] in ("ball", "no_ball")
     ]
     nets = {}
     for spec in a.nets:
