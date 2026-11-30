@@ -2080,3 +2080,18 @@ CPU» trägt die Messung, wenn alle Bedingungen gelten:
 Hält eine Bedingung nicht, bleibt es bei «aus» und der Option «alle Spieler». Eine Änderung der
 Einstellungen (Fenster, Bildabstand, Anzahl Spieler) nach der ersten Messung wird als zweiter
 Anlauf berichtet, mit beiden Zahlen.
+
+**Präzisierungen vor der ersten Messung (2026-11-30, `handball_vision.shooter`):**
+- Das Team ist beim Lesen noch unbekannt (es entsteht erst im Tracking). Gelesen werden darum die
+  2 Personen nächst dem Ball, gleich welches Team; ohne Ballkandidat in ±0.4 s die 2 Personen,
+  die sich seit dem letzten beobachteten Bild am meisten bewegt haben (in Boxhöhen).
+- Torhüter werden im ersten Anlauf nicht eigens gelesen (sie sind auch nur berichtet).
+- Gelesen wird wie bisher nur, wer gross, scharf und ganz im Bild ist (`read_numbers`), ohne
+  Nummern-Gate.
+- Schütze: in den beobachteten Bildern bis 0.5 s um die geschätzte Abwurfzeit das nächste mit
+  Ballkandidat, dort die Person nächst dem Ball und deren Track; sonst der stärkste Beweger.
+- Team in der Auswertung: Das Produkt kennt Teams als Etiketten, die Wahrheit als Trikotfarben.
+  Je Spiel werden die Etiketten den Farben so zugeordnet, dass möglichst viele Würfe im Team
+  übereinstimmen (nur Team, ohne Nummer); das wird mit der Zuordnung berichtet.
+- Dev-Beobachtungen: die gespeicherten aus dem Wurf-Stand (Ballnetz 960 px, jedes 3. Bild),
+  Proxy wie im Produkt.
