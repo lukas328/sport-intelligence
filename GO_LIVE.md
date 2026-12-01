@@ -24,7 +24,7 @@ Status of the platform at the end of M9 and what has to happen before real clubs
 - ✅ Terraform module `infra/terraform/azure` (written, not yet applied)
 - ☐ First apply, migration job, custom domain with managed certificate (`infra/terraform/azure/README.md`)
 - ✅ Serve HLS segments from R2 directly, not through the API and web proxy (ADR 002 point 7, `media_direct`); at go-live: R2 CORS rule on the video bucket (`infra/terraform/azure/README.md`, step 7) and a playback check
-- ☐ GPU provider with DPA (Modal backend not implemented yet; `local` on container CPUs for the pilot)
+- ☐ GPU provider with DPA: on staging the ball net runs on Modal (Modal Labs, US; region EU pinned, inputs routed through Dublin; `docs/plans/modal-gpu.md`, `docs/runbooks/modal-gpu.md`). Before club videos go through it: Modal DPA with SCC signed, Modal listed as subprocessor in the privacy text
 - ☐ TLS on the load balancer, HSTS preload decision, CDN for HLS segments
 - ☐ Off-site backup bucket with object lock; schedule `backup.sh`; first production restore test recorded
 

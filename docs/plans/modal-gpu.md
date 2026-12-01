@@ -87,5 +87,6 @@ Datenschutzerklärung werden angepasst (PR 3). Bis dahin nur Testvideos.
 1. Worker: Backend, Budget-Wächter, Fallback, Tests mit Fake-Modal (dieser Plan). Ohne
    `HB_BALL_BACKEND=modal` ändert sich nichts.
 2. Modal-App (`apps/ball-modal`): Image, Funktion `ball_cands`, Region EU; Test lokal auf der CPU.
-3. Infra und Doku: Secrets im Key Vault und als GitHub-Secret, Variablen am `gpu-worker`,
+3. Infra und Doku: das Modal-Token im Key Vault (der Workflow liest es von dort, kein
+   GitHub-Secret), Variablen am `gpu-worker`,
    `modal deploy` im Workflow, GO_LIVE, Datenschutz, Runbook mit der Anleitung für Lukas.

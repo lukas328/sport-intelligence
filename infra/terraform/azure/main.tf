@@ -249,7 +249,20 @@ locals {
   }
 
   # set by hand after the first apply (README, step 4); terraform never overwrites them
-  manual_secrets = ["hb-s3-secret-key", "hb-smtp-password"]
+  manual_secrets = ["hb-s3-secret-key", "hb-smtp-password", "hb-modal-token-id", "hb-modal-token-secret"]
+
+  # the ball net on Modal (var.modal_ball): the GPU job's last net, the CPU analysis app alone
+  # gets the token
+  modal_net = element(split(",", var.gpu_ball_model), length(split(",", var.gpu_ball_model)) - 1)
+  modal_net_sha256 = element(
+    split(",", var.gpu_ball_model_sha256), length(split(",", var.gpu_ball_model_sha256)) - 1
+  )
+  app_secrets = {
+    gpu-worker = var.modal_ball ? {
+      MODAL_TOKEN_ID     = "hb-modal-token-id"
+      MODAL_TOKEN_SECRET = "hb-modal-token-secret"
+    } : {}
+  }
 }
 
 resource "azurerm_key_vault_secret" "generated" {
@@ -547,13 +560,21 @@ locals {
     # every 3rd frame at 960 px width. The model file lies in the artifacts bucket and is
     # checked against its SHA-256. Re-identification runs only with a GPU (product audit
     # 2026-11: 56 % of the CPU analysis time), HB_BALL_ALLOW_CPU does not switch it on.
-    env = {
+    # With var.modal_ball the net runs on a Modal T4 (1280 px, every 3rd frame, docs/plans/
+    # modal-gpu.md); the settings above stay the fallback when Modal is off, over budget or
+    # unreachable.
+    env = merge({
       HB_BALL_MODEL        = var.cpu_ball_model
       HB_BALL_MODEL_SHA256 = var.cpu_ball_model_sha256
       HB_BALL_ALLOW_CPU    = "1"
       HB_BALL_WIDTH        = "960"
       HB_BALL_EVERY        = "3"
-    }
+      }, var.modal_ball ? {
+      HB_BALL_BACKEND      = "modal"
+      HB_MODAL_ENVIRONMENT = var.modal_environment
+      HB_MODAL_BALL_MODEL  = trimsuffix(basename(local.modal_net), ".onnx")
+      HB_MODAL_BUDGET_USD  = tostring(var.modal_budget_usd)
+    } : {})
   }
 }
 
@@ -665,7 +686,7 @@ resource "azurerm_container_app" "python" {
   }
 
   dynamic "secret" {
-    for_each = local.python_secrets
+    for_each = merge(local.python_secrets, lookup(local.app_secrets, each.key, {}))
     content {
       name                = secret.value
       identity            = azurerm_user_assigned_identity.apps.id
@@ -701,7 +722,7 @@ resource "azurerm_container_app" "python" {
       }
 
       dynamic "env" {
-        for_each = local.python_secrets
+        for_each = merge(local.python_secrets, lookup(local.app_secrets, each.key, {}))
         content {
           name        = env.key
           secret_name = env.value
