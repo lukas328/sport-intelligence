@@ -44,6 +44,7 @@ Code: `apps/gpu-worker/src/handball_gpu_worker/ballremote.py`, Einstellungen in
   Ablehnung. Zweite Sicherung: das Ausgabenlimit von 20 USD im Modal-Workspace.
 - Stirbt ein Worker mitten im Lauf, bleibt seine Reservierung stehen (zählt weiter). Aufräumen
   von Hand: Runbook.
+- Der harte Deckel ist das Limit im Modal-Workspace: ein verlorener Redis setzt den Zähler auf 0.
 
 ## Messung (2026-12-01, Kaggle T4)
 Modal ist aus der Cloud-Sitzung nicht erreichbar (der Proxy lässt gRPC nicht durch), darum auf

@@ -54,6 +54,12 @@ Analysen laufen wie bisher (Grund `modal_unreachable` im Analyse-Protokoll).
   EU; danach `modal_usd_per_hour` (Worker, heute vorsichtig 1.31) anpassen.
 
 ## 3. Budget-Zähler
+**Der harte Deckel ist das Ausgabenlimit im Modal-Workspace (20 USD, Abschnitt 1).** Der Zähler
+im Worker ist die erste Bremse, aber nicht die letzte: geht der Redis verloren (Speicher
+gelöscht, neu aufgebaut), beginnt er wieder bei 0. Darum das Limit bei Modal nie höher setzen als
+den Deckel im Worker, und nach einem Neuaufbau des Redis die Ausgaben im Modal-Dashboard
+nachsehen und den Deckel (`modal_budget_usd`) um das schon Ausgegebene senken.
+
 Redis-Hash `hb:modal:spend` (Job-ID -> USD). Jeder Lauf reserviert vor dem Start den schlimmsten
 Fall (Videolänge plus 30 min zu 1.31 USD/h, ein 99-min-Spiel etwa 2.8 USD) und bucht nach dem
 Lauf die echte Zeit. Ansehen und eine hängengebliebene Reservierung entfernen (ein Worker, der
