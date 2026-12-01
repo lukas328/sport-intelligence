@@ -695,6 +695,7 @@ async def match_out(ctx: Ctx, match: Match) -> MatchOut:
         kit_opponent=match.kit_opponent,
         kit_opponent_gk=match.kit_opponent_gk,
         kit_referee=match.kit_referee,
+        player_numbers=match.player_numbers,
         opponent_colors=opponent_colors(match, opp) if opp else None,
         kit_warnings=kit_warnings(
             {
@@ -756,6 +757,8 @@ async def update_match(ctx: Ctx, match_id: uuid.UUID, data: MatchUpdate) -> Matc
             changes.get("period_s") or (match.period_s if keep else None),
             changes.get("periods") or (match.periods if keep else None),
         )
+    if changes.get("player_numbers", False) is None:
+        del changes["player_numbers"]  # null: unchanged (the column has no unknown)
     if "opponent_kit" not in changes and changes.get("kit_opponent"):
         # a changed shirt colour is the opponent's colour in this match
         changes["opponent_kit"] = changes["kit_opponent"]

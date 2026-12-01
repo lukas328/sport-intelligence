@@ -66,7 +66,9 @@ class EventIn(ApiModel):
 
     @model_validator(mode="after")
     def _consistent(self) -> EventIn:
-        if self.type == "shot" and self.outcome is None:
+        # a shot from a reviewed candidate whose outcome cannot be seen («Wurf» in Prüfen) keeps
+        # it open; a shot tagged by hand says how it ended
+        if self.type == "shot" and self.outcome is None and not self.attributes.get("outcome_open"):
             raise ValueError("a shot needs an outcome")
         if self.type != "shot" and (self.outcome or self.goal_zone or self.shot_type):
             raise ValueError("outcome, goal zone and shot type only apply to shots")
@@ -250,6 +252,16 @@ class GoalReviewIn(ApiModel):
     status: ReviewStatus | None  # null: undo the check
 
 
+class GoalCandidateRejectIn(ApiModel):
+    """«Rest verwerfen»: these candidates, still open, as «kein Wurf» at once."""
+
+    ids: list[uuid.UUID] = Field(min_length=1, max_length=1000)
+
+
+class GoalCandidateRejectOut(ApiModel):
+    rejected: int = Field(description="candidates that were open and are rejected now")
+
+
 CandidateStatus = Literal["open", "confirmed", "rejected"]
 CandidateKind = Literal["goal", "shot"]
 ShotOutcome = Literal["goal", "save", "miss", "post", "blocked"]
@@ -390,12 +402,20 @@ class GoalViewOut(ApiModel):
     )
 
 
+ReviewVia = Literal["key", "tap", "swipe", "bulk"]
+
+
 class GoalCandidateReviewIn(ApiModel):
     status: Literal["confirmed", "rejected"] | None  # null: back to open (undo)
     # to confirm: whose shot and its outcome (goal candidates: default goal); a shot candidate
-    # without a side takes its suggestion from the official report
+    # without a side takes its suggestion from the official report. «unknown»: a shot whose
+    # outcome cannot be seen (the event keeps no outcome; it counts as a shot)
     side: Side | None = None
-    outcome: ShotOutcome | None = None
+    outcome: ShotOutcome | Literal["unknown"] | None = None
+    # for the review log (seconds per suggestion, labels): how long the question was on the
+    # screen before the answer, and how it was given
+    shown_ms: int | None = Field(default=None, ge=0, le=3_600_000)
+    via: ReviewVia | None = None
     official_event_id: uuid.UUID | None = None  # pin this report entry to the candidate
     number: int | None = Field(default=None, ge=0, le=99)  # scorer, when no report entry
     player_id: uuid.UUID | None = None

@@ -30,6 +30,7 @@ from handball_api.models.identity import AuthSession, AuthToken, DeviceToken, OA
 from handball_api.models.matches import (
     Annotation,
     CameraCalibration,
+    CandidateReview,
     Clip,
     Comment,
     Correction,
@@ -89,6 +90,7 @@ __all__ = [
     "AuthSession",
     "AuthToken",
     "CameraCalibration",
+    "CandidateReview",
     "Clip",
     "ClipTag",
     "ClubDrill",

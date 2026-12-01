@@ -212,6 +212,18 @@ def load_number_reader(settings: JobSettings) -> NumberReader | None:
     return NumberReader(det, rec, threads=settings.detector_threads or None)
 
 
+def shirt_numbers(reader: NumberReader | None, wanted: bool) -> str:
+    """Whether the observation reads shirt numbers: "on"; "off_cpu" when the match did not ask for
+    them and the worker has no GPU (on a CPU they cost 1.4 x the video length, plan «Laufzeit der
+    Analyse auf der CPU»; sides, possession, team purity and the candidates stay the same without
+    them, plan «Rückennummern auf der CPU aus»); "no_model" without the text models."""
+    if reader is None:
+        return "no_model"
+    if not wanted and not _has_cuda():
+        return "off_cpu"
+    return "on"
+
+
 def load_role_classifier(
     settings: JobSettings, s3: Any = None
 ) -> tuple[RoleClassifier | None, str]:
@@ -439,8 +451,13 @@ def run_analysis(
     rosters: dict[str, list[int]] | None = None,
     hall_references: list[dict[str, Any]] | None = None,
     side_hint: str | None = None,
+    player_numbers: bool = True,
 ) -> dict[str, Any]:
-    """`side_hint` ("left"/"right", optional): the side the home team defends at the start of
+    """`player_numbers`: read the shirt numbers (who is who); on a CPU worker the match's own
+    choice (about twice the analysis time, plan «Rückennummern auf der CPU aus»), always on with a
+    GPU (`shirt_numbers`).
+
+    `side_hint` ("left"/"right", optional): the side the home team defends at the start of
     this file when the API knows it (the second half in a file of its own). `rosters` (kit label
     "home"/"away" -> shirt numbers, optional in the job payload) keeps the voted shirt numbers on
     the teams' rosters (learned path only). `hall_references` (earlier videos of the same hall
@@ -472,6 +489,7 @@ def run_analysis(
             rosters,
             hall_references,
             side_hint,
+            player_numbers,
         )
         if learned_result is not None:
             return learned_result
@@ -808,6 +826,7 @@ def _run_learned(
     rosters: dict[str, list[int]] | None = None,
     hall_references: list[dict[str, Any]] | None = None,
     side_hint: str | None = None,
+    player_numbers: bool = True,
 ) -> dict[str, Any] | None:
     """Learned detector path (ADR 025): one observation pass, automatic calibration, tracking.
     A re-run with clicked points reuses the stored observations and takes seconds. Returns None
@@ -830,7 +849,7 @@ def _run_learned(
         )
         rep.stage("observe")
         # "cached": a re-run on stored observations (their ball candidates, if any, are reused)
-        ball_status = reid_status = role_status = "cached"
+        ball_status = reid_status = role_status = numbers_status = "cached"
         if obs is None:
             video = work / "proxy.mp4"
             s3.download_file(bucket, proxy_key, str(video), Config=TRANSFER)
@@ -846,6 +865,9 @@ def _run_learned(
             reader = _overlay_reader(spread, fps, total / fps if fps else 0.0)
             del spread
             numbers = load_number_reader(settings)
+            # the hall scoreboard reads its digits with the same reader: only the shirts are left
+            numbers_status = shirt_numbers(numbers, player_numbers)
+            shirts = numbers if numbers_status == "on" else None
             video_s = total / fps if fps and total else None
             ball_net, ball_status = load_ball_net(settings, s3, video_s)
             embedder, reid_status = load_embedder(settings, s3, video_s)
@@ -877,7 +899,7 @@ def _run_learned(
                 detect_every=max(1, settings.detect_every),
                 progress=lambda _stage, f: rep.fraction(share + (1 - share) * f),
                 on_frame=reader.add if reader else (board.add if board else None),
-                numbers=numbers,
+                numbers=shirts,
                 number_every=max(1, settings.number_every),
                 number_gate=settings.number_gate,
                 number_budget=settings.number_budget,
@@ -976,6 +998,7 @@ def _run_learned(
                     "ball_model_status": ball_status,
                     "reid_model_status": reid_status,
                     "role_model_status": role_status,
+                    "numbers_status": numbers_status,
                     "observe_counters": getattr(obs, "counters", {}),
                 },
                 "formations": [],
@@ -1049,6 +1072,7 @@ def _run_learned(
                 "ball_model_status": ball_status,
                 "reid_model_status": reid_status,
                 "role_model_status": role_status,
+                "numbers_status": numbers_status,
                 "observe_counters": getattr(obs, "counters", {}),
                 "ball_summary": ball_info,
             },

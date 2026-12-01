@@ -70,7 +70,9 @@ class OnnxJerseyReader:
             for p in ("CUDAExecutionProvider", "CPUExecutionProvider")
             if p in ort.get_available_providers()
         ]
-        self.session = ort.InferenceSession(str(model_path), providers=providers)
+        from handball_vision.onnx_options import session_options
+
+        self.session = ort.InferenceSession(str(model_path), session_options(), providers=providers)
         self.input_name = self.session.get_inputs()[0].name
         self.size = size
         self.min_conf = min_conf

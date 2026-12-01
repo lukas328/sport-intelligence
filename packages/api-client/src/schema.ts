@@ -2164,6 +2164,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/orgs/{org_id}/matches/{match_id}/goal-candidates/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reject Goal Candidates
+         * @description «Rest verwerfen»: the given candidates that are still open as «kein Wurf» at once (logged
+         *     as such, a weaker label than one looked at).
+         */
+        post: operations["reject_goal_candidates_v1_orgs__org_id__matches__match_id__goal_candidates_reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/orgs/{org_id}/matches/{match_id}/goal-candidates/{candidate_id}/review": {
         parameters: {
             query?: never;
@@ -7642,6 +7663,22 @@ export interface components {
             /** Template */
             template: string | null;
         };
+        /**
+         * GoalCandidateRejectIn
+         * @description «Rest verwerfen»: these candidates, still open, as «kein Wurf» at once.
+         */
+        GoalCandidateRejectIn: {
+            /** Ids */
+            ids: string[];
+        };
+        /** GoalCandidateRejectOut */
+        GoalCandidateRejectOut: {
+            /**
+             * Rejected
+             * @description candidates that were open and are rejected now
+             */
+            rejected: number;
+        };
         /** GoalCandidateReviewIn */
         GoalCandidateReviewIn: {
             /** Number */
@@ -7649,15 +7686,19 @@ export interface components {
             /** Official Event Id */
             official_event_id?: string | null;
             /** Outcome */
-            outcome?: ("goal" | "save" | "miss" | "post" | "blocked") | null;
+            outcome?: ("goal" | "save" | "miss" | "post" | "blocked") | "unknown" | null;
             /** Player Id */
             player_id?: string | null;
             /** Shot Zone */
             shot_zone?: ("la" | "rl" | "rm" | "rr" | "ra" | "kr" | "m7" | "gs") | "unknown" | null;
+            /** Shown Ms */
+            shown_ms?: number | null;
             /** Side */
             side?: ("own" | "opponent") | null;
             /** Status */
             status: ("confirmed" | "rejected") | null;
+            /** Via */
+            via?: ("key" | "tap" | "swipe" | "bulk") | null;
             /** X */
             x?: number | null;
             /** Y */
@@ -8674,6 +8715,12 @@ export interface components {
             /** Periods */
             periods?: number | null;
             /**
+             * Player Numbers
+             * @description read the shirt numbers (who is who) when the analysis runs on a CPU: about twice the analysis time; a GPU analysis always reads them (PublicConfig.player_numbers_option)
+             * @default false
+             */
+            player_numbers?: boolean;
+            /**
              * Scouting Other
              * @description scouting: the team the opponent plays against; it takes the own side in the analysis (kit_own is its shirt colour)
              */
@@ -8841,6 +8888,12 @@ export interface components {
             period_s: number;
             /** Periods */
             periods: number;
+            /**
+             * Player Numbers
+             * @description shirt numbers asked for on a CPU analysis (see MatchCreate)
+             * @default false
+             */
+            player_numbers?: boolean;
             /** @description uploads and processing while they run and a while after (services/progress); only in the single match read */
             progress?: components["schemas"]["MatchProgressOut"] | null;
             /** Report Extra */
@@ -9039,6 +9092,11 @@ export interface components {
             period_s?: number | null;
             /** Periods */
             periods?: number | null;
+            /**
+             * Player Numbers
+             * @description see MatchCreate; for the next analysis, null: unchanged
+             */
+            player_numbers?: boolean | null;
             /** Score Opponent */
             score_opponent?: number | null;
             /** Score Own */
@@ -10539,6 +10597,8 @@ export interface components {
             mail_enabled: boolean;
             /** Max Video Bytes */
             max_video_bytes: number;
+            /** Player Numbers Option */
+            player_numbers_option: boolean;
             /** Site Url */
             site_url: string;
             /** Support Email */
@@ -17125,6 +17185,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GoalCandidateList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_goal_candidates_v1_orgs__org_id__matches__match_id__goal_candidates_reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                match_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoalCandidateRejectIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoalCandidateRejectOut"];
                 };
             };
             /** @description Validation Error */
