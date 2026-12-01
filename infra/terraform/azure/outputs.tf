@@ -61,3 +61,16 @@ output "gpu_job" {
   description = "Name of the serverless GPU job (empty without var.gpu)."
   value       = var.gpu ? azurerm_container_app_job.gpu[0].name : ""
 }
+
+output "modal_ball_model" {
+  description = "Bucket key and SHA-256 of the ball net the Modal app holds (deploy workflow)."
+  value = {
+    on            = var.modal_ball
+    environment   = var.modal_environment
+    key           = local.modal_net
+    sha256        = local.modal_net_sha256
+    bucket        = var.s3_bucket_artifacts
+    s3_endpoint   = var.s3_endpoint_url
+    s3_access_key = var.s3_access_key
+  }
+}

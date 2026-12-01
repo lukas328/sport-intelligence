@@ -58,7 +58,7 @@ Datenbank-Passwörter erzeugt die Infrastruktur selbst; die musst du nie sehen. 
 | ☐ 🔴 | **Lokaler Test mit einem echten Spielvideo** (läuft gerade): Analysedauer, Erkennung, Bedienung | `docker compose up -d --build`, dann http://localhost:3000 |
 | ☐ 🔴 | **Rechtstexte durch eine Juristin oder einen Juristen prüfen lassen** (Videos von Minderjährigen!): AGB, Datenschutz, Impressum, Hallenhinweis, Einwilligungstexte | `apps/site/content/legal/`, `/{de,fr,en}/aufnahme/` |
 | ☐ 🔴 | **Datenschutz-Folgenabschätzung** (Video von Minderjährigen) und Verzeichnis der Verarbeitungstätigkeiten | fehlt noch; Vorlage kann ich entwerfen |
-| ☐ 🟡 | **Auftragsverarbeitungsverträge** (AVV/DPA) mit Microsoft, Cloudflare (und später Anthropic, Stripe) akzeptieren; Unterauftragsverarbeiter in die Datenschutzerklärung | jeweils im Konto |
+| ☐ 🟡 | **Auftragsverarbeitungsverträge** (AVV/DPA) mit Microsoft, Cloudflare, Modal (Ballnetz auf der GPU, `docs/runbooks/modal-gpu.md`; vorher nur Testvideos) und später Anthropic, Stripe akzeptieren; Unterauftragsverarbeiter in die Datenschutzerklärung | jeweils im Konto |
 | ☐ 🟡 | **Aufnahme-Anleitung** für Vereine (Kamera fest, ganzes Feld): ist sie verständlich? | Website `/de/aufnahme/`, Hilfe-Artikel |
 | ☐ 🟡 | **Neues Design** (zwei laufende Branches, siehe Abschnitt 7) | Screenshots in `docs/design/identity/screens/` (Branch `vision/real-footage`) |
 | ☐ 🟡 | **Usability-Test** mit 3 bis 5 Personen: 2 Trainer, 2 Spieler, 1 Elternteil (Q-UX-1) | Ablauf in `docs/progress/A4.md` |

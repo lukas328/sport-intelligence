@@ -276,6 +276,29 @@ variable "gpu_ball_model_sha256" {
   default = "a99d126f7fc6a777eb32c62084578ffad62ff6e60e17464bb866b6d613fffc28,8efd55d0533301889c0b3715bff3fa708a9e4f9be3b2d8162a4c56377a70253f"
 }
 
+# Ball net on a Modal T4 while the CPU app does the rest (docs/plans/modal-gpu.md, hybrid way;
+# owner decision 01.12.2026: Modal until the product stands). Off by default; the deploy
+# workflow's input «modal» switches it (as «gpu»). The Modal token lies in Key Vault
+# (hb-modal-token-id, hb-modal-token-secret, set by hand: docs/runbooks/modal-gpu.md); the same
+# net as the GPU job's second entry, with its checksum.
+variable "modal_ball" {
+  description = "Ball net of the CPU analysis app on a Modal GPU (HB_BALL_BACKEND=modal)."
+  type        = bool
+  default     = false
+}
+
+variable "modal_environment" {
+  description = "Modal environment of the app handball-ball."
+  type        = string
+  default     = "staging"
+}
+
+variable "modal_budget_usd" {
+  description = "Hard cap of all Modal ball runs together, USD (budget guard of the worker)."
+  type        = number
+  default     = 20
+}
+
 variable "gpu_budget_amount" {
   description = "Monthly budget of the GPU job in the billing currency: an alert when it is used up."
   type        = number

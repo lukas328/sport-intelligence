@@ -37,6 +37,11 @@ on:
         type: choice
         options: [keep, "on", "off"]
         default: keep
+      modal:
+        description: "stack eu: the ball net of the CPU analysis app on a Modal T4 (docs/runbooks/modal-gpu.md) on or off; keep leaves the setting as it is"
+        type: choice
+        options: [keep, "on", "off"]
+        default: keep
       stack:
         description: "eu: the environment in Sweden Central; ch: the deleted first environment (only status and teardown)"
         type: choice
@@ -183,6 +188,10 @@ jobs:
           case "${{ inputs.gpu || 'keep' }}" in
             on)  sed -i '/^gpu *=/d' "$TFVARS"; echo 'gpu = true' >>"$TFVARS"; echo "gpu switched on" ;;
             off) sed -i '/^gpu *=/d' "$TFVARS"; echo 'gpu = false' >>"$TFVARS"; echo "gpu switched off" ;;
+          esac
+          case "${{ inputs.modal || 'keep' }}" in
+            on)  sed -i '/^modal_ball *=/d' "$TFVARS"; echo 'modal_ball = true' >>"$TFVARS"; echo "modal ball net switched on" ;;
+            off) sed -i '/^modal_ball *=/d' "$TFVARS"; echo 'modal_ball = false' >>"$TFVARS"; echo "modal ball net switched off" ;;
           esac
           terraform init -input=false \
             -backend-config="resource_group_name=$TFSTATE_RG" \
@@ -590,6 +599,34 @@ jobs:
           terraform apply -input=false -auto-approve -no-color -var-file="$TFVARS" \
             -var "image_tag=$TAG" -var "app_domain=$APP_DOMAIN" -var "bind_custom_domain=$BIND" \
             -var "paused=$PAUSED" -var "mail_live=$MAIL_LIVE"
+
+      - name: Modal app (ball net; only with modal_ball and a token in Key Vault)
+        if: steps.mode.outputs.apply == 'true'
+        run: |
+          m=$(terraform output -json modal_ball_model)
+          if [ "$(jq -r .on <<<"$m")" != true ]; then echo "modal_ball off: no Modal deploy"; exit 0; fi
+          kv=$(terraform output -raw key_vault)
+          secret() { az keyvault secret show --vault-name "$kv" -n "$1" --query value -o tsv; }
+          MODAL_TOKEN_ID=$(secret hb-modal-token-id); echo "::add-mask::$MODAL_TOKEN_ID"
+          MODAL_TOKEN_SECRET=$(secret hb-modal-token-secret); echo "::add-mask::$MODAL_TOKEN_SECRET"
+          if [ "$MODAL_TOKEN_ID" = set-me ] || [ "$MODAL_TOKEN_SECRET" = set-me ]; then
+            echo "::warning::no Modal token in Key Vault yet (docs/runbooks/modal-gpu.md): no Modal deploy, analyses keep the ball as before"
+            exit 0
+          fi
+          # the net from the artifacts bucket, checked against its SHA-256, into the Modal image
+          AWS_SECRET_ACCESS_KEY=$(secret hb-s3-secret-key); echo "::add-mask::$AWS_SECRET_ACCESS_KEY"
+          export AWS_SECRET_ACCESS_KEY AWS_ACCESS_KEY_ID=$(jq -r .s3_access_key <<<"$m") AWS_DEFAULT_REGION=auto
+          key=$(jq -r .key <<<"$m")
+          export HB_MODAL_MODEL_FILE="$RUNNER_TEMP/$(basename "$key")"
+          aws s3 cp "s3://$(jq -r .bucket <<<"$m")/$key" "$HB_MODAL_MODEL_FILE" \
+            --endpoint-url "$(jq -r .s3_endpoint <<<"$m")" --only-show-errors
+          echo "$(jq -r .sha256 <<<"$m")  $HB_MODAL_MODEL_FILE" | sha256sum -c -
+          python3 -m venv "$RUNNER_TEMP/modal"
+          "$RUNNER_TEMP/modal/bin/pip" install --quiet "modal==$(sed -n '/^name = "modal"$/{n;s/^version = "\(.*\)"/\1/p}' ../../../uv.lock)"
+          export MODAL_TOKEN_ID MODAL_TOKEN_SECRET
+          "$RUNNER_TEMP/modal/bin/modal" deploy ../../../apps/ball-modal/app.py --env "$(jq -r .environment <<<"$m")"
+          rm -f "$HB_MODAL_MODEL_FILE"
+          echo "Modal app handball-ball deployed (env $(jq -r .environment <<<"$m"))" >>"$GITHUB_STEP_SUMMARY"
 
       - name: Managed certificate for the app domain
         if: steps.mode.outputs.apply == 'true' && env.BIND == 'true'

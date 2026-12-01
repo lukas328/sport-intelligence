@@ -44,6 +44,7 @@ Code: `apps/gpu-worker/src/handball_gpu_worker/ballremote.py`, Einstellungen in
   Ablehnung. Zweite Sicherung: das Ausgabenlimit von 20 USD im Modal-Workspace.
 - Stirbt ein Worker mitten im Lauf, bleibt seine Reservierung stehen (zählt weiter). Aufräumen
   von Hand: Runbook.
+- Der harte Deckel ist das Limit im Modal-Workspace: ein verlorener Redis setzt den Zähler auf 0.
 
 ## Messung (2026-12-01, Kaggle T4)
 Modal ist aus der Cloud-Sitzung nicht erreichbar (der Proxy lässt gRPC nicht durch), darum auf
@@ -87,5 +88,6 @@ Datenschutzerklärung werden angepasst (PR 3). Bis dahin nur Testvideos.
 1. Worker: Backend, Budget-Wächter, Fallback, Tests mit Fake-Modal (dieser Plan). Ohne
    `HB_BALL_BACKEND=modal` ändert sich nichts.
 2. Modal-App (`apps/ball-modal`): Image, Funktion `ball_cands`, Region EU; Test lokal auf der CPU.
-3. Infra und Doku: Secrets im Key Vault und als GitHub-Secret, Variablen am `gpu-worker`,
+3. Infra und Doku: das Modal-Token im Key Vault (der Workflow liest es von dort, kein
+   GitHub-Secret), Variablen am `gpu-worker`,
    `modal deploy` im Workflow, GO_LIVE, Datenschutz, Runbook mit der Anleitung für Lukas.
