@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -45,6 +47,24 @@ class JobSettings(BaseSettings):
     # hrp1 at 960 on every 3rd frame 63.5 % against 65.3 % at 1280
     ball_width: int = 1280
     ball_batch: int = 8
+    # where the ball net runs when this worker has no GPU (docs/plans/modal-gpu.md): "none" = as
+    # before (YOLOX ball path, or the local net on short videos with ball_allow_cpu); "modal" = the
+    # net alone on a Modal T4 (app modal_app, function modal_function) while this worker does the
+    # rest; it reads the proxy over a presigned URL and puts ball_cands.npz next to the analysis.
+    # Needs MODAL_TOKEN_ID / MODAL_TOKEN_SECRET; any failure falls back to "none".
+    ball_backend: Literal["none", "modal"] = "none"
+    modal_app: str = "handball-ball"
+    modal_function: str = "ball_cands"
+    modal_environment: str = ""  # Modal environment of the app ("" = the token's default)
+    modal_ball_model: str = "ball_hrp1_fp16_u8"  # the net in the Modal image (checked on return)
+    modal_ball_width: int = 1280
+    modal_ball_every: int = 3
+    # hard cap of all Modal ball runs together, USD; each run reserves its worst case (the
+    # function timeout at modal_usd_per_hour) before it starts and books its real seconds after.
+    # Rate: T4 + 2 cores + 8 GiB = 0.75 USD/h at list price, times 1.75 for a narrow region (the
+    # largest surcharge) until the first invoice shows the real one.
+    modal_budget_usd: float = 20.0
+    modal_usd_per_hour: float = 1.31
     detector_threads: int = 0
     # shirt numbers (PP-OCRv4 text models) and re-identification (person appearance network);
     # each step runs only when its model files are installed

@@ -29,6 +29,9 @@ class FakeS3:
         self.downloads.append(key)
         shutil.copy(self.root / bucket / key, filename)
 
+    def generate_presigned_url(self, op: str, Params: dict[str, str], ExpiresIn: int) -> str:  # noqa: N803
+        return f"https://s3.test/{Params['Bucket']}/{Params['Key']}?{op}"
+
     def upload_file(
         self,
         filename: str,
@@ -1235,3 +1238,99 @@ def test_view_chunks_only_for_a_moving_camera(tmp_path: Path) -> None:
     assert not list(tmp_path.glob("view_*.bin"))
     assert analysis._view_meta(0, fixed) == {}
     assert analysis._view_meta(2, _panning(10)) == {"view_chunks": 2, "frame_size": [640, 360]}
+
+
+@pytest.mark.parametrize("budget", [20.0, 0.0])
+def test_ball_net_on_modal_or_as_before(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, budget: float
+) -> None:
+    """HB_BALL_BACKEND=modal: the remote net's candidates go into the observations (and the ball
+    path); refused by the budget, the analysis runs as before (no ball net on this CPU)."""
+    import fakeredis
+
+    from handball_gpu_worker import ballremote
+    from handball_vision.ballnet import save_ball_cands
+    from handball_vision.detection import Detection
+    from handball_vision.video_io import _open
+
+    root = tmp_path / "s3"
+    (root / "videos" / "o/m/a").mkdir(parents=True)
+    m = SyntheticMatch(SyntheticConfig(seconds=4))
+    truth = m.write(root / "videos" / "o/m/a/proxy.mp4")
+    boxes = {
+        g.index: [Detection(*o.bbox, 0.9) for o in g.objects if o.label != "ball"] for g in truth
+    }
+
+    class Oracle:
+        source = "model"
+        model = "oracle"
+
+        def __init__(self) -> None:
+            self.n = 0
+
+        def detect(self, frames: list[Any]) -> list[list[Any]]:
+            out = [boxes.get(self.n, [])]
+            self.n += 3
+            return out
+
+    _, _, fps, total = _open(root / "videos" / "o/m/a/proxy.mp4")
+    spawned: list[dict[str, Any]] = []
+
+    class Call:
+        def get(self, timeout: float | None = None) -> Any:
+            return {"centres": total // 3}
+
+        def cancel(self) -> None:
+            raise AssertionError("not cancelled after a good run")
+
+    class Function:
+        def spawn(self, **kw: Any) -> Call:
+            spawned.append(kw)
+            # what the Modal function puts at the signed URL
+            out = root / "artifacts/o/m/a/analysis/ball_cands.npz"
+            out.parent.mkdir(parents=True, exist_ok=True)
+            cands = {f: [(100.0, 50.0, 0.9)] for f in range(0, total, 3)}
+            save_ball_cands(
+                out,
+                cands,
+                model=kw["model"],
+                every=kw["every"],
+                width=kw["width"],
+                frames=total,
+                fps=fps,
+            )
+            return Call()
+
+    s3 = FakeS3(root)
+    redis = fakeredis.FakeRedis()
+    monkeypatch.setattr(analysis, "s3_client", lambda *a: s3)
+    monkeypatch.setattr(analysis, "load_detector", lambda settings: Oracle())
+    monkeypatch.setattr(ballremote, "modal_function", lambda settings: Function())
+    monkeypatch.setattr(ballremote, "budget_redis", lambda settings: redis)
+    rep, _ = reporter()
+    res = analysis.run_analysis(
+        "j",
+        "o",
+        "m",
+        "a",
+        "videos",
+        "o/m/a/proxy.mp4",
+        "o/m/a/",
+        KITS,
+        settings=JobSettings(
+            work_dir=str(tmp_path / "w"), ball_backend="modal", modal_budget_usd=budget
+        ),
+        reporter=rep,
+    )
+    obs = np.load(root / "artifacts/o/m/a/analysis/observations.npz")
+    if budget:
+        assert len(spawned) == 1 and spawned[0]["video_url"].endswith("proxy.mp4?get_object")
+        assert res["stats"]["ball_model_status"] == "modal"
+        assert res["versions"]["ball"] == "modal:ball_hrp1_fp16_u8"
+        assert len(obs["ball_frames"]) == len(range(0, total, 3))
+        assert b"j" in redis.hgetall(ballremote.BUDGET_KEY)
+    else:
+        assert spawned == []
+        assert res["stats"]["ball_model_status"] == "modal_budget:off"
+        assert res["versions"]["ball"] == "yolox"
+        assert len(obs["ball_frames"]) == 0

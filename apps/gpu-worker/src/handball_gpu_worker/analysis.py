@@ -26,6 +26,7 @@ import cv2
 import numpy as np
 import structlog
 
+from handball_gpu_worker import ballremote
 from handball_jobkit import (
     TRANSFER,
     JobSettings,
@@ -37,7 +38,7 @@ from handball_jobkit import (
 from handball_vision import __version__ as vision_version
 from handball_vision import formation, goalcandidates, hallmatch, scoreboard
 from handball_vision import observe as learned
-from handball_vision.ballnet import BallNet
+from handball_vision.ballnet import CANDS_FILE, BallNet
 from handball_vision.calibration import (
     Calibration,
     CalibrationError,
@@ -197,10 +198,13 @@ def load_ball_net(
     )
 
 
-def _ball_version(obs: learned.Observations, settings: JobSettings) -> str:
-    """Which ball path the result used: the ball net files' names, or the YOLOX boxes."""
+def _ball_version(obs: learned.Observations, settings: JobSettings, status: str = "") -> str:
+    """Which ball path the result used: the ball net files' names (the remote net's name after a
+    remote run), or the YOLOX boxes."""
     if not getattr(obs, "ball_cands", None):
         return "yolox"
+    if status == "modal":
+        return "modal:" + settings.modal_ball_model
     names = [Path(p).stem for p in _entries(settings.ball_model)]
     return "+".join(names) or "ballnet"
 
@@ -834,6 +838,7 @@ def _run_learned(
     Path(settings.work_dir).mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix="analysis-", dir=settings.work_dir))
     started = time.perf_counter()
+    remote: ballremote.RemoteBall | None = None
     try:
         s3 = s3_client(
             settings.s3_endpoint_url,
@@ -869,7 +874,23 @@ def _run_learned(
             numbers_status = shirt_numbers(numbers, player_numbers)
             shirts = numbers if numbers_status == "on" else None
             video_s = total / fps if fps and total else None
-            ball_net, ball_status = load_ball_net(settings, s3, video_s)
+            # the ball net on a remote GPU (HB_BALL_BACKEND=modal) while this worker does the rest;
+            # without it (off, budget, unreachable) the ball as before
+            remote, remote_status = ballremote.start(
+                settings,
+                s3,
+                bucket,
+                proxy_key,
+                prefix + "analysis/" + CANDS_FILE,
+                job_id,
+                video_s,
+            )
+            if remote is not None:
+                ball_net, ball_status = None, "modal"
+            else:
+                ball_net, ball_status = load_ball_net(settings, s3, video_s)
+                if remote_status != "off":
+                    ball_status = f"{remote_status}:{ball_status}"
             embedder, reid_status = load_embedder(settings, s3, video_s)
             roles, role_status = load_role_classifier(settings, s3)
             # no overlay: the hall's own scoreboard, when the camera shows it (raw recordings)
@@ -911,6 +932,12 @@ def _run_learned(
                 ball_every=max(1, settings.ball_every),
                 ball_batch=max(1, settings.ball_batch),
             )
+            if remote is not None:
+                cands, ball_status = remote.collect(s3, work, obs.total)
+                if cands is not None:
+                    obs.ball_cands = cands
+                else:
+                    ball_status += ":yolox"  # failed late: the YOLOX ball, nothing run again
             overlay = _overlay_summary(reader)
             play = clock_play(reader, board, round(1000 * total / fps) if fps and total else None)
             if overlay is None and board is not None:
@@ -988,7 +1015,7 @@ def _run_learned(
                 "versions": {
                     "vision": vision_version,
                     "detector": detector.model,
-                    "ball": _ball_version(obs, settings),
+                    "ball": _ball_version(obs, settings, ball_status),
                 },
                 "timings_s": {k: round(v, 2) for k, v in obs.timings_s.items()},
                 "elapsed_s": round(time.perf_counter() - started, 1),
@@ -1063,7 +1090,7 @@ def _run_learned(
             "versions": {
                 "vision": vision_version,
                 "detector": detector.model,
-                "ball": _ball_version(obs, settings),
+                "ball": _ball_version(obs, settings, ball_status),
             },
             "timings_s": {k: round(v, 2) for k, v in result.timings_s.items()},
             "elapsed_s": round(time.perf_counter() - started, 1),
@@ -1100,6 +1127,8 @@ def _run_learned(
         rep.fail(f"{type(exc).__name__}: {exc}")
         raise
     finally:
+        if remote is not None:
+            remote.cancel()  # no-op once collected
         shutil.rmtree(work, ignore_errors=True)
 
 

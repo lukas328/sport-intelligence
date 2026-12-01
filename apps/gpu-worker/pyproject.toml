@@ -11,6 +11,8 @@ dependencies = [
   "handball-court",
   "handball-jobkit",
   "handball-vision",
+  # the ball net on a Modal GPU (HB_BALL_BACKEND=modal, ballremote.py); unused otherwise
+  "modal>=1.2,<2",
 ]
 
 [project.optional-dependencies]
