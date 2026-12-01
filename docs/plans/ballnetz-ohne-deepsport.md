@@ -314,3 +314,57 @@ Ballnetz verloren, und wie gut ist der Halter-Schritt mit perfektem Ball?
   zusammen. Die Unterschiede von 6 Punkten (960/1280) sind darum nur ein Hinweis.
 - Folgerung: Weitere GPU-Stunden gehören ins Ballnetz (hrp mit allen Daten), nicht in den
   Ballhalter.
+
+## Destillation: neu minen mit hr1 + hrp1, dann hrp3 (30.11.)
+
+hrp1 ist bereits «hrp mit allen Daten inklusive DeepSport»: Der Kernel nutzt DeepSport, TeamTrack,
+OWLv2, Roboflow, Peaks, die LLM-Clip-Labels und die gemineden Tiles. Dasselbe Rezept nochmals zu
+trainieren bringt nichts Neues (hrp2, die Fortsetzung, war auf Gold schlechter). Neu erlaubt ist die
+Destillation. Die gemineden Tiles aller Trainings seit Runde 6 stammen vom Netz aus Runde 3 (etwa 65
+bis 70 % echte Bälle, 6 Hallen, darunter die Messhallen Uznach, Leimental, Eisenach und Wetzlar).
+
+- **Mining** (`ml/ball/kaggle/mine_hrp_push.py`, Kernel `handball-ml-mine-hrp`):
+  - `mine_gpu.py`, aber mit dem Ensemble hr1 + hrp1 über die Segment-Bibliothek (`handball-segs-*`);
+  - eine Sequenz pro Spiel und Runde, höchstens 3000 Bilder pro Sequenz, Zeitdeckel 3,5 h (GPU-Kontingent), ein Spiel nach dem anderen, bis der Deckel greift;
+  - ausgeschlossen: die Spiele von Ball-Test 2 samt Heimhallen, die Spiele von Test 1, jedes Spiel
+    mit einer Halle von Test 1 im Namen (deckt die 17 `ball_val1`-Spiele ab), die `ball_val1`-Spiele
+    namentlich, die Spiele des Wurf-Endtests, `not_handball.json`.
+- **Training** (`ml/ball/kaggle/train_hrp3_push.py`, Kernel `handball-ml-hrp3`): der hrp1-Kernel,
+  die alten gemineden Tiles durch die neuen ersetzt. Die OWLv2-Prüfung bleibt, mit 1,0 statt 0,5 h.
+  Sonst alles wie hrp1.
+
+**Regel, festgelegt vor der Messung:**
+- Messung auf `ball_val1` (78 Bälle, 54 Bilder ohne Ball), kein Ball-Test 1 oder 2.
+- Einzelnetz (`eval_ball_test2.py --labels`, 1280 px): hrp3 ersetzt hrp1, wenn top-1 in 12 px
+  mindestens 3 Bälle über hrp1 liegt (mindestens 69 von 78; hrp1: 66) und die Fehlalarme bei 0,5
+  höchstens 1 Bild höher sind (höchstens 6 von 54; hrp1: 5).
+- Zusätzlich auf dem Produktpfad (`eval_ballnet_product.py`, 960 px) nicht schlechter als hrp1
+  (76,9 %).
+- Ensemble für den GPU-Job: hr1 + hrp3 ersetzt hr1 + hrp1 nach derselben Regel (hr1 + hrp1: 66 Bälle,
+  3 Fehlalarm-Bilder).
+- Ehrlich: 3 Bälle sind innerhalb des Intervalls von `ball_val1`. Ein Bestehen ist ein Hinweis;
+  danach folgt die Messung mit Tracking auf Gold v1 (Entwicklungsset) als Zweitblick.
+
+**Ergebnis (1.12.) auf `ball_val1`**, `ml/integration/results/ballnet_hrp3_val.json`:
+
+| Netz | top-1 in 12 px (1280 px) | Fehlalarme bei 0,5 | Produktpfad 960 px |
+|---|---|---|---|
+| hrp1 | 84,6 % (66) | 9,3 % (5) | 76,9 % (60) |
+| hrp3 | 71,8 % (56) | 13,0 % (7) | 74,4 % (58) |
+| hr1 + hrp1 | 84,6 % (66) | 5,6 % (3) | |
+| hr1 + hrp3 | 78,2 % (61) | 7,4 % (4) | |
+
+- **Nach der Regel bleibt hrp1** (und für den GPU-Job hr1 + hrp1). hrp3 verliert 12 Bälle und
+  gewinnt 2; das Ensemble mit hrp3 verliert 6 und gewinnt 1.
+- Mining: 41 Sequenzen aus 41 Spielen, 55 454 Tiles, 7 294 Tracklets. OWLv2 bestätigte 2 070
+  (31 %); daraus wurden 8 885 positive Tiles, gegenüber den alten gemineden Tiles aus Runde 3.
+  Training: 12 274 Schritte, so viele wie hrp1.
+- Mögliche Gründe, nicht geprüft:
+  - Die neuen Tiles sind Bälle, die hr1 + hrp1 schon finden. Das Netz lernt damit nichts Neues und
+    verliert die Vielfalt der alten Tiles.
+  - Die alten Tiles stammten aus Uznach, Leimental und Eisenach. Die Validierungsspiele sind
+    Leimentaler Auswärtsspiele; ihr Wegfall könnte auf `ball_val1` mehr kosten als anderswo.
+  - Ein einzelner Lauf schwankt; hrp2 lag auf Gold 3 Punkte unter hrp1.
+- Folgerung: Destillation in dieser Form bringt nichts. Der nächste Hebel bleibt Schritt 2:
+  geprüfte neue Labels auf schweren Szenen (Ball in der Hand, Würfe), die das Ensemble heute
+  verfehlt.
