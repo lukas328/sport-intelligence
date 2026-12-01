@@ -56,7 +56,9 @@ class JobSettings(BaseSettings):
     modal_app: str = "handball-ball"
     modal_function: str = "ball_cands"
     modal_environment: str = ""  # Modal environment of the app ("" = the token's default)
-    modal_ball_model: str = "ball_hrp1_fp16_u8"  # the net in the Modal image (checked on return)
+    # the net in the Modal image: the stem of its bucket file (name and SHA-256 prefix), checked on
+    # return
+    modal_ball_model: str = "ball_hrp1_fp16_u8-8efd55d05333"
     modal_ball_width: int = 1280
     modal_ball_every: int = 3
     # hard cap of all Modal ball runs together, USD; each run reserves its worst case (the

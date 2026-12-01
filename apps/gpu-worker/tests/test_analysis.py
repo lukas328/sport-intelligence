@@ -1326,7 +1326,7 @@ def test_ball_net_on_modal_or_as_before(
     if budget:
         assert len(spawned) == 1 and spawned[0]["video_url"].endswith("proxy.mp4?get_object")
         assert res["stats"]["ball_model_status"] == "modal"
-        assert res["versions"]["ball"] == "modal:ball_hrp1_fp16_u8"
+        assert res["versions"]["ball"] == "modal:ball_hrp1_fp16_u8-8efd55d05333"
         assert len(obs["ball_frames"]) == len(range(0, total, 3))
         assert b"j" in redis.hgetall(ballremote.BUDGET_KEY)
     else:
