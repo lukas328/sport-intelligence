@@ -195,3 +195,43 @@ def test_fixed_mmap_threshold_sets_it_on_glibc(monkeypatch: pytest.MonkeyPatch) 
         return
     monkeypatch.delenv("MALLOC_MMAP_THRESHOLD_", raising=False)
     assert ballnet.fixed_mmap_threshold() is True
+
+
+def _cands_file(tmp_path: Path, **over: object) -> Path:
+    args: dict[str, object] = {
+        "model": "hrp1",
+        "every": 3,
+        "width": 1280,
+        "frames": 300,
+        "fps": 25.0,
+    }
+    args |= over
+    cands = {0: [(10.123, 20.5, 0.91234)], 3: [], 6: [(1.0, 2.0, 0.5), (3.0, 4.0, 0.25)]}
+    path = tmp_path / ballnet.CANDS_FILE
+    ballnet.save_ball_cands(path, cands, **args)  # type: ignore[arg-type]
+    return path
+
+
+def test_ball_cands_round_trip(tmp_path: Path) -> None:
+    path = _cands_file(tmp_path)
+    got = ballnet.load_ball_cands(path, model="hrp1", every=3, width=1280, frames=301)
+    # every centre frame kept (also the one without a peak), values as observations.npz keeps them
+    assert got == {0: [(10.12, 20.5, 0.9123)], 3: [], 6: [(1.0, 2.0, 0.5), (3.0, 4.0, 0.25)]}
+
+
+@pytest.mark.parametrize(
+    ("over", "asked"),
+    [
+        ({"model": "hr1"}, {}),
+        ({"every": 1}, {}),
+        ({"width": 960}, {}),
+        ({}, {"frames": 400}),  # another video
+    ],
+)
+def test_ball_cands_mismatch(
+    tmp_path: Path, over: dict[str, object], asked: dict[str, int]
+) -> None:
+    path = _cands_file(tmp_path, **over)
+    want = {"model": "hrp1", "every": 3, "width": 1280, "frames": 300} | asked
+    with pytest.raises(ballnet.BallCandsError):
+        ballnet.load_ball_cands(path, **want)  # type: ignore[arg-type]

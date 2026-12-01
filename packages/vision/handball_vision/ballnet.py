@@ -239,3 +239,64 @@ class BallCandidates:
             if self.pool is not None:
                 self.pool.shutdown(wait=True)
                 self.pool = None
+
+
+# --- ball candidates computed elsewhere (the net alone on a remote GPU, docs/plans/modal-gpu.md) ---
+
+CANDS_FILE = "ball_cands.npz"
+
+
+def save_ball_cands(
+    path: Path,
+    cands: dict[int, list[Peak]],
+    *,
+    model: str,
+    every: int,
+    width: int,
+    frames: int,
+    fps: float,
+) -> None:
+    """The candidates of one video as `observations.npz` stores them (`ball_cands`: frame, x, y,
+    score; `ball_frames`: every centre frame, also those without a peak) plus what produced them,
+    so the worker can check them before it uses them."""
+    rows = [(f, x, y, sc) for f, row in sorted(cands.items()) for x, y, sc in row]
+    np.savez_compressed(
+        path,
+        ball_cands=np.array(rows or np.zeros((0, 4)), np.float32).reshape(-1, 4),
+        ball_frames=np.array(sorted(cands), np.int32),
+        model=np.array(model),
+        params=np.array([every, width, frames], np.int64),
+        fps=np.array(fps, np.float64),
+    )
+
+
+class BallCandsError(ValueError):
+    """A `ball_cands.npz` that does not belong to this video or this net."""
+
+
+def load_ball_cands(
+    path: Path, *, model: str, every: int, width: int, frames: int
+) -> dict[int, list[Peak]]:
+    """Candidates from `save_ball_cands`, checked against what was asked for: the same net, step
+    and width, the video's length (frame count within 1 %: the decoders may differ by a frame or
+    two at the end) and centre frames only on the step inside the video."""
+    with np.load(path) as z:
+        got_model = str(z["model"])
+        got_every, got_width, got_frames = (int(v) for v in z["params"])
+        rows = np.asarray(z["ball_cands"], np.float64).reshape(-1, 4)
+        centres = [int(f) for f in z["ball_frames"]]
+    if got_model != model or got_every != every or got_width != width:
+        raise BallCandsError(
+            f"ball candidates of {got_model} every {got_every} at {got_width} px,"
+            f" expected {model} every {every} at {width} px"
+        )
+    if abs(got_frames - frames) > max(2, frames // 100):
+        raise BallCandsError(f"ball candidates for {got_frames} frames, the video has {frames}")
+    if any(f % every or f < 0 or f >= got_frames for f in centres):
+        raise BallCandsError("ball candidate frames off the step or outside the video")
+    out: dict[int, list[Peak]] = {f: [] for f in centres}
+    for f, x, y, sc in rows:
+        if int(f) not in out:
+            raise BallCandsError(f"ball candidate on frame {int(f)}, not a centre frame")
+        out[int(f)].append(rounded((float(x), float(y), float(sc))))
+    return out
