@@ -1,0 +1,232 @@
+{
+ "what": "hrp3 (hrp1-Rezept, gemined mit hr1+hrp1) gegen hrp1 auf ball_val1, Regel committet vor der Messung (01870e56)",
+ "pytorch_1280": {
+  "balls": 78,
+  "no_ball_frames": 54,
+  "hrp1": {
+   "top1_12px": 0.846,
+   "top1_12px_ci": [
+    0.726,
+    0.936
+   ],
+   "top1_25px": 0.846,
+   "at_0.3": {
+    "found": 0.833,
+    "found_ci": [
+     0.697,
+     0.933
+    ],
+    "false_alarm_frames": 0.185,
+    "false_alarm_ci": [
+     0.032,
+     0.417
+    ]
+   },
+   "at_0.5": {
+    "found": 0.769,
+    "found_ci": [
+     0.623,
+     0.875
+    ],
+    "false_alarm_frames": 0.093,
+    "false_alarm_ci": [
+     0.0,
+     0.226
+    ]
+   }
+  },
+  "hrp3": {
+   "top1_12px": 0.718,
+   "top1_12px_ci": [
+    0.574,
+    0.847
+   ],
+   "top1_25px": 0.718,
+   "at_0.3": {
+    "found": 0.705,
+    "found_ci": [
+     0.554,
+     0.839
+    ],
+    "false_alarm_frames": 0.185,
+    "false_alarm_ci": [
+     0.022,
+     0.439
+    ]
+   },
+   "at_0.5": {
+    "found": 0.705,
+    "found_ci": [
+     0.554,
+     0.839
+    ],
+    "false_alarm_frames": 0.13,
+    "false_alarm_ci": [
+     0.017,
+     0.306
+    ]
+   }
+  },
+  "hr1+hrp1": {
+   "top1_12px": 0.846,
+   "top1_12px_ci": [
+    0.729,
+    0.934
+   ],
+   "top1_25px": 0.846,
+   "at_0.3": {
+    "found": 0.821,
+    "found_ci": [
+     0.68,
+     0.925
+    ],
+    "false_alarm_frames": 0.111,
+    "false_alarm_ci": [
+     0.017,
+     0.25
+    ]
+   },
+   "at_0.5": {
+    "found": 0.731,
+    "found_ci": [
+     0.576,
+     0.845
+    ],
+    "false_alarm_frames": 0.056,
+    "false_alarm_ci": [
+     0.0,
+     0.176
+    ]
+   }
+  },
+  "hr1+hrp3": {
+   "top1_12px": 0.782,
+   "top1_12px_ci": [
+    0.643,
+    0.894
+   ],
+   "top1_25px": 0.782,
+   "at_0.3": {
+    "found": 0.756,
+    "found_ci": [
+     0.612,
+     0.875
+    ],
+    "false_alarm_frames": 0.111,
+    "false_alarm_ci": [
+     0.017,
+     0.25
+    ]
+   },
+   "at_0.5": {
+    "found": 0.705,
+    "found_ci": [
+     0.56,
+     0.829
+    ],
+    "false_alarm_frames": 0.074,
+    "false_alarm_ci": [
+     0.0,
+     0.206
+    ]
+   }
+  },
+  "hrp1 vs hrp3": {
+   "only_first": 12,
+   "only_second": 2
+  },
+  "hrp1 vs hr1+hrp1": {
+   "only_first": 2,
+   "only_second": 2
+  },
+  "hrp1 vs hr1+hrp3": {
+   "only_first": 7,
+   "only_second": 2
+  },
+  "hrp3 vs hr1+hrp1": {
+   "only_first": 1,
+   "only_second": 11
+  },
+  "hrp3 vs hr1+hrp3": {
+   "only_first": 0,
+   "only_second": 5
+  },
+  "hr1+hrp1 vs hr1+hrp3": {
+   "only_first": 6,
+   "only_second": 1
+  }
+ },
+ "product_960": {
+  "width": 960,
+  "balls": 78,
+  "no_ball_frames": 54,
+  "hrp1": {
+   "top1_12px": 0.769,
+   "top1_12px_ci": [
+    0.6,
+    0.893
+   ],
+   "at_0.3": {
+    "found": 0.756,
+    "false_alarm_frames": 0.148,
+    "false_alarm_ci": [
+     0.0,
+     0.333
+    ]
+   },
+   "at_0.5": {
+    "found": 0.705,
+    "false_alarm_frames": 0.074,
+    "false_alarm_ci": [
+     0.0,
+     0.157
+    ]
+   }
+  },
+  "hrp3": {
+   "top1_12px": 0.744,
+   "top1_12px_ci": [
+    0.589,
+    0.864
+   ],
+   "at_0.3": {
+    "found": 0.731,
+    "false_alarm_frames": 0.13,
+    "false_alarm_ci": [
+     0.0,
+     0.295
+    ]
+   },
+   "at_0.5": {
+    "found": 0.705,
+    "false_alarm_frames": 0.111,
+    "false_alarm_ci": [
+     0.0,
+     0.283
+    ]
+   }
+  },
+  "hrp1 vs hrp3": {
+   "only_first": 6,
+   "only_second": 4
+  }
+ },
+ "mining": {
+  "segments": 41,
+  "games": 41,
+  "tiles": 55454,
+  "excluded_games": 170,
+  "tracklets": 7294,
+  "owl_verified_tracklets": 6688,
+  "owl_kept_tracklets": 2070,
+  "pos_tiles": 8885,
+  "neg_tiles": 800
+ },
+ "training": {
+  "iters_done": 12274,
+  "s_per_it": 1.683
+ },
+ "weights": {
+  "ball_hrp3_fp16.onnx": "a58031de1b060700955f30276314c05488b4e618f44191a8cf6e307d39b06d02"
+ }
+}

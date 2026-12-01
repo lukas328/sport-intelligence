@@ -308,3 +308,27 @@ bis 70 % echte Bälle, 6 Hallen, darunter die Messhallen Uznach, Leimental, Eise
   3 Fehlalarm-Bilder).
 - Ehrlich: 3 Bälle sind innerhalb des Intervalls von `ball_val1`. Ein Bestehen ist ein Hinweis;
   danach folgt die Messung mit Tracking auf Gold v1 (Entwicklungsset) als Zweitblick.
+
+**Ergebnis (1.12.) auf `ball_val1`**, `ml/integration/results/ballnet_hrp3_val.json`:
+
+| Netz | top-1 in 12 px (1280 px) | Fehlalarme bei 0,5 | Produktpfad 960 px |
+|---|---|---|---|
+| hrp1 | 84,6 % (66) | 9,3 % (5) | 76,9 % (60) |
+| hrp3 | 71,8 % (56) | 13,0 % (7) | 74,4 % (58) |
+| hr1 + hrp1 | 84,6 % (66) | 5,6 % (3) | |
+| hr1 + hrp3 | 78,2 % (61) | 7,4 % (4) | |
+
+- **Nach der Regel bleibt hrp1** (und für den GPU-Job hr1 + hrp1). hrp3 verliert 12 Bälle und
+  gewinnt 2; das Ensemble mit hrp3 verliert 6 und gewinnt 1.
+- Mining: 41 Sequenzen aus 41 Spielen, 55 454 Tiles, 7 294 Tracklets. OWLv2 bestätigte 2 070
+  (31 %); daraus wurden 8 885 positive Tiles, gegenüber den alten gemineden Tiles aus Runde 3.
+  Training: 12 274 Schritte, so viele wie hrp1.
+- Mögliche Gründe, nicht geprüft:
+  - Die neuen Tiles sind Bälle, die hr1 + hrp1 schon finden. Das Netz lernt damit nichts Neues und
+    verliert die Vielfalt der alten Tiles.
+  - Die alten Tiles stammten aus Uznach, Leimental und Eisenach. Die Validierungsspiele sind
+    Leimentaler Auswärtsspiele; ihr Wegfall könnte auf `ball_val1` mehr kosten als anderswo.
+  - Ein einzelner Lauf schwankt; hrp2 lag auf Gold 3 Punkte unter hrp1.
+- Folgerung: Destillation in dieser Form bringt nichts. Der nächste Hebel bleibt Schritt 2:
+  geprüfte neue Labels auf schweren Szenen (Ball in der Hand, Würfe), die das Ensemble heute
+  verfehlt.
