@@ -1,6 +1,6 @@
 # Roadmap Nutzbarkeit (Stand 30.11.2026)
 
-Ziel: Bis zum Prüfpunkt um den 14.12. wissen, ob das Produkt für einen Trainer nutzbar ist. Lizenzen
+Ziel: Bis zum Prüfpunkt um den 21.12. (verschoben vom 14.12.) wissen, ob das Produkt für einen Trainer nutzbar ist. Lizenzen
 sind bis dahin zurückgestellt (Entscheid von Lukas, `docs/OPEN_QUESTIONS.md`). Reihenfolge: zuerst
 alles, was ohne Azure-GPU geht; dann die GPU, sobald Microsoft das Kontingent freigibt; dann messen
 und entscheiden.
@@ -47,7 +47,7 @@ CPU-Übergangslösung (etwa 3 Tage) und kommt nur, wenn bis 7.12. kein GPU-Konti
 - Ballnetz auf jedem Bild statt auf jedem dritten: dichterer Ballpfad für Ballbesitz und Wurfort.
 - Fallback am 7.12. ohne Kontingent: zweistufige Analyse umsetzen (Plan der Audit-Sitzung).
 
-## Phase C: Prüfpunkt (um den 14.12.)
+## Phase C: Prüfpunkt (um den 21.12., verschoben vom 14.12.)
 
 - Die vier Kriterien auf Dev messen, nicht auf dem Endtest; dazu Lukas' Praxistest.
 - Entscheid:
